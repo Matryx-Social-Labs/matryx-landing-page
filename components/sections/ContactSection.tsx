@@ -71,9 +71,10 @@ export default function ContactSection() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true }}
+          viewport={{ once: true, margin: "0px", amount: 0.2 }}
           variants={staggerContainer}
           className="text-center mb-12"
+          style={{ willChange: "transform, opacity" }}
         >
           <motion.span
             variants={fadeInUp}

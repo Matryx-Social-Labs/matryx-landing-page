@@ -24,16 +24,19 @@ export default function Section({
     ? {
         initial: "hidden",
         whileInView: "visible",
-        viewport: { once: true, margin: "-50px" },
+        viewport: { 
+          once: true, 
+          margin: "0px", // No negative margin for smoother detection
+          amount: 0.2 // Trigger when 20% visible (better for mobile)
+        },
         variants: staggerContainer,
-        style: { willChange: "transform, opacity" },
       }
     : {};
 
   return (
     <Wrapper
       id={id}
-      className={`py-20 md:py-28 lg:py-32 relative ${className}`}
+      className={`py-20 md:py-28 lg:py-32 relative ${className} ${animate ? 'gpu-accelerated' : ''}`}
       {...wrapperProps}
     >
       <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${containerClassName}`}>
