@@ -43,7 +43,7 @@ export default function Navbar() {
         style={{ willChange: "transform, opacity" }}
         className={`sticky top-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/50"
+            ? "bg-slate-950/80 backdrop-blur-xl"
             : "bg-transparent"
         }`}
       >
