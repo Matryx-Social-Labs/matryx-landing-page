@@ -67,7 +67,7 @@ export default function BlendnSection() {
             <p>
               Blend&apos;n is our first flagship product: a privacy-first, intent-based
               platform that helps people connect{" "}
-              <span className="text-white font-semibold">in the moment</span> — at
+              <span className="text-white font-semibold">in the moment</span> at
               events, conferences, concerts, marathons, airports, malls, co-working
               spaces, and more.
             </p>

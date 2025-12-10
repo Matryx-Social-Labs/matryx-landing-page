@@ -11,7 +11,7 @@ const founders = [
     name: "Sagar Kishore",
     role: "Founder & CEO",
     description:
-      "Product builder, early investor, and the original mind behind Blend'n's vision of vibe-first, real-world connection.",
+      "Product builder and early investor who envisioned Blend'n's vibe-first approach to real-world connection.",
     initials: "SK",
     gradient: "from-violet-500 to-purple-600",
     shadowColor: "shadow-violet-500/25",
@@ -22,7 +22,7 @@ const founders = [
     name: "Hemanth Ramesh",
     role: "Co-founder & CTO",
     description:
-      "Leads technology, architecture, and the systems that make real-time connection safe and scalable.",
+      "Builds the technology and architecture that powers safe, scalable real-time connections.",
     initials: "HR",
     gradient: "from-cyan-500 to-blue-600",
     shadowColor: "shadow-cyan-500/25",
@@ -33,11 +33,11 @@ const founders = [
     name: "Likhith Gowda",
     role: "Co-founder & COO",
     description:
-      "Owns brand voice, growth, and our trend-aware storytelling.",
+      "Drives our brand voice, growth strategy, and keeps our storytelling fresh and relevant.",
     initials: "LG",
     gradient: "from-fuchsia-500 to-pink-600",
     shadowColor: "shadow-fuchsia-500/25",
-    image: null,
+    image: "/likhith.jpeg",
     email: "likhith.gowda@matrixsociallabs.com",
   },
 ];

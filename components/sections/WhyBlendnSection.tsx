@@ -8,7 +8,7 @@ const features = [
   {
     title: "Built for the moment",
     description:
-      "Connections are context-aware — based on where you are and what you're doing now, not just a static profile.",
+      "Connections are context-aware, based on where you are and what you're doing right now, not just a static profile.",
     icon: "⚡",
     gradient: "from-violet-500 to-purple-600",
     bgGlow: "bg-violet-500/10",
@@ -17,7 +17,7 @@ const features = [
   {
     title: "Multi-intent by design",
     description:
-      "Dating, networking, friendship, collaborations, business — Blend'n supports them all through clear intent tagging.",
+      "Dating, networking, friendship, collaborations, business. Blend'n supports them all through clear intent tagging.",
     icon: "🎯",
     gradient: "from-cyan-500 to-blue-600",
     bgGlow: "bg-cyan-500/10",
@@ -79,7 +79,7 @@ export default function WhyBlendnSection() {
             variants={fadeInUp}
             className="mt-6 text-gray-400 text-lg max-w-2xl mx-auto"
           >
-            We&apos;re redefining how people meet in the real world — with intention, context, and respect.
+            We&apos;re redefining how people meet in the real world, with intention, context, and respect.
           </motion.p>
         </motion.div>
 

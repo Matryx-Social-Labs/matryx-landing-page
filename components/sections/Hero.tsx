@@ -129,9 +129,7 @@ export default function Hero() {
                 className="text-violet-400 font-semibold hover:text-violet-300 transition-colors underline decoration-violet-400/30 hover:decoration-violet-300"
               >
                 Blend&apos;n
-              </a> — a
-              real-time connection and engagement app for events and high-energy
-              city hotspots.
+              </a>, a real-time connection and engagement app for events and high-energy city hotspots.
             </motion.p>
 
             <motion.div

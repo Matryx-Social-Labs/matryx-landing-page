@@ -87,7 +87,7 @@ export default function StudioSection() {
             </p>
 
             <p>
-              We don&apos;t just ship apps — we craft experiences that help people
+              We don&apos;t just ship apps. We craft experiences that help people
               feel seen, included, and connected in the real world.
             </p>
 
