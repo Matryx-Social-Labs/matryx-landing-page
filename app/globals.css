@@ -39,8 +39,18 @@ body {
   transform: translateZ(0); /* Force GPU acceleration */
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  perspective: 1000px;
-  -webkit-perspective: 1000px;
+}
+
+/* Ensure initial hidden state is applied */
+[data-framer-motion][data-state="hidden"],
+.gpu-accelerated[data-state="hidden"] {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+
+[data-framer-motion][data-state="visible"],
+.gpu-accelerated[data-state="visible"] {
+  visibility: visible;
 }
 
 /* Prevent layout shifts */

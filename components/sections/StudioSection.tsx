@@ -50,7 +50,7 @@ export default function StudioSection() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px 0px", amount: 0.1 }}
+          viewport={{ once: true, margin: "-150px 0px", amount: 0 }}
           variants={staggerContainer}
         >
           <motion.span
@@ -151,7 +151,7 @@ export default function StudioSection() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px 0px", amount: 0.1 }}
+          viewport={{ once: true, margin: "-150px 0px", amount: 0 }}
           variants={staggerContainer}
           className="space-y-4"
         >

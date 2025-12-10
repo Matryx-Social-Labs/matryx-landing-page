@@ -3,14 +3,14 @@ import { Variants } from "framer-motion";
 export const fadeInUp: Variants = {
   hidden: {
     opacity: 0,
-    y: 30,
+    y: 20,
   },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.5,
-      ease: [0.4, 0, 0.2, 1],
+      duration: 0.4,
+      ease: [0.25, 0.46, 0.45, 0.94], // Smooth ease-out
     },
   },
 };
@@ -32,8 +32,8 @@ export const staggerContainer: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.1,
+      staggerChildren: 0.06,
+      delayChildren: 0,
     },
   },
 };

@@ -71,7 +71,7 @@ export default function ContactSection() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px 0px", amount: 0.1 }}
+          viewport={{ once: true, margin: "-150px 0px", amount: 0 }}
           variants={staggerContainer}
           className="text-center mb-12"
         >

@@ -26,8 +26,8 @@ export default function Section({
         whileInView: "visible",
         viewport: { 
           once: true, 
-          margin: "-100px 0px", // Trigger earlier, before element enters viewport
-          amount: 0.1 // Trigger when just 10% visible for immediate response
+          margin: "-150px 0px", // Much earlier trigger
+          amount: 0 // Trigger immediately when any part enters
         },
         variants: staggerContainer,
       }
@@ -41,7 +41,9 @@ export default function Section({
     >
       <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${containerClassName}`}>
         {animate ? (
-          <motion.div variants={fadeInUp}>{children}</motion.div>
+          <motion.div variants={fadeInUp}>
+            {children}
+          </motion.div>
         ) : (
           children
         )}
