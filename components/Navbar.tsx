@@ -122,9 +122,36 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-slate-950/95 backdrop-blur-xl lg:hidden"
+            className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl lg:hidden"
             onClick={closeMobileMenu}
           >
+            {/* Close button - Positioned relative to overlay, outside content container */}
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                closeMobileMenu();
+              }}
+              className="fixed top-4 right-4 p-3 text-gray-300 hover:text-white active:text-white z-[60] bg-slate-900/80 rounded-lg backdrop-blur-sm border border-white/10 hover:border-white/20 transition-all touch-manipulation"
+              aria-label="Close menu"
+              type="button"
+              style={{ WebkitTapHighlightColor: 'transparent' }}
+            >
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={3}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -158,31 +185,6 @@ export default function Navbar() {
                   Talk to Us
                 </Button>
               </motion.div>
-
-              {/* Close button - Fixed positioning and better touch target */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeMobileMenu();
-                }}
-                className="absolute top-4 right-4 p-3 text-gray-400 hover:text-white active:text-white touch-manipulation z-50"
-                aria-label="Close menu"
-                type="button"
-              >
-                <svg
-                  className="w-8 h-8"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2.5}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
             </motion.div>
           </motion.div>
         )}
