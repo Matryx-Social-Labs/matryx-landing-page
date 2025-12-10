@@ -25,6 +25,24 @@ body {
   overflow-x: hidden;
 }
 
+/* Prevent jittery animations on load */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Optimize animations */
+[data-framer-motion] {
+  will-change: transform, opacity;
+}
+
+/* Prevent layout shifts */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 /* Custom gradient text */
 .gradient-text {
   background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 50%, #ec4899 100%);

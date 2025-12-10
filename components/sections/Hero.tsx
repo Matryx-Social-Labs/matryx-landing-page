@@ -92,6 +92,7 @@ export default function Hero() {
             initial="hidden"
             animate="visible"
             variants={staggerContainer}
+            style={{ willChange: "transform, opacity" }}
             className="text-center lg:text-left"
           >
             <motion.div variants={fadeInUp}>

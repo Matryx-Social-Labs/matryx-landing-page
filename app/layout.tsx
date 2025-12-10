@@ -57,6 +57,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/matrix-logo.png",
     apple: "/matrix-logo.png",
+    shortcut: "/matrix-logo.png",
   },
 };
 

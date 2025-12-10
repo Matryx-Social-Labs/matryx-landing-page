@@ -10,7 +10,7 @@ export const fadeInUp: Variants = {
     y: 0,
     transition: {
       duration: 0.6,
-      ease: "easeOut",
+      ease: [0.4, 0, 0.2, 1],
     },
   },
 };
@@ -23,7 +23,7 @@ export const fadeIn: Variants = {
     opacity: 1,
     transition: {
       duration: 0.6,
-      ease: "easeOut",
+      ease: [0.4, 0, 0.2, 1],
     },
   },
 };

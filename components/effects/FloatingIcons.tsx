@@ -34,9 +34,10 @@ export default function FloatingIcons() {
           transition={{
             duration: 6,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: [0.4, 0, 0.2, 1],
             delay: icon.delay,
           }}
+          style={{ willChange: "transform, opacity" }}
         >
           {icon.emoji}
         </motion.div>
