@@ -55,10 +55,9 @@ export default function WhyBlendnSection() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "0px", amount: 0.2 }}
+          viewport={{ once: true, margin: "-100px 0px", amount: 0.1 }}
           variants={staggerContainer}
           className="text-center mb-16"
-          style={{ willChange: "transform, opacity" }}
         >
           <motion.span
             variants={fadeInUp}

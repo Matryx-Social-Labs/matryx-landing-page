@@ -50,9 +50,8 @@ export default function StudioSection() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "0px", amount: 0.2 }}
+          viewport={{ once: true, margin: "-100px 0px", amount: 0.1 }}
           variants={staggerContainer}
-          style={{ willChange: "transform, opacity" }}
         >
           <motion.span
             variants={fadeInUp}
@@ -152,10 +151,9 @@ export default function StudioSection() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "0px", amount: 0.2 }}
+          viewport={{ once: true, margin: "-100px 0px", amount: 0.1 }}
           variants={staggerContainer}
           className="space-y-4"
-          style={{ willChange: "transform, opacity" }}
         >
           {pillars.map((pillar, index) => (
             <motion.div

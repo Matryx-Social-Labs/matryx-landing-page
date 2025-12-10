@@ -26,8 +26,8 @@ export default function Section({
         whileInView: "visible",
         viewport: { 
           once: true, 
-          margin: "0px", // No negative margin for smoother detection
-          amount: 0.2 // Trigger when 20% visible (better for mobile)
+          margin: "-100px 0px", // Trigger earlier, before element enters viewport
+          amount: 0.1 // Trigger when just 10% visible for immediate response
         },
         variants: staggerContainer,
       }
