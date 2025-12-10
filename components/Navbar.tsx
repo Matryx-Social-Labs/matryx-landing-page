@@ -123,13 +123,15 @@ export default function Navbar() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="fixed inset-0 z-40 bg-slate-950/95 backdrop-blur-xl lg:hidden"
+            onClick={closeMobileMenu}
           >
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3, delay: 0.1 }}
-              className="flex flex-col items-center justify-center min-h-screen gap-8 p-8"
+              className="flex flex-col items-center justify-center min-h-screen gap-8 p-8 relative"
+              onClick={(e) => e.stopPropagation()}
             >
               {navLinks.map((link, index) => (
                 <motion.div
@@ -157,22 +159,26 @@ export default function Navbar() {
                 </Button>
               </motion.div>
 
-              {/* Close button */}
+              {/* Close button - Fixed positioning and better touch target */}
               <button
-                onClick={closeMobileMenu}
-                className="absolute top-4 right-4 p-2 text-gray-400 hover:text-white"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  closeMobileMenu();
+                }}
+                className="absolute top-4 right-4 p-3 text-gray-400 hover:text-white active:text-white touch-manipulation z-50"
                 aria-label="Close menu"
+                type="button"
               >
                 <svg
                   className="w-8 h-8"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  strokeWidth={2.5}
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeWidth={2}
                     d="M6 18L18 6M6 6l12 12"
                   />
                 </svg>
