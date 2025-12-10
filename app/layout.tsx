@@ -9,6 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://matrixsociallabs.com"),
   title: "Matrix Social Labs – Digital products with a heartbeat",
   description:
     "Matrix Social Labs, legally Matryx Social Labs Private Limited, is a startup studio building emotionally intelligent, socially-driven digital products. Our flagship product is Blend'n – a real-time connection and engagement app for events and city hotspots.",

@@ -23,6 +23,7 @@ export default function FloatingIcons() {
             left: icon.x,
             top: icon.y,
             fontSize: icon.size,
+            willChange: "transform, opacity",
           }}
           initial={{ opacity: 0, scale: 0 }}
           animate={{
@@ -37,7 +38,6 @@ export default function FloatingIcons() {
             ease: [0.4, 0, 0.2, 1],
             delay: icon.delay,
           }}
-          style={{ willChange: "transform, opacity" }}
         >
           {icon.emoji}
         </motion.div>
