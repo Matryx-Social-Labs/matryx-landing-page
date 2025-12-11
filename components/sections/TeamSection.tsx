@@ -133,7 +133,7 @@ export default function TeamSection() {
                               height={96}
                               className="w-full h-full object-cover"
                               style={{ 
-                                objectPosition: 'center center',
+                                objectPosition: founder.name === 'Hemanth Ramesh' ? 'center 30%' : 'center center',
                                 transform: 'scale(1.5)',
                                 transformOrigin: 'center center'
                               }}
