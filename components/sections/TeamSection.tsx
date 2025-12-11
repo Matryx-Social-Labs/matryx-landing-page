@@ -123,16 +123,23 @@ export default function TeamSection() {
                 <div className="flex justify-center mb-6">
                   <div className="relative w-24 h-24">
                     <div className={`w-full h-full rounded-full bg-gradient-to-r ${founder.gradient} p-[3px] shadow-lg ${founder.shadowColor}`}>
-                      <div className="w-full h-full rounded-full overflow-hidden bg-slate-900 flex items-center justify-center">
+                      <div className="w-full h-full rounded-full overflow-hidden bg-slate-900 flex items-center justify-center relative">
                         {founder.image ? (
-                          <Image
-                            src={founder.image}
-                            alt={founder.name}
-                            width={96}
-                            height={96}
-                            className="w-full h-full object-cover"
-                            priority
-                          />
+                          <div className="absolute inset-0">
+                            <Image
+                              src={founder.image}
+                              alt={founder.name}
+                              width={96}
+                              height={96}
+                              className="w-full h-full object-cover"
+                              style={{ 
+                                objectPosition: 'center center',
+                                transform: 'scale(1.5)',
+                                transformOrigin: 'center center'
+                              }}
+                              priority
+                            />
+                          </div>
                         ) : (
                           <span className="text-2xl font-bold text-white">
                             {founder.initials}
