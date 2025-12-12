@@ -44,8 +44,8 @@ export default function CompetitionSection() {
               {/* Empty top-left corner for axis intersection */}
               <div className="hidden md:block"></div>
               
-              {/* Top Axis: Real-time vs Not Real-time - aligned with columns */}
-              <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6 mb-2 relative">
+              {/* Top Axis: Real-time vs Not Real-time - must exactly match quadrant grid structure */}
+              <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6 mb-2 relative" style={{ gridTemplateColumns: '1fr 1fr' }}>
                 <div className="text-center">
                   <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
                     <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
@@ -56,7 +56,7 @@ export default function CompetitionSection() {
                     <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
                   </div>
                 </div>
-                {/* Vertical divider in axis labels row */}
+                {/* Vertical divider in axis labels row - matches quadrant divider */}
                 <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
               </div>
 
