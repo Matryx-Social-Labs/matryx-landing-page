@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Section from "@/components/Section";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 
@@ -45,6 +45,8 @@ const steps = [
 
 export default function ProductDemoSection() {
   const [selectedStep, setSelectedStep] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
 
   const handleDotClick = (index: number) => {
     setSelectedStep(index);
@@ -57,6 +59,18 @@ export default function ProductDemoSection() {
       setSelectedStep(selectedStep - 1);
     }
   };
+
+  // Get container width on mount and resize
+  useEffect(() => {
+    const updateWidth = () => {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.offsetWidth);
+      }
+    };
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
 
   return (
     <Section id="product-demo" className="bg-slate-950 relative overflow-hidden">
