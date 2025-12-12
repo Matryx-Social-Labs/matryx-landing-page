@@ -36,57 +36,95 @@ export default function CompetitionSection() {
           </h2>
         </motion.div>
 
-        {/* 2x2 Steve Jobs-style Grid */}
+        {/* Redesigned Competition Grid with Clear Axes */}
         <div className="max-w-6xl mx-auto mb-12">
-          <div className="glass-premium rounded-3xl p-4 sm:p-6 md:p-12">
+          <div className="glass-premium rounded-3xl p-4 sm:p-6 md:p-8 lg:p-12 overflow-hidden">
+            {/* Axis Labels - Top and Left */}
             <div className="relative">
-              {/* Y-axis Label (Left) */}
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-8 hidden lg:block">
-                <div className="text-white text-sm font-semibold whitespace-nowrap transform -rotate-90 origin-center">
-                  Connection-first
+              {/* Top Axis: Real-time vs Not Real-time */}
+              <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10">
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                    <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                    <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Grid Container - Stack on mobile, grid on desktop */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
-                {/* Top Row Header - Only show on desktop */}
-                <div className="hidden md:grid md:col-span-2 grid-cols-2 gap-4 md:gap-6 mb-2">
-                  <div className="text-center">
-                    <span className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Not Real-time</span>
-                  </div>
-                  <div className="text-center">
-                    <span className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Real-time</span>
+              {/* Left Axis Label - Connection-first */}
+              <div className="absolute left-0 top-0 bottom-0 flex items-center -ml-16 md:-ml-20 lg:-ml-24 hidden md:flex">
+                <div className="transform -rotate-90 origin-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
+                    <span className="text-violet-400 text-xs font-bold uppercase tracking-wider whitespace-nowrap">Connection-first</span>
                   </div>
                 </div>
+              </div>
+
+              {/* Right Axis Label - Not Connection-first */}
+              <div className="absolute right-0 top-0 bottom-0 flex items-center -mr-16 md:-mr-20 lg:-mr-24 hidden md:flex">
+                <div className="transform rotate-90 origin-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
+                    <span className="text-gray-400 text-xs font-bold uppercase tracking-wider whitespace-nowrap">Not Connection-first</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Grid Container */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative">
+                {/* Vertical Divider Line */}
+                <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2" />
+                
+                {/* Horizontal Divider Line */}
+                <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2" />
 
                 {/* Quadrant 1: Connection-first + Not Real-time */}
-                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/20 min-h-[200px] sm:min-h-[240px] md:min-h-[280px]">
-                  <div className="text-xs sm:text-sm text-violet-400 font-semibold mb-3 md:mb-4 uppercase tracking-wider">Connection-first</div>
-                  <div className="space-y-2 sm:space-y-3">
-                    {competitors.filter(c => c.quadrant === "top-left").map((competitor, index) => (
-                      <motion.div
-                        key={index}
-                        variants={fadeInUp}
-                        className="p-2 sm:p-3 bg-white/5 rounded-lg"
-                      >
-                        <h4 className="text-white font-semibold text-xs sm:text-sm mb-1">{competitor.name}</h4>
-                        <p className="text-gray-400 text-[10px] sm:text-xs leading-relaxed">{competitor.description}</p>
-                      </motion.div>
-                    ))}
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/30 relative">
+                  <div className="absolute top-2 left-2 md:hidden">
+                    <span className="text-violet-400 text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 px-2 py-1 rounded">Connection-first</span>
+                  </div>
+                  <div className="absolute top-2 right-2 md:hidden">
+                    <span className="text-orange-400 text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 px-2 py-1 rounded">Not Real-time</span>
+                  </div>
+                  <div className="mt-6 md:mt-0">
+                    <div className="space-y-2 sm:space-y-3">
+                      {competitors.filter(c => c.quadrant === "top-left").map((competitor, index) => (
+                        <motion.div
+                          key={index}
+                          variants={fadeInUp}
+                          className="p-3 sm:p-4 bg-white/5 rounded-lg border border-white/5 hover:border-violet-500/30 transition-colors"
+                        >
+                          <h4 className="text-white font-semibold text-sm sm:text-base mb-1">{competitor.name}</h4>
+                          <p className="text-gray-400 text-xs sm:text-sm leading-relaxed">{competitor.description}</p>
+                        </motion.div>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
                 {/* Quadrant 2: Connection-first + Real-time (Blend'n) */}
-                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/50 min-h-[200px] sm:min-h-[240px] md:min-h-[280px] relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-r from-violet-500/10 via-cyan-500/10 to-fuchsia-500/10" />
-                  <div className="relative z-10">
-                    <div className="text-xs sm:text-sm text-violet-400 font-semibold mb-3 md:mb-4 uppercase tracking-wider">Connection-first</div>
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/50 relative overflow-hidden">
+                  <div className="absolute top-2 left-2 md:hidden">
+                    <span className="text-violet-400 text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 px-2 py-1 rounded">Connection-first</span>
+                  </div>
+                  <div className="absolute top-2 right-2 md:hidden">
+                    <span className="text-cyan-400 text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 px-2 py-1 rounded">Real-time</span>
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-cyan-500/10 to-fuchsia-500/10" />
+                  <div className="relative z-10 mt-6 md:mt-0">
                     <motion.div
                       variants={fadeInUp}
-                      className="p-3 sm:p-4 bg-gradient-to-r from-violet-500/20 to-fuchsia-500/20 rounded-lg"
+                      className="p-4 sm:p-5 bg-gradient-to-br from-violet-500/20 via-cyan-500/20 to-fuchsia-500/20 rounded-lg border border-violet-500/30"
                     >
-                      <h4 className="text-white font-bold text-base sm:text-lg mb-2">Blend'n</h4>
-                      <p className="text-gray-300 text-xs sm:text-sm leading-relaxed">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
+                        <h4 className="text-white font-bold text-lg sm:text-xl">Blend'n</h4>
+                        <span className="text-violet-400 text-xs font-semibold bg-violet-500/20 px-2 py-1 rounded">YOU ARE HERE</span>
+                      </div>
+                      <p className="text-gray-200 text-sm sm:text-base leading-relaxed">
                         Real-time, Privacy-first, Connection-focused, Analytics-enabled, Sponsorship-integrated
                       </p>
                     </motion.div>
@@ -94,35 +132,43 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
-                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 min-h-[200px] sm:min-h-[240px] md:min-h-[280px] opacity-50">
-                  <div className="text-xs sm:text-sm text-gray-500 font-semibold mb-3 md:mb-4 uppercase tracking-wider">Not Connection-first</div>
-                  <div className="flex items-center justify-center h-full">
-                    <span className="text-gray-500 text-xs sm:text-sm">Empty</span>
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative">
+                  <div className="absolute top-2 left-2 md:hidden">
+                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
+                  </div>
+                  <div className="absolute top-2 right-2 md:hidden">
+                    <span className="text-orange-400 text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 px-2 py-1 rounded">Not Real-time</span>
+                  </div>
+                  <div className="flex items-center justify-center h-full min-h-[150px] md:min-h-[200px]">
+                    <div className="text-center">
+                      <span className="text-gray-500 text-sm sm:text-base block mb-2">Empty Quadrant</span>
+                      <span className="text-gray-600 text-xs">No major competitors</span>
+                    </div>
                   </div>
                 </div>
 
                 {/* Quadrant 4: Not Connection-first + Real-time */}
-                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/20 min-h-[200px] sm:min-h-[240px] md:min-h-[280px]">
-                  <div className="text-xs sm:text-sm text-orange-400 font-semibold mb-3 md:mb-4 uppercase tracking-wider">Not Connection-first</div>
-                  <div className="space-y-2 sm:space-y-3">
-                    {competitors.filter(c => c.quadrant === "bottom-right").map((competitor, index) => (
-                      <motion.div
-                        key={index}
-                        variants={fadeInUp}
-                        className="p-2 sm:p-3 bg-white/5 rounded-lg"
-                      >
-                        <h4 className="text-white font-semibold text-xs sm:text-sm mb-1">{competitor.name}</h4>
-                        <p className="text-gray-400 text-[10px] sm:text-xs leading-relaxed">{competitor.description}</p>
-                      </motion.div>
-                    ))}
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/30 relative">
+                  <div className="absolute top-2 left-2 md:hidden">
+                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
                   </div>
-                </div>
-              </div>
-
-              {/* Y-axis Label (Right) - Not Connection-first */}
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-8 hidden lg:block">
-                <div className="text-white text-sm font-semibold whitespace-nowrap transform rotate-90 origin-center">
-                  Not Connection-first
+                  <div className="absolute top-2 right-2 md:hidden">
+                    <span className="text-cyan-400 text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 px-2 py-1 rounded">Real-time</span>
+                  </div>
+                  <div className="mt-6 md:mt-0">
+                    <div className="space-y-2 sm:space-y-3">
+                      {competitors.filter(c => c.quadrant === "bottom-right").map((competitor, index) => (
+                        <motion.div
+                          key={index}
+                          variants={fadeInUp}
+                          className="p-3 sm:p-4 bg-white/5 rounded-lg border border-white/5 hover:border-orange-500/30 transition-colors"
+                        >
+                          <h4 className="text-white font-semibold text-sm sm:text-base mb-1">{competitor.name}</h4>
+                          <p className="text-gray-400 text-xs sm:text-sm leading-relaxed">{competitor.description}</p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
