@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import Section from "@/components/Section";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 
@@ -45,8 +45,6 @@ const steps = [
 
 export default function ProductDemoSection() {
   const [selectedStep, setSelectedStep] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = useState(0);
 
   const handleDotClick = (index: number) => {
     setSelectedStep(index);
@@ -59,18 +57,6 @@ export default function ProductDemoSection() {
       setSelectedStep(selectedStep - 1);
     }
   };
-
-  // Get container width on mount and resize
-  useEffect(() => {
-    const updateWidth = () => {
-      if (containerRef.current) {
-        setContainerWidth(containerRef.current.offsetWidth);
-      }
-    };
-    updateWidth();
-    window.addEventListener('resize', updateWidth);
-    return () => window.removeEventListener('resize', updateWidth);
-  }, []);
 
   return (
     <Section id="product-demo" className="bg-slate-950 relative overflow-hidden">
@@ -128,14 +114,13 @@ export default function ProductDemoSection() {
 
               {/* Swipeable Mobile Mockup */}
               <div 
-                className="relative overflow-hidden"
-                ref={containerRef}
+                className="relative overflow-hidden w-full"
                 style={{ touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }}
               >
                 <motion.div
                   drag="x"
                   dragConstraints={{ 
-                    left: containerWidth ? -(containerWidth * (steps.length - 1)) : 0, 
+                    left: `-${(steps.length - 1) * 100}%`, 
                     right: 0 
                   }}
                   dragElastic={0.2}
@@ -152,7 +137,7 @@ export default function ProductDemoSection() {
                     }
                   }}
                   animate={{
-                    x: containerWidth ? -(selectedStep * containerWidth) : 0,
+                    x: `-${selectedStep * 100}%`,
                   }}
                   transition={{
                     type: "spring",
@@ -161,7 +146,7 @@ export default function ProductDemoSection() {
                   }}
                   className="flex"
                   style={{ 
-                    width: containerWidth ? `${containerWidth * steps.length}px` : `${steps.length * 100}%`,
+                    width: `${steps.length * 100}%`,
                   }}
                 >
                   {steps.map((item, index) => (
@@ -169,8 +154,8 @@ export default function ProductDemoSection() {
                       key={index}
                       className="flex-shrink-0"
                       style={{ 
-                        width: containerWidth ? `${containerWidth}px` : '100%',
-                        minWidth: containerWidth ? `${containerWidth}px` : '100%'
+                        width: `${100 / steps.length}%`,
+                        minWidth: `${100 / steps.length}%`
                       }}
                     >
                       <div className="relative w-[280px] h-[560px] mx-auto px-4">
@@ -178,35 +163,38 @@ export default function ProductDemoSection() {
                           <div className="w-full h-full rounded-[2rem] bg-black overflow-hidden relative">
                             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 bg-black rounded-b-xl z-20" />
                             <div className="w-full h-full bg-white flex items-center justify-center relative overflow-hidden">
-                              <div className="w-full h-full flex flex-col items-center justify-center p-6">
-                                <div className={`w-20 h-20 rounded-full bg-gradient-to-r ${item.color} mb-4 flex items-center justify-center shadow-lg`}>
-                                  <span className="text-white text-2xl font-bold">{item.step}</span>
-                                </div>
-                                <h3 className="text-white text-lg font-bold mb-2 text-center">
-                                  {item.title}
-                                </h3>
-                                <div className="w-full h-40 bg-white/5 rounded-2xl mb-3 flex items-center justify-center border-2 border-dashed border-white/10">
-                                  <div className="text-center px-4">
-                                    <p className="text-gray-400 text-xs mb-1">
-                                      {item.placeholder.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Mockup
-                                    </p>
-                                    <p className="text-gray-500 text-[10px]">
-                                      Add: <code className="text-violet-400 text-[10px]">/public/demo/{item.placeholder}.png</code>
-                                    </p>
-                                  </div>
-                                </div>
-                                <p className="text-gray-400 text-xs text-center px-2 leading-relaxed">
-                                  {item.description}
-                                </p>
+                              <div className="w-full h-full flex flex-col items-center justify-center p-6 relative">
                                 <img
                                   src={`/demo/${item.placeholder}.png`}
                                   alt={item.title}
-                                  className="w-full h-full object-cover rounded-2xl hidden absolute inset-0"
-                                  onLoad={(e) => {
-                                    e.currentTarget.classList.remove("hidden");
-                                    e.currentTarget.parentElement?.querySelector(".flex")?.classList.add("hidden");
+                                  className="w-full h-full object-cover rounded-2xl absolute inset-0 z-10"
+                                  onError={(e) => {
+                                    // Hide image if it doesn't exist, show placeholder
+                                    e.currentTarget.style.display = 'none';
                                   }}
                                 />
+                                {/* Placeholder - shown when image doesn't exist */}
+                                <div className="flex flex-col items-center justify-center z-0">
+                                  <div className={`w-20 h-20 rounded-full bg-gradient-to-r ${item.color} mb-4 flex items-center justify-center shadow-lg`}>
+                                    <span className="text-white text-2xl font-bold">{item.step}</span>
+                                  </div>
+                                  <h3 className="text-white text-lg font-bold mb-2 text-center">
+                                    {item.title}
+                                  </h3>
+                                  <div className="w-full h-40 bg-white/5 rounded-2xl mb-3 flex items-center justify-center border-2 border-dashed border-white/10">
+                                    <div className="text-center px-4">
+                                      <p className="text-gray-400 text-xs mb-1">
+                                        {item.placeholder.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Mockup
+                                      </p>
+                                      <p className="text-gray-500 text-[10px]">
+                                        Add: <code className="text-violet-400 text-[10px]">/public/demo/{item.placeholder}.png</code>
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <p className="text-gray-400 text-xs text-center px-2 leading-relaxed">
+                                    {item.description}
+                                  </p>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -274,35 +262,37 @@ export default function ProductDemoSection() {
                   <div className="w-full h-full rounded-[2.5rem] bg-black overflow-hidden relative">
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-black rounded-b-2xl z-20" />
                     <div className="w-full h-full bg-white flex items-center justify-center relative overflow-hidden">
-                      <div className="w-full h-full flex flex-col items-center justify-center p-8">
-                        <div className={`w-24 h-24 rounded-full bg-gradient-to-r ${steps[selectedStep].color} mb-6 flex items-center justify-center shadow-lg`}>
-                          <span className="text-white text-3xl font-bold">{steps[selectedStep].step}</span>
-                        </div>
-                        <h3 className="text-white text-xl font-bold mb-3 text-center">
-                          {steps[selectedStep].title}
-                        </h3>
-                        <div className="w-full h-48 bg-white/5 rounded-2xl mb-4 flex items-center justify-center border-2 border-dashed border-white/10">
-                          <div className="text-center px-4">
-                            <p className="text-gray-400 text-sm mb-2">
-                              {steps[selectedStep].placeholder.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Mockup
-                            </p>
-                            <p className="text-gray-500 text-xs">
-                              Add: <code className="text-violet-400 text-xs">/public/demo/{steps[selectedStep].placeholder}.png</code>
-                            </p>
-                          </div>
-                        </div>
-                        <p className="text-gray-400 text-xs text-center px-4">
-                          {steps[selectedStep].description}
-                        </p>
+                      <div className="w-full h-full flex flex-col items-center justify-center p-8 relative">
                         <img
                           src={`/demo/${steps[selectedStep].placeholder}.png`}
                           alt={steps[selectedStep].title}
-                          className="w-full h-full object-cover rounded-2xl hidden absolute inset-0"
-                          onLoad={(e) => {
-                            e.currentTarget.classList.remove("hidden");
-                            e.currentTarget.parentElement?.querySelector(".flex")?.classList.add("hidden");
+                          className="w-full h-full object-cover rounded-2xl absolute inset-0 z-10"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
                           }}
                         />
+                        {/* Placeholder */}
+                        <div className="flex flex-col items-center justify-center z-0">
+                          <div className={`w-24 h-24 rounded-full bg-gradient-to-r ${steps[selectedStep].color} mb-6 flex items-center justify-center shadow-lg`}>
+                            <span className="text-white text-3xl font-bold">{steps[selectedStep].step}</span>
+                          </div>
+                          <h3 className="text-white text-xl font-bold mb-3 text-center">
+                            {steps[selectedStep].title}
+                          </h3>
+                          <div className="w-full h-48 bg-white/5 rounded-2xl mb-4 flex items-center justify-center border-2 border-dashed border-white/10">
+                            <div className="text-center px-4">
+                              <p className="text-gray-400 text-sm mb-2">
+                                {steps[selectedStep].placeholder.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Mockup
+                              </p>
+                              <p className="text-gray-500 text-xs">
+                                Add: <code className="text-violet-400 text-xs">/public/demo/{steps[selectedStep].placeholder}.png</code>
+                              </p>
+                            </div>
+                          </div>
+                          <p className="text-gray-400 text-xs text-center px-4">
+                            {steps[selectedStep].description}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
