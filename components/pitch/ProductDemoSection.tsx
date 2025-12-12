@@ -136,8 +136,8 @@ export default function ProductDemoSection() {
                   {steps.map((item, index) => (
                     <div
                       key={index}
-                      className="w-full flex-shrink-0 px-4"
-                      style={{ width: `${100 / steps.length}%` }}
+                      className="flex-shrink-0 px-4"
+                      style={{ width: `${100 / steps.length}%`, minWidth: `${100 / steps.length}%` }}
                     >
                       <div className="relative w-[280px] h-[560px] mx-auto">
                         <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-1.5 shadow-2xl">
