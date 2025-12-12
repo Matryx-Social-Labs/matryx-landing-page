@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useTransform, PanInfo } from "framer-motion";
+import { motion } from "framer-motion";
 import { useState, useRef } from "react";
 import Section from "@/components/Section";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
@@ -45,19 +45,18 @@ const steps = [
 
 export default function ProductDemoSection() {
   const [selectedStep, setSelectedStep] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const constraintsRef = useRef(null);
-  const x = useMotionValue(0);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    const threshold = 50;
-    if (info.offset.x > threshold && selectedStep > 0) {
-      setSelectedStep(selectedStep - 1);
-    } else if (info.offset.x < -threshold && selectedStep < steps.length - 1) {
+  const handleDotClick = (index: number) => {
+    setSelectedStep(index);
+  };
+
+  const handleSwipe = (direction: 'left' | 'right') => {
+    if (direction === 'left' && selectedStep < steps.length - 1) {
       setSelectedStep(selectedStep + 1);
+    } else if (direction === 'right' && selectedStep > 0) {
+      setSelectedStep(selectedStep - 1);
     }
-    x.set(0);
-    setIsDragging(false);
   };
 
   return (
@@ -90,30 +89,41 @@ export default function ProductDemoSection() {
           <div className="block md:hidden">
             <div className="relative">
               {/* Step Indicator Dots */}
-              <div className="flex justify-center gap-2 mb-6">
+              <div className="flex justify-center gap-2 mb-6 px-4">
                 {steps.map((_, index) => (
                   <button
                     key={index}
-                    onClick={() => setSelectedStep(index)}
-                    className={`w-2 h-2 rounded-full transition-all ${
+                    onClick={() => handleDotClick(index)}
+                    onTouchStart={(e) => {
+                      e.stopPropagation();
+                      handleDotClick(index);
+                    }}
+                    className={`h-2 rounded-full transition-all duration-300 ${
                       selectedStep === index
                         ? "bg-violet-500 w-8"
-                        : "bg-white/20"
+                        : "bg-white/20 w-2"
                     }`}
+                    aria-label={`Go to step ${index + 1}`}
                   />
                 ))}
               </div>
 
               {/* Swipeable Mobile Mockup */}
-              <div className="relative" ref={constraintsRef}>
+              <div className="relative overflow-hidden" ref={containerRef}>
                 <motion.div
                   drag="x"
-                  dragConstraints={constraintsRef}
-                  dragElastic={0.2}
-                  onDragStart={() => setIsDragging(true)}
-                  onDragEnd={handleDragEnd}
+                  dragConstraints={{ left: -(steps.length - 1) * 100, right: 0 }}
+                  dragElastic={0.1}
+                  onDragEnd={(event, info) => {
+                    const threshold = 50;
+                    if (info.offset.x < -threshold && selectedStep < steps.length - 1) {
+                      handleSwipe('left');
+                    } else if (info.offset.x > threshold && selectedStep > 0) {
+                      handleSwipe('right');
+                    }
+                  }}
                   animate={{
-                    x: -selectedStep * 100 + "%",
+                    x: `-${selectedStep * 100}%`,
                   }}
                   transition={{
                     type: "spring",

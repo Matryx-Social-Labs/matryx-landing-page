@@ -1,12 +1,14 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 import TypewriterText from "@/components/effects/TypewriterText";
 
 export default function PitchHero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
@@ -15,6 +17,62 @@ export default function PitchHero() {
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
   const scale = useTransform(scrollYProgress, [0, 0.5], [1, 0.8]);
   const y = useTransform(scrollYProgress, [0, 0.5], [0, -100]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    // Set iOS-specific attributes as early as possible
+    video.setAttribute('playsinline', 'true');
+    video.setAttribute('webkit-playsinline', 'true');
+    video.setAttribute('x5-playsinline', 'true');
+    video.setAttribute('muted', 'true');
+    
+    // Handle video loaded
+    const handleCanPlay = () => {
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setVideoReady(true);
+          })
+          .catch(() => {
+            // Autoplay prevented - will show play button
+          });
+      }
+    };
+
+    const handleLoadedData = () => {
+      // Try to play when data is loaded
+      video.play().catch(() => {});
+    };
+
+    video.addEventListener('canplay', handleCanPlay);
+    video.addEventListener('loadeddata', handleLoadedData);
+    
+    // Force play on any user interaction (iOS requirement)
+    const handleInteraction = () => {
+      if (video && video.paused) {
+        video.play()
+          .then(() => setVideoReady(true))
+          .catch(() => {});
+      }
+    };
+
+    // Multiple interaction listeners for iOS
+    const events = ['touchstart', 'touchend', 'click', 'scroll'];
+    events.forEach(event => {
+      document.addEventListener(event, handleInteraction, { once: true, passive: true });
+    });
+
+    return () => {
+      video.removeEventListener('canplay', handleCanPlay);
+      video.removeEventListener('loadeddata', handleLoadedData);
+      events.forEach(event => {
+        document.removeEventListener(event, handleInteraction);
+      });
+    };
+  }, []);
 
   return (
     <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-950">
@@ -108,6 +166,7 @@ export default function PitchHero() {
                     {/* Video Wrapper for better scaling control */}
                     <div className="w-full h-full flex items-center justify-center">
                       <motion.video
+                        ref={videoRef}
                         autoPlay
                         loop
                         muted
@@ -122,20 +181,26 @@ export default function PitchHero() {
                           transformOrigin: 'center center',
                         }}
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
+                        animate={{ opacity: videoReady ? 1 : 0.7 }}
                         transition={{ delay: 1, duration: 1 }}
-                        onLoadedData={(e) => {
-                          // Force play on mobile devices
-                          const video = e.currentTarget;
-                          video.setAttribute('webkit-playsinline', 'true');
-                          video.setAttribute('x5-playsinline', 'true');
-                          video.play().catch(() => {
-                            // Auto-play failed, but video will play when user interacts
-                          });
-                        }}
                       >
                         <source src="/blendn-logo-animation.mp4" type="video/mp4" />
                       </motion.video>
+                      {!videoReady && (
+                        <div 
+                          className="absolute inset-0 flex items-center justify-center bg-black/20 cursor-pointer z-10"
+                          onClick={() => {
+                            videoRef.current?.play();
+                            setVideoReady(true);
+                          }}
+                        >
+                          <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M8 5v14l11-7z"/>
+                            </svg>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
