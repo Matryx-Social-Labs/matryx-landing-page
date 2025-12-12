@@ -75,7 +75,7 @@ export default function CompetitionSection() {
               {/* Horizontal Divider Line */}
               <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2 z-0" />
 
-                {/* Quadrant 1: Connection-first + Not Real-time */}
+              {/* Quadrant 1: Connection-first + Not Real-time */}
                 <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/30 relative z-10">
                   <div className="absolute top-2 left-2 md:hidden">
                     <span className="text-violet-400 text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 px-2 py-1 rounded">Connection-first</span>
@@ -99,7 +99,7 @@ export default function CompetitionSection() {
                   </div>
                 </div>
 
-                {/* Quadrant 2: Connection-first + Real-time (Blend'n) */}
+              {/* Quadrant 2: Connection-first + Real-time (Blend'n) */}
                 <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/50 relative overflow-hidden z-10">
                   <div className="absolute top-2 left-2 md:hidden">
                     <span className="text-violet-400 text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 px-2 py-1 rounded">Connection-first</span>
@@ -125,7 +125,7 @@ export default function CompetitionSection() {
                   </div>
                 </div>
 
-                {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
+              {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
                 <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative z-10">
                   <div className="absolute top-2 left-2 md:hidden">
                     <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
@@ -141,7 +141,7 @@ export default function CompetitionSection() {
                   </div>
                 </div>
 
-                {/* Quadrant 4: Not Connection-first + Real-time */}
+              {/* Quadrant 4: Not Connection-first + Real-time */}
                 <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/30 relative z-10">
                   <div className="absolute top-2 left-2 md:hidden">
                     <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
