@@ -137,44 +137,6 @@ export default function CompetitionSection() {
                   </div>
               </div>
 
-              {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
-              <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative z-10">
-                  <div className="absolute top-2 left-2 md:hidden">
-                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
-                  </div>
-                  <div className="absolute top-2 right-2 md:hidden">
-                    <span className="text-orange-400 text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 px-2 py-1 rounded">Not Real-time</span>
-                  </div>
-                  <div className="flex items-center justify-center h-full min-h-[150px] md:min-h-[200px]">
-                    <div className="text-center">
-                      <span className="text-gray-500 text-sm sm:text-base block mb-2">Empty Quadrant</span>
-                      <span className="text-gray-600 text-xs">No major competitors</span>
-                    </div>
-                  </div>
-              </div>
-
-              {/* Quadrant 4: Not Connection-first + Real-time */}
-              <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/30 relative z-10">
-                  <div className="absolute top-2 left-2 md:hidden">
-                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
-                  </div>
-                  <div className="absolute top-2 right-2 md:hidden">
-                    <span className="text-cyan-400 text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 px-2 py-1 rounded">Real-time</span>
-                  </div>
-                  <div className="mt-6 md:mt-0">
-                    <div className="space-y-2 sm:space-y-3">
-                      {competitors.filter(c => c.quadrant === "bottom-right").map((competitor, index) => (
-                        <motion.div
-                          key={index}
-                          variants={fadeInUp}
-                          className="p-3 sm:p-4 bg-white/5 rounded-lg border border-white/5 hover:border-orange-500/30 transition-colors"
-                        >
-                          <h4 className="text-white font-semibold text-sm sm:text-base mb-1">{competitor.name}</h4>
-                          <p className="text-gray-400 text-xs sm:text-sm leading-relaxed">{competitor.description}</p>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
               </div>
 
               {/* Y-Axis Label: Not Connection-first (Left side) */}
