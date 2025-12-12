@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ReactNode } from "react";
+import { ReactNode, forwardRef } from "react";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 
 interface SectionProps {
@@ -12,13 +12,13 @@ interface SectionProps {
   animate?: boolean;
 }
 
-export default function Section({
+const Section = forwardRef<HTMLElement, SectionProps>(({
   children,
   id,
   className = "",
   containerClassName = "",
   animate = true,
-}: SectionProps) {
+}, ref) => {
   const Wrapper = animate ? motion.section : "section";
   const wrapperProps = animate
     ? {
@@ -26,12 +26,13 @@ export default function Section({
         whileInView: "visible",
         viewport: { 
           once: true, 
-          margin: "-150px 0px", // Much earlier trigger
-          amount: 0 // Trigger immediately when any part enters
+          margin: "-150px 0px",
+          amount: 0
         },
         variants: staggerContainer,
+        ref: ref as any,
       }
-    : {};
+    : { ref: ref as any };
 
   return (
     <Wrapper
@@ -50,5 +51,9 @@ export default function Section({
       </div>
     </Wrapper>
   );
-}
+});
+
+Section.displayName = "Section";
+
+export default Section;
 
