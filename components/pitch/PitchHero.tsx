@@ -136,7 +136,7 @@ export default function PitchHero() {
             >
               <div className="text-center lg:text-left">
                 <p className="text-gray-400 text-sm mb-2">Built by</p>
-                <p className="text-white text-lg font-semibold">Matrix Social Labs Private Limited</p>
+                <p className="text-white text-lg font-semibold">Matrix Social Labs</p>
               </div>
               <div className="hidden sm:block w-px h-12 bg-white/20" />
               <div className="text-center lg:text-left">
