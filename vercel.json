@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/pitch",
+      "has": [
+        {
+          "type": "host",
+          "value": "pitch.matrixsociallabs.com"
+        }
+      ]
+    }
+  ]
+}
+
