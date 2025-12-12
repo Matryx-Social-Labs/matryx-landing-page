@@ -54,42 +54,47 @@ export default function CompetitionSection() {
             </div>
 
             {/* Desktop Grid Structure */}
-            <div className="hidden md:block">
-              {/* Main Container with 4 columns: [Y-Label] [Left Col] [Right Col] [Y-Label] */}
-              <div className="grid grid-cols-[140px_1fr_1fr_140px] gap-6 relative">
-                {/* Vertical Dividers - span full height */}
-                <div className="absolute left-[calc(140px+1.5rem)] top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent z-0" />
-                <div className="absolute right-[calc(140px+1.5rem)] top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent z-0" />
-                
-                {/* Horizontal Divider - spans middle columns */}
-                <div className="absolute left-[140px] right-[140px] top-1/2 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2 z-0" />
-
+            <div className="hidden md:block flex justify-center">
+              <div className="w-full max-w-6xl mx-auto">
                 {/* Top Row: X-Axis Labels */}
-                <div className="col-span-1"></div>
-                <div className="col-span-2 grid grid-cols-2 gap-6 mb-4">
-                  <div className="text-center">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
-                      <span className="text-orange-400 text-sm font-bold uppercase tracking-wider">Not Real-time</span>
+                <div className="grid grid-cols-[160px_1fr_1fr_160px] gap-4 md:gap-6 mb-6">
+                  <div className="col-span-1"></div>
+                  <div className="col-span-2 grid grid-cols-2 gap-4 md:gap-6 relative">
+                    <div className="text-center">
+                      <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                        <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
-                      <span className="text-cyan-400 text-sm font-bold uppercase tracking-wider">Real-time</span>
+                    <div className="text-center">
+                      <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                        <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
+                      </div>
                     </div>
+                    {/* Vertical divider in X-axis labels */}
+                    <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
                   </div>
+                  <div className="col-span-1"></div>
                 </div>
-                <div className="col-span-1"></div>
+
+                {/* Quadrants Container with Dividers */}
+                <div className="grid grid-cols-[160px_1fr_1fr_160px] gap-4 md:gap-6 relative">
+                  {/* Vertical Dividers - span full height */}
+                  <div className="absolute left-[160px] top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent z-0" />
+                  <div className="absolute right-[160px] top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent z-0" />
+                  
+                  {/* Horizontal Divider - between top and bottom rows, positioned lower */}
+                  <div className="absolute left-[160px] right-[160px] h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent z-0" style={{ top: 'calc(56% + 1.5rem)' }} />
 
                 {/* Top Row: Quadrants with Y-Axis Labels */}
                 {/* Y-Axis Label: Connection-first (Left) */}
-                <div className="flex items-center justify-end pr-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
+                <div className="flex items-center justify-end pr-4">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
                     <span className="text-violet-400 text-xs font-bold uppercase tracking-wider whitespace-nowrap">Connection-first</span>
                   </div>
                 </div>
 
                 {/* Top-Left Quadrant */}
-                <div className="glass-card rounded-xl p-5 md:p-6 border-2 border-violet-500/30 relative z-10">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/30 relative z-10">
                   <div className="space-y-3">
                     {competitors.filter(c => c.quadrant === "top-left").map((competitor, index) => (
                       <motion.div
@@ -105,7 +110,7 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Top-Right Quadrant (Blend'n) */}
-                <div className="glass-card rounded-xl p-5 md:p-6 border-2 border-violet-500/50 relative overflow-hidden z-10">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/50 relative overflow-hidden z-10">
                   <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-cyan-500/10 to-fuchsia-500/10" />
                   <div className="relative z-10">
                     <motion.div
@@ -125,22 +130,22 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Y-Axis Label: Connection-first (Right) */}
-                <div className="flex items-center justify-start pl-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
+                <div className="flex items-center justify-start pl-4">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
                     <span className="text-violet-400 text-xs font-bold uppercase tracking-wider whitespace-nowrap">Connection-first</span>
                   </div>
                 </div>
 
                 {/* Bottom Row: Quadrants with Y-Axis Labels */}
                 {/* Y-Axis Label: Not Connection-first (Left) */}
-                <div className="flex items-center justify-end pr-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
+                <div className="flex items-center justify-end pr-4">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
                     <span className="text-gray-400 text-xs font-bold uppercase tracking-wider whitespace-nowrap">Not Connection-first</span>
                   </div>
                 </div>
 
                 {/* Bottom-Left Quadrant (Empty) */}
-                <div className="glass-card rounded-xl p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative z-10">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative z-10">
                   <div className="flex items-center justify-center h-full min-h-[200px]">
                     <div className="text-center">
                       <span className="text-gray-500 text-sm sm:text-base block mb-2">Empty Quadrant</span>
@@ -150,7 +155,7 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Bottom-Right Quadrant */}
-                <div className="glass-card rounded-xl p-5 md:p-6 border-2 border-orange-500/30 relative z-10">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/30 relative z-10">
                   <div className="space-y-3">
                     {competitors.filter(c => c.quadrant === "bottom-right").map((competitor, index) => (
                       <motion.div
@@ -166,10 +171,11 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Y-Axis Label: Not Connection-first (Right) */}
-                <div className="flex items-center justify-start pl-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
+                <div className="flex items-center justify-start pl-4">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
                     <span className="text-gray-400 text-xs font-bold uppercase tracking-wider whitespace-nowrap">Not Connection-first</span>
                   </div>
+                </div>
                 </div>
               </div>
             </div>
