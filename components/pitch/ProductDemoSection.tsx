@@ -161,7 +161,7 @@ export default function ProductDemoSection() {
                   }}
                   className="flex"
                   style={{ 
-                    width: `${steps.length * 100}%`,
+                    width: containerWidth ? `${containerWidth * steps.length}px` : `${steps.length * 100}%`,
                   }}
                 >
                   {steps.map((item, index) => (
@@ -169,9 +169,8 @@ export default function ProductDemoSection() {
                       key={index}
                       className="flex-shrink-0"
                       style={{ 
-                        width: '100vw',
-                        maxWidth: '100%',
-                        minWidth: '100%'
+                        width: containerWidth ? `${containerWidth}px` : '100%',
+                        minWidth: containerWidth ? `${containerWidth}px` : '100%'
                       }}
                     >
                       <div className="relative w-[280px] h-[560px] mx-auto px-4">
