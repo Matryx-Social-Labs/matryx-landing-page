@@ -38,7 +38,7 @@ export default function CompetitionSection() {
 
         {/* 2x2 Steve Jobs-style Grid */}
         <div className="max-w-6xl mx-auto mb-12">
-          <div className="glass-premium rounded-3xl p-8 md:p-12">
+          <div className="glass-premium rounded-3xl p-4 sm:p-6 md:p-12">
             <div className="relative">
               {/* Y-axis Label (Left) */}
               <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-8 hidden lg:block">
@@ -47,10 +47,10 @@ export default function CompetitionSection() {
                 </div>
               </div>
 
-              {/* Grid Container */}
-              <div className="grid grid-cols-2 gap-4">
-                {/* Top Row Header */}
-                <div className="col-span-2 grid grid-cols-2 gap-4 mb-2">
+              {/* Grid Container - Stack on mobile, grid on desktop */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
+                {/* Top Row Header - Only show on desktop */}
+                <div className="hidden md:grid md:col-span-2 grid-cols-2 gap-4 md:gap-6 mb-2">
                   <div className="text-center">
                     <span className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Not Real-time</span>
                   </div>
@@ -60,33 +60,33 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Quadrant 1: Connection-first + Not Real-time */}
-                <div className="glass-card rounded-xl p-6 border-2 border-violet-500/20 min-h-[280px]">
-                  <div className="text-xs text-violet-400 font-semibold mb-4 uppercase tracking-wider">Connection-first</div>
-                  <div className="space-y-3">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/20 min-h-[200px] sm:min-h-[240px] md:min-h-[280px]">
+                  <div className="text-xs sm:text-sm text-violet-400 font-semibold mb-3 md:mb-4 uppercase tracking-wider">Connection-first</div>
+                  <div className="space-y-2 sm:space-y-3">
                     {competitors.filter(c => c.quadrant === "top-left").map((competitor, index) => (
                       <motion.div
                         key={index}
                         variants={fadeInUp}
-                        className="p-3 bg-white/5 rounded-lg"
+                        className="p-2 sm:p-3 bg-white/5 rounded-lg"
                       >
-                        <h4 className="text-white font-semibold text-sm mb-1">{competitor.name}</h4>
-                        <p className="text-gray-400 text-xs">{competitor.description}</p>
+                        <h4 className="text-white font-semibold text-xs sm:text-sm mb-1">{competitor.name}</h4>
+                        <p className="text-gray-400 text-[10px] sm:text-xs leading-relaxed">{competitor.description}</p>
                       </motion.div>
                     ))}
                   </div>
                 </div>
 
                 {/* Quadrant 2: Connection-first + Real-time (Blend'n) */}
-                <div className="glass-card rounded-xl p-6 border-2 border-violet-500/50 min-h-[280px] relative overflow-hidden">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/50 min-h-[200px] sm:min-h-[240px] md:min-h-[280px] relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-violet-500/10 via-cyan-500/10 to-fuchsia-500/10" />
                   <div className="relative z-10">
-                    <div className="text-xs text-violet-400 font-semibold mb-4 uppercase tracking-wider">Connection-first</div>
+                    <div className="text-xs sm:text-sm text-violet-400 font-semibold mb-3 md:mb-4 uppercase tracking-wider">Connection-first</div>
                     <motion.div
                       variants={fadeInUp}
-                      className="p-4 bg-gradient-to-r from-violet-500/20 to-fuchsia-500/20 rounded-lg"
+                      className="p-3 sm:p-4 bg-gradient-to-r from-violet-500/20 to-fuchsia-500/20 rounded-lg"
                     >
-                      <h4 className="text-white font-bold text-lg mb-2">Blend'n</h4>
-                      <p className="text-gray-300 text-sm leading-relaxed">
+                      <h4 className="text-white font-bold text-base sm:text-lg mb-2">Blend'n</h4>
+                      <p className="text-gray-300 text-xs sm:text-sm leading-relaxed">
                         Real-time, Privacy-first, Connection-focused, Analytics-enabled, Sponsorship-integrated
                       </p>
                     </motion.div>
@@ -94,25 +94,25 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
-                <div className="glass-card rounded-xl p-6 border-2 border-gray-500/20 min-h-[280px] opacity-50">
-                  <div className="text-xs text-gray-500 font-semibold mb-4 uppercase tracking-wider">Not Connection-first</div>
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 min-h-[200px] sm:min-h-[240px] md:min-h-[280px] opacity-50">
+                  <div className="text-xs sm:text-sm text-gray-500 font-semibold mb-3 md:mb-4 uppercase tracking-wider">Not Connection-first</div>
                   <div className="flex items-center justify-center h-full">
-                    <span className="text-gray-500 text-sm">Empty</span>
+                    <span className="text-gray-500 text-xs sm:text-sm">Empty</span>
                   </div>
                 </div>
 
                 {/* Quadrant 4: Not Connection-first + Real-time */}
-                <div className="glass-card rounded-xl p-6 border-2 border-orange-500/20 min-h-[280px]">
-                  <div className="text-xs text-orange-400 font-semibold mb-4 uppercase tracking-wider">Not Connection-first</div>
-                  <div className="space-y-3">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/20 min-h-[200px] sm:min-h-[240px] md:min-h-[280px]">
+                  <div className="text-xs sm:text-sm text-orange-400 font-semibold mb-3 md:mb-4 uppercase tracking-wider">Not Connection-first</div>
+                  <div className="space-y-2 sm:space-y-3">
                     {competitors.filter(c => c.quadrant === "bottom-right").map((competitor, index) => (
                       <motion.div
                         key={index}
                         variants={fadeInUp}
-                        className="p-3 bg-white/5 rounded-lg"
+                        className="p-2 sm:p-3 bg-white/5 rounded-lg"
                       >
-                        <h4 className="text-white font-semibold text-sm mb-1">{competitor.name}</h4>
-                        <p className="text-gray-400 text-xs">{competitor.description}</p>
+                        <h4 className="text-white font-semibold text-xs sm:text-sm mb-1">{competitor.name}</h4>
+                        <p className="text-gray-400 text-[10px] sm:text-xs leading-relaxed">{competitor.description}</p>
                       </motion.div>
                     ))}
                   </div>

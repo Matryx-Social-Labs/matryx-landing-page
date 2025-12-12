@@ -30,24 +30,6 @@ const teamMembers = [
     gradient: "from-fuchsia-500 to-pink-600",
     shadowColor: "shadow-fuchsia-500/25",
   },
-  {
-    name: "Nikhil Gowda",
-    role: "COO (Operator)",
-    description: "Event execution, logistics, operational efficiency.",
-    image: null,
-    gradient: "from-orange-500 to-amber-600",
-    shadowColor: "shadow-orange-500/25",
-    initials: "NG",
-  },
-  {
-    name: "Nikshep Gowda",
-    role: "VP Sales (Closer)",
-    description: "Organizer acquisition, sponsor deals, revenue engine.",
-    image: null,
-    gradient: "from-green-500 to-emerald-600",
-    shadowColor: "shadow-green-500/25",
-    initials: "NSG",
-  },
 ];
 
 export default function TeamPitchSection() {
@@ -72,11 +54,11 @@ export default function TeamPitchSection() {
             <span className="gradient-text">Founding Team</span>
           </h2>
           <p className="text-gray-300 text-lg max-w-3xl mx-auto">
-            Vision + Engineering + Brand + Operations + Sales
+            Vision + Engineering + Brand
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {teamMembers.map((member, index) => (
             <motion.div
               key={index}
