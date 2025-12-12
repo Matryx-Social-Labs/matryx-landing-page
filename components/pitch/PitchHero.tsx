@@ -54,12 +54,6 @@ export default function PitchHero() {
             variants={staggerContainer}
             className="text-center lg:text-left"
           >
-            <motion.div variants={fadeInUp}>
-              <span className="inline-block text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4">
-                Pre-Seed, India 2025
-              </span>
-            </motion.div>
-
             <motion.h1
               variants={fadeInUp}
               className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white mb-6 leading-tight"
@@ -123,7 +117,7 @@ export default function PitchHero() {
                           objectFit: 'contain',
                           width: '100%',
                           height: '100%',
-                          transform: 'scale(0.9)',
+                          transform: 'scale(1.5)',
                           transformOrigin: 'center center',
                         }}
                         initial={{ opacity: 0 }}
