@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Section from "@/components/Section";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 
@@ -46,6 +46,7 @@ const steps = [
 export default function ProductDemoSection() {
   const [selectedStep, setSelectedStep] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
 
   const handleDotClick = (index: number) => {
     setSelectedStep(index);
@@ -58,6 +59,18 @@ export default function ProductDemoSection() {
       setSelectedStep(selectedStep - 1);
     }
   };
+
+  // Get container width on mount and resize
+  useEffect(() => {
+    const updateWidth = () => {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.offsetWidth);
+      }
+    };
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
 
   return (
     <Section id="product-demo" className="bg-slate-950 relative overflow-hidden">
@@ -122,7 +135,7 @@ export default function ProductDemoSection() {
                 <motion.div
                   drag="x"
                   dragConstraints={{ 
-                    left: `-${(steps.length - 1) * 100}%`, 
+                    left: containerWidth ? -(containerWidth * (steps.length - 1)) : 0, 
                     right: 0 
                   }}
                   dragElastic={0.2}
@@ -139,7 +152,7 @@ export default function ProductDemoSection() {
                     }
                   }}
                   animate={{
-                    x: `-${selectedStep * 100}%`,
+                    x: containerWidth ? -(selectedStep * containerWidth) : 0,
                   }}
                   transition={{
                     type: "spring",
