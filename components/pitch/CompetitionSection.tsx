@@ -37,52 +37,50 @@ export default function CompetitionSection() {
         </motion.div>
 
         {/* Redesigned Competition Grid with Clear Axes */}
-        <div className="max-w-6xl mx-auto mb-12">
-          <div className="glass-premium rounded-3xl p-4 sm:p-6 md:p-8 lg:p-12 overflow-hidden">
-            {/* Axis Labels - Top and Left */}
-            <div className="relative">
-              {/* Top Axis: Real-time vs Not Real-time */}
-              <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10">
-                <div className="text-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
-                    <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
-                    <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
-                  </div>
+        <div className="max-w-6xl mx-auto mb-12 px-4 sm:px-6">
+          <div className="glass-premium rounded-3xl p-4 sm:p-6 md:p-8 lg:p-12 relative">
+            {/* Top Axis: Real-time vs Not Real-time */}
+            <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10">
+              <div className="text-center">
+                <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                  <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
                 </div>
               </div>
+              <div className="text-center">
+                <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                  <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
+                </div>
+              </div>
+            </div>
 
-              {/* Left Axis Label - Connection-first */}
-              <div className="absolute left-0 top-0 bottom-0 flex items-center -ml-16 md:-ml-20 lg:-ml-24 hidden md:flex">
+            {/* Grid Container */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative">
+              {/* Vertical Divider Line */}
+              <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
+              
+              {/* Horizontal Divider Line */}
+              <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2 z-0" />
+
+              {/* Left Axis Label - Connection-first (Inside grid, top of left column) */}
+              <div className="hidden md:block absolute -left-20 top-1/2 -translate-y-1/2">
                 <div className="transform -rotate-90 origin-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
+                  <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
                     <span className="text-violet-400 text-xs font-bold uppercase tracking-wider whitespace-nowrap">Connection-first</span>
                   </div>
                 </div>
               </div>
 
-              {/* Right Axis Label - Not Connection-first */}
-              <div className="absolute right-0 top-0 bottom-0 flex items-center -mr-16 md:-mr-20 lg:-mr-24 hidden md:flex">
+              {/* Right Axis Label - Not Connection-first (Inside grid, top of right column) */}
+              <div className="hidden md:block absolute -right-20 top-1/2 -translate-y-1/2">
                 <div className="transform rotate-90 origin-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
+                  <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
                     <span className="text-gray-400 text-xs font-bold uppercase tracking-wider whitespace-nowrap">Not Connection-first</span>
                   </div>
                 </div>
               </div>
 
-              {/* Grid Container */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative">
-                {/* Vertical Divider Line */}
-                <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2" />
-                
-                {/* Horizontal Divider Line */}
-                <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2" />
-
                 {/* Quadrant 1: Connection-first + Not Real-time */}
-                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/30 relative">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/30 relative z-10">
                   <div className="absolute top-2 left-2 md:hidden">
                     <span className="text-violet-400 text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 px-2 py-1 rounded">Connection-first</span>
                   </div>
@@ -106,7 +104,7 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Quadrant 2: Connection-first + Real-time (Blend'n) */}
-                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/50 relative overflow-hidden">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/50 relative overflow-hidden z-10">
                   <div className="absolute top-2 left-2 md:hidden">
                     <span className="text-violet-400 text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 px-2 py-1 rounded">Connection-first</span>
                   </div>
@@ -119,7 +117,7 @@ export default function CompetitionSection() {
                       variants={fadeInUp}
                       className="p-4 sm:p-5 bg-gradient-to-br from-violet-500/20 via-cyan-500/20 to-fuchsia-500/20 rounded-lg border border-violet-500/30"
                     >
-                      <div className="flex items-center gap-2 mb-3">
+                      <div className="flex items-center gap-2 mb-3 flex-wrap">
                         <div className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
                         <h4 className="text-white font-bold text-lg sm:text-xl">Blend'n</h4>
                         <span className="text-violet-400 text-xs font-semibold bg-violet-500/20 px-2 py-1 rounded">YOU ARE HERE</span>
@@ -132,7 +130,7 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
-                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative z-10">
                   <div className="absolute top-2 left-2 md:hidden">
                     <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
                   </div>
@@ -148,7 +146,7 @@ export default function CompetitionSection() {
                 </div>
 
                 {/* Quadrant 4: Not Connection-first + Real-time */}
-                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/30 relative">
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/30 relative z-10">
                   <div className="absolute top-2 left-2 md:hidden">
                     <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
                   </div>
