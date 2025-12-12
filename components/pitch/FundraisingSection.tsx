@@ -49,34 +49,28 @@ export default function FundraisingSection() {
 
         <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto mb-12">
           {/* Use of Funds */}
-          <motion.div variants={fadeInUp} className="glass-card rounded-2xl p-8">
-            <h3 className="text-white text-2xl font-bold mb-6">Use of Funds (12 months)</h3>
+          <motion.div variants={fadeInUp} className="glass-card rounded-2xl p-6 md:p-8">
+            <h3 className="text-white text-xl md:text-2xl font-bold mb-6">Use of Funds (12 months)</h3>
             <div className="mb-6">
               <InteractiveChart data={useOfFunds} type="pie" height={250} />
             </div>
-            <ul className="space-y-3">
+            <div className="mt-6 space-y-3">
               {useOfFunds.map((item, index) => (
-                <li key={index} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-4 h-4 rounded"
-                      style={{ backgroundColor: item.color }}
-                    />
-                    <span className="text-white font-semibold">{item.label}: </span>
-                    <MetricCounter
-                      value={item.value}
-                      suffix="%"
-                      className="text-violet-400 font-bold"
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 space-y-2">
-              {useOfFunds.map((item, index) => (
-                <p key={index} className="text-gray-400 text-sm">
-                  <span className="text-violet-400 font-semibold">{item.label}:</span> {item.description}
-                </p>
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 + 1 }}
+                  className="p-3 rounded-lg bg-white/5 border border-white/10"
+                >
+                  <p className="text-gray-300 text-sm leading-relaxed">
+                    <span className="font-semibold" style={{ color: item.color }}>
+                      {item.label}:
+                    </span>{" "}
+                    {item.description}
+                  </p>
+                </motion.div>
               ))}
             </div>
           </motion.div>
