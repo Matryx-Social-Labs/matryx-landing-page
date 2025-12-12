@@ -39,36 +39,48 @@ export default function CompetitionSection() {
         {/* Redesigned Competition Grid with Clear Axes */}
         <div className="max-w-6xl mx-auto mb-12 px-4 sm:px-6">
           <div className="glass-premium rounded-3xl p-4 sm:p-6 md:p-8 lg:p-12 relative">
-            {/* Top Axis: Real-time vs Not Real-time */}
-            <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10">
-              <div className="text-center">
-                <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
-                  <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
+            {/* Grid Layout with Axes */}
+            <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_1fr] gap-3 md:gap-4">
+              {/* Empty top-left corner for axis intersection */}
+              <div className="hidden md:block"></div>
+              
+              {/* Top Axis: Real-time vs Not Real-time */}
+              <div className="hidden md:grid md:grid-cols-2 gap-4 mb-2">
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                    <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                    <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
+                  </div>
                 </div>
               </div>
-              <div className="text-center">
-                <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
-                  <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
-                </div>
-              </div>
-            </div>
 
-            {/* Y-Axis Labels Row (Desktop only) */}
-            <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6 mb-2">
-              <div className="text-center">
+              {/* Mobile: Top Axis */}
+              <div className="md:hidden grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10">
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                    <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                    <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Y-Axis Label: Connection-first (Left side) */}
+              <div className="hidden md:flex items-center justify-end pr-4">
                 <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
                   <span className="text-violet-400 text-xs font-bold uppercase tracking-wider">Connection-first</span>
                 </div>
               </div>
-              <div className="text-center">
-                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
-                  <span className="text-gray-400 text-xs font-bold uppercase tracking-wider">Not Connection-first</span>
-                </div>
-              </div>
-            </div>
 
-            {/* Grid Container */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative">
+              {/* Grid Container for Quadrants */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative col-span-1 md:col-span-2">
               {/* Vertical Divider Line */}
               <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
               
@@ -163,6 +175,56 @@ export default function CompetitionSection() {
                       ))}
                     </div>
                   </div>
+              </div>
+
+              {/* Y-Axis Label: Not Connection-first (Left side) */}
+              <div className="hidden md:flex items-center justify-end pr-4">
+                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
+                  <span className="text-gray-400 text-xs font-bold uppercase tracking-wider">Not Connection-first</span>
+                </div>
+              </div>
+
+              {/* Bottom row quadrants */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative col-span-1 md:col-span-2">
+                {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative z-10">
+                  <div className="absolute top-2 left-2 md:hidden">
+                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
+                  </div>
+                  <div className="absolute top-2 right-2 md:hidden">
+                    <span className="text-orange-400 text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 px-2 py-1 rounded">Not Real-time</span>
+                  </div>
+                  <div className="flex items-center justify-center h-full min-h-[150px] md:min-h-[200px]">
+                    <div className="text-center">
+                      <span className="text-gray-500 text-sm sm:text-base block mb-2">Empty Quadrant</span>
+                      <span className="text-gray-600 text-xs">No major competitors</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quadrant 4: Not Connection-first + Real-time */}
+                <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-orange-500/30 relative z-10">
+                  <div className="absolute top-2 left-2 md:hidden">
+                    <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
+                  </div>
+                  <div className="absolute top-2 right-2 md:hidden">
+                    <span className="text-cyan-400 text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 px-2 py-1 rounded">Real-time</span>
+                  </div>
+                  <div className="mt-6 md:mt-0">
+                    <div className="space-y-2 sm:space-y-3">
+                      {competitors.filter(c => c.quadrant === "bottom-right").map((competitor, index) => (
+                        <motion.div
+                          key={index}
+                          variants={fadeInUp}
+                          className="p-3 sm:p-4 bg-white/5 rounded-lg border border-white/5 hover:border-orange-500/30 transition-colors"
+                        >
+                          <h4 className="text-white font-semibold text-sm sm:text-base mb-1">{competitor.name}</h4>
+                          <p className="text-gray-400 text-xs sm:text-sm leading-relaxed">{competitor.description}</p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
