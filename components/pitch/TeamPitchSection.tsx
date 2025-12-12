@@ -96,7 +96,7 @@ export default function TeamPitchSection() {
                           </div>
                         ) : (
                           <span className="text-2xl font-bold text-white">
-                            {member.initials}
+                            {member.name.split(' ').map(n => n[0]).join('')}
                           </span>
                         )}
                       </div>
