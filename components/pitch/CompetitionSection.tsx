@@ -53,6 +53,20 @@ export default function CompetitionSection() {
               </div>
             </div>
 
+            {/* Y-Axis Labels Row (Desktop only) */}
+            <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6 mb-2">
+              <div className="text-center">
+                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
+                  <span className="text-violet-400 text-xs font-bold uppercase tracking-wider">Connection-first</span>
+                </div>
+              </div>
+              <div className="text-center">
+                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
+                  <span className="text-gray-400 text-xs font-bold uppercase tracking-wider">Not Connection-first</span>
+                </div>
+              </div>
+            </div>
+
             {/* Grid Container */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative">
               {/* Vertical Divider Line */}
@@ -60,20 +74,6 @@ export default function CompetitionSection() {
               
               {/* Horizontal Divider Line */}
               <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2 z-0" />
-
-              {/* Y-Axis Label - Connection-first (Above top row on desktop) */}
-              <div className="hidden md:block absolute -top-12 left-0 right-1/2 text-center">
-                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
-                  <span className="text-violet-400 text-xs font-bold uppercase tracking-wider">Connection-first</span>
-                </div>
-              </div>
-
-              {/* Y-Axis Label - Not Connection-first (Above bottom row on desktop) */}
-              <div className="hidden md:block absolute -top-12 left-1/2 right-0 text-center">
-                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
-                  <span className="text-gray-400 text-xs font-bold uppercase tracking-wider">Not Connection-first</span>
-                </div>
-              </div>
 
                 {/* Quadrant 1: Connection-first + Not Real-time */}
                 <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/30 relative z-10">
