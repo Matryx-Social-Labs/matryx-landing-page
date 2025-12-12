@@ -129,14 +129,15 @@ export default function ProductDemoSection() {
               {/* Swipeable Mobile Mockup */}
               <div 
                 className="relative overflow-hidden w-full"
+                ref={containerRef}
                 style={{ touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }}
               >
                 <motion.div
                   drag="x"
-                  dragConstraints={{ 
-                    left: `-${(steps.length - 1) * 100}%`, 
+                  dragConstraints={containerWidth ? { 
+                    left: -(containerWidth * (steps.length - 1)), 
                     right: 0 
-                  }}
+                  } : false}
                   dragElastic={0.2}
                   dragMomentum={false}
                   onDragEnd={(event, info) => {
@@ -151,7 +152,7 @@ export default function ProductDemoSection() {
                     }
                   }}
                   animate={{
-                    x: `-${selectedStep * 100}%`,
+                    x: containerWidth ? -(selectedStep * containerWidth) : 0,
                   }}
                   transition={{
                     type: "spring",
@@ -160,7 +161,7 @@ export default function ProductDemoSection() {
                   }}
                   className="flex"
                   style={{ 
-                    width: `${steps.length * 100}%`,
+                    width: containerWidth ? `${containerWidth * steps.length}px` : `${steps.length * 100}%`,
                   }}
                 >
                   {steps.map((item, index) => (
@@ -168,8 +169,8 @@ export default function ProductDemoSection() {
                       key={index}
                       className="flex-shrink-0"
                       style={{ 
-                        width: `${100 / steps.length}%`,
-                        minWidth: `${100 / steps.length}%`
+                        width: containerWidth ? `${containerWidth}px` : '100%',
+                        minWidth: containerWidth ? `${containerWidth}px` : '100%'
                       }}
                     >
                       <div className="relative w-[280px] h-[560px] mx-auto px-4">
