@@ -44,8 +44,8 @@ export default function CompetitionSection() {
               {/* Empty top-left corner for axis intersection */}
               <div className="hidden md:block"></div>
               
-              {/* Top Axis: Real-time vs Not Real-time */}
-              <div className="hidden md:grid md:grid-cols-2 gap-4 mb-2">
+              {/* Top Axis: Real-time vs Not Real-time - aligned with columns */}
+              <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6 mb-2">
                 <div className="text-center">
                   <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
                     <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
@@ -62,7 +62,7 @@ export default function CompetitionSection() {
               <div className="hidden md:block"></div>
 
               {/* Mobile: Top Axis */}
-              <div className="md:hidden grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10 col-span-3">
+              <div className="md:hidden grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10">
                 <div className="text-center">
                   <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
                     <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
@@ -77,11 +77,8 @@ export default function CompetitionSection() {
 
               {/* Grid Container for Top Row Quadrants */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative col-span-1 md:col-span-2">
-              {/* Vertical Divider Line */}
-              <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
-              
-              {/* Horizontal Divider Line */}
-              <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2 z-0" />
+                {/* Vertical Divider Line - between left and right columns */}
+                <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
 
               {/* Quadrant 1: Connection-first + Not Real-time */}
               <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-violet-500/30 relative z-10">
@@ -142,8 +139,14 @@ export default function CompetitionSection() {
                 </div>
               </div>
 
+              {/* Horizontal Divider Line - between top and bottom rows */}
+              <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2 z-0" />
+
               {/* Grid Container for Bottom Row Quadrants */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative col-span-1 md:col-span-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative col-span-1 md:col-span-2 mt-4 md:mt-6">
+                {/* Vertical Divider Line - between left and right columns (bottom row) */}
+                <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
+                
                 {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
                 <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative z-10">
                   <div className="absolute top-2 left-2 md:hidden">
