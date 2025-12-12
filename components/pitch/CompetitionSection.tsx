@@ -40,12 +40,12 @@ export default function CompetitionSection() {
         <div className="max-w-6xl mx-auto mb-12 px-4 sm:px-6">
           <div className="glass-premium rounded-3xl p-4 sm:p-6 md:p-8 lg:p-12 relative">
             {/* Grid Layout with Axes */}
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 md:gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 md:gap-4 relative">
               {/* Empty top-left corner for axis intersection */}
               <div className="hidden md:block"></div>
               
               {/* Top Axis: Real-time vs Not Real-time - aligned with columns */}
-              <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6 mb-2">
+              <div className="hidden md:grid md:grid-cols-2 gap-4 md:gap-6 mb-2 relative">
                 <div className="text-center">
                   <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
                     <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
@@ -56,13 +56,15 @@ export default function CompetitionSection() {
                     <span className="text-cyan-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Real-time</span>
                   </div>
                 </div>
+                {/* Vertical divider in axis labels row */}
+                <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
               </div>
 
               {/* Empty top-right corner */}
               <div className="hidden md:block"></div>
 
               {/* Mobile: Top Axis */}
-              <div className="md:hidden grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10">
+              <div className="md:hidden grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10 col-span-3">
                 <div className="text-center">
                   <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
                     <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
@@ -138,9 +140,6 @@ export default function CompetitionSection() {
                   <span className="text-violet-400 text-xs font-bold uppercase tracking-wider">Connection-first</span>
                 </div>
               </div>
-
-              {/* Horizontal Divider Line - between top and bottom rows */}
-              <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2 z-0" />
 
               {/* Grid Container for Bottom Row Quadrants */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative col-span-1 md:col-span-2 mt-4 md:mt-6">
