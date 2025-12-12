@@ -40,7 +40,7 @@ export default function CompetitionSection() {
         <div className="max-w-6xl mx-auto mb-12 px-4 sm:px-6">
           <div className="glass-premium rounded-3xl p-4 sm:p-6 md:p-8 lg:p-12 relative">
             {/* Grid Layout with Axes */}
-            <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_1fr] gap-3 md:gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 md:gap-4">
               {/* Empty top-left corner for axis intersection */}
               <div className="hidden md:block"></div>
               
@@ -58,8 +58,11 @@ export default function CompetitionSection() {
                 </div>
               </div>
 
+              {/* Empty top-right corner */}
+              <div className="hidden md:block"></div>
+
               {/* Mobile: Top Axis */}
-              <div className="md:hidden grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10">
+              <div className="md:hidden grid grid-cols-2 gap-4 mb-4 pb-4 border-b-2 border-white/10 col-span-3">
                 <div className="text-center">
                   <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
                     <span className="text-orange-400 text-xs sm:text-sm font-bold uppercase tracking-wider">Not Real-time</span>
@@ -72,14 +75,7 @@ export default function CompetitionSection() {
                 </div>
               </div>
 
-              {/* Y-Axis Label: Connection-first (Left side) */}
-              <div className="hidden md:flex items-center justify-end pr-4">
-                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
-                  <span className="text-violet-400 text-xs font-bold uppercase tracking-wider">Connection-first</span>
-                </div>
-              </div>
-
-              {/* Grid Container for Quadrants */}
+              {/* Grid Container for Top Row Quadrants */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative col-span-1 md:col-span-2">
               {/* Vertical Divider Line */}
               <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-white/20 to-transparent transform -translate-x-1/2 z-0" />
@@ -139,14 +135,14 @@ export default function CompetitionSection() {
 
               </div>
 
-              {/* Y-Axis Label: Not Connection-first (Left side) */}
-              <div className="hidden md:flex items-center justify-end pr-4">
-                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
-                  <span className="text-gray-400 text-xs font-bold uppercase tracking-wider">Not Connection-first</span>
+              {/* Y-Axis Label: Connection-first (Right side, top) */}
+              <div className="hidden md:flex items-center justify-start pl-4">
+                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
+                  <span className="text-violet-400 text-xs font-bold uppercase tracking-wider">Connection-first</span>
                 </div>
               </div>
 
-              {/* Bottom row quadrants */}
+              {/* Grid Container for Bottom Row Quadrants */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative col-span-1 md:col-span-2">
                 {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
                 <div className="glass-card rounded-xl p-4 sm:p-5 md:p-6 border-2 border-gray-500/20 opacity-60 relative z-10">
@@ -186,6 +182,13 @@ export default function CompetitionSection() {
                       ))}
                     </div>
                   </div>
+                </div>
+              </div>
+
+              {/* Y-Axis Label: Not Connection-first (Right side, bottom) */}
+              <div className="hidden md:flex items-center justify-start pl-4">
+                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-500/10 border border-gray-500/30">
+                  <span className="text-gray-400 text-xs font-bold uppercase tracking-wider">Not Connection-first</span>
                 </div>
               </div>
             </div>
