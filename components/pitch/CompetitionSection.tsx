@@ -184,13 +184,7 @@ export default function CompetitionSection() {
             <div className="md:hidden space-y-4 mt-6">
               {/* Quadrant 1: Connection-first + Not Real-time */}
               <div className="glass-card rounded-xl p-4 sm:p-5 border-2 border-violet-500/30 relative">
-                <div className="absolute top-2 left-2">
-                  <span className="text-violet-400 text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 px-2 py-1 rounded">Connection-first</span>
-                </div>
-                <div className="absolute top-2 right-2">
-                  <span className="text-orange-400 text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 px-2 py-1 rounded">Not Real-time</span>
-                </div>
-                <div className="mt-6">
+                <div className="mt-0">
                   <div className="space-y-2 sm:space-y-3">
                     {competitors.filter(c => c.quadrant === "top-left").map((competitor, index) => (
                       <motion.div
@@ -208,14 +202,8 @@ export default function CompetitionSection() {
 
               {/* Quadrant 2: Connection-first + Real-time (Blend'n) */}
               <div className="glass-card rounded-xl p-4 sm:p-5 border-2 border-violet-500/50 relative overflow-hidden">
-                <div className="absolute top-2 left-2">
-                  <span className="text-violet-400 text-[10px] font-bold uppercase tracking-wider bg-violet-500/10 px-2 py-1 rounded">Connection-first</span>
-                </div>
-                <div className="absolute top-2 right-2">
-                  <span className="text-cyan-400 text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 px-2 py-1 rounded">Real-time</span>
-                </div>
                 <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-cyan-500/10 to-fuchsia-500/10" />
-                <div className="relative z-10 mt-6">
+                <div className="relative z-10 mt-0">
                   <motion.div
                     variants={fadeInUp}
                     className="p-4 sm:p-5 bg-gradient-to-br from-violet-500/20 via-cyan-500/20 to-fuchsia-500/20 rounded-lg border border-violet-500/30"
@@ -234,12 +222,6 @@ export default function CompetitionSection() {
 
               {/* Quadrant 3: Not Connection-first + Not Real-time (Empty) */}
               <div className="glass-card rounded-xl p-4 sm:p-5 border-2 border-gray-500/20 opacity-60 relative">
-                <div className="absolute top-2 left-2">
-                  <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
-                </div>
-                <div className="absolute top-2 right-2">
-                  <span className="text-orange-400 text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 px-2 py-1 rounded">Not Real-time</span>
-                </div>
                 <div className="flex items-center justify-center h-full min-h-[150px]">
                   <div className="text-center">
                     <span className="text-gray-500 text-sm sm:text-base block mb-2">Empty Quadrant</span>
@@ -250,13 +232,7 @@ export default function CompetitionSection() {
 
               {/* Quadrant 4: Not Connection-first + Real-time */}
               <div className="glass-card rounded-xl p-4 sm:p-5 border-2 border-orange-500/30 relative">
-                <div className="absolute top-2 left-2">
-                  <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-500/10 px-2 py-1 rounded">Not Connection-first</span>
-                </div>
-                <div className="absolute top-2 right-2">
-                  <span className="text-cyan-400 text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 px-2 py-1 rounded">Real-time</span>
-                </div>
-                <div className="mt-6">
+                <div className="mt-0">
                   <div className="space-y-2 sm:space-y-3">
                     {competitors.filter(c => c.quadrant === "bottom-right").map((competitor, index) => (
                       <motion.div
