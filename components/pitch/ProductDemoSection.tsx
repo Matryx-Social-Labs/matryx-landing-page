@@ -93,12 +93,17 @@ export default function ProductDemoSection() {
                 {steps.map((_, index) => (
                   <button
                     key={index}
-                    onClick={() => handleDotClick(index)}
-                    onTouchStart={(e) => {
+                    onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
                       handleDotClick(index);
                     }}
-                    className={`h-2 rounded-full transition-all duration-300 ${
+                    onTouchEnd={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleDotClick(index);
+                    }}
+                    className={`h-2 rounded-full transition-all duration-300 touch-manipulation ${
                       selectedStep === index
                         ? "bg-violet-500 w-8"
                         : "bg-white/20 w-2"
@@ -109,16 +114,27 @@ export default function ProductDemoSection() {
               </div>
 
               {/* Swipeable Mobile Mockup */}
-              <div className="relative overflow-hidden" ref={containerRef}>
+              <div 
+                className="relative overflow-hidden"
+                ref={containerRef}
+                style={{ touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }}
+              >
                 <motion.div
                   drag="x"
-                  dragConstraints={{ left: -(steps.length - 1) * 100, right: 0 }}
-                  dragElastic={0.1}
+                  dragConstraints={{ 
+                    left: `-${(steps.length - 1) * 100}%`, 
+                    right: 0 
+                  }}
+                  dragElastic={0.2}
+                  dragMomentum={false}
                   onDragEnd={(event, info) => {
-                    const threshold = 50;
-                    if (info.offset.x < -threshold && selectedStep < steps.length - 1) {
+                    const threshold = 100;
+                    const velocity = info.velocity.x;
+                    
+                    // Use velocity for better swipe detection
+                    if (velocity < -500 || (info.offset.x < -threshold && selectedStep < steps.length - 1)) {
                       handleSwipe('left');
-                    } else if (info.offset.x > threshold && selectedStep > 0) {
+                    } else if (velocity > 500 || (info.offset.x > threshold && selectedStep > 0)) {
                       handleSwipe('right');
                     }
                   }}
@@ -131,13 +147,19 @@ export default function ProductDemoSection() {
                     damping: 30,
                   }}
                   className="flex"
-                  style={{ width: `${steps.length * 100}%` }}
+                  style={{ 
+                    width: `${steps.length * 100}%`,
+                  }}
                 >
                   {steps.map((item, index) => (
                     <div
                       key={index}
                       className="flex-shrink-0"
-                      style={{ width: '100%', minWidth: '100%' }}
+                      style={{ 
+                        width: '100vw',
+                        maxWidth: '100%',
+                        minWidth: '100%'
+                      }}
                     >
                       <div className="relative w-[280px] h-[560px] mx-auto px-4">
                         <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-1.5 shadow-2xl">
