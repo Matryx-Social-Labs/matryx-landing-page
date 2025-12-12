@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { motion, useMotionValue, useTransform, PanInfo } from "framer-motion";
+import { useState, useRef } from "react";
 import Section from "@/components/Section";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 
@@ -45,7 +45,20 @@ const steps = [
 
 export default function ProductDemoSection() {
   const [selectedStep, setSelectedStep] = useState(0);
-  const [playVideo, setPlayVideo] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const constraintsRef = useRef(null);
+  const x = useMotionValue(0);
+
+  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    const threshold = 50;
+    if (info.offset.x > threshold && selectedStep > 0) {
+      setSelectedStep(selectedStep - 1);
+    } else if (info.offset.x < -threshold && selectedStep < steps.length - 1) {
+      setSelectedStep(selectedStep + 1);
+    }
+    x.set(0);
+    setIsDragging(false);
+  };
 
   return (
     <Section id="product-demo" className="bg-slate-950 relative overflow-hidden">
@@ -59,20 +72,123 @@ export default function ProductDemoSection() {
         variants={staggerContainer}
         className="relative z-10"
       >
-        <motion.div variants={fadeInUp} className="text-center mb-16">
+        <motion.div variants={fadeInUp} className="text-center mb-12 md:mb-16">
           <span className="inline-block text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4">
             4. Product Demo
           </span>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-4 md:mb-6">
             See Blend'n in Action
           </h2>
-          <p className="text-gray-300 text-lg max-w-3xl mx-auto">
+          <p className="text-gray-300 text-base md:text-lg max-w-3xl mx-auto px-4">
             Experience the seamless flow that transforms events into connected experiences
           </p>
         </motion.div>
 
+        {/* Mobile-First Design */}
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Mobile: Swipeable Carousel */}
+          <div className="block md:hidden">
+            <div className="relative">
+              {/* Step Indicator Dots */}
+              <div className="flex justify-center gap-2 mb-6">
+                {steps.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedStep(index)}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      selectedStep === index
+                        ? "bg-violet-500 w-8"
+                        : "bg-white/20"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              {/* Swipeable Mobile Mockup */}
+              <div className="relative" ref={constraintsRef}>
+                <motion.div
+                  drag="x"
+                  dragConstraints={constraintsRef}
+                  dragElastic={0.2}
+                  onDragStart={() => setIsDragging(true)}
+                  onDragEnd={handleDragEnd}
+                  animate={{
+                    x: -selectedStep * 100 + "%",
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 30,
+                  }}
+                  className="flex"
+                  style={{ width: `${steps.length * 100}%` }}
+                >
+                  {steps.map((item, index) => (
+                    <div
+                      key={index}
+                      className="w-full flex-shrink-0 px-4"
+                      style={{ width: `${100 / steps.length}%` }}
+                    >
+                      <div className="relative w-[280px] h-[560px] mx-auto">
+                        <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-1.5 shadow-2xl">
+                          <div className="w-full h-full rounded-[2rem] bg-black overflow-hidden relative">
+                            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 bg-black rounded-b-xl z-20" />
+                            <div className="w-full h-full bg-white flex items-center justify-center relative overflow-hidden">
+                              <div className="w-full h-full flex flex-col items-center justify-center p-6">
+                                <div className={`w-20 h-20 rounded-full bg-gradient-to-r ${item.color} mb-4 flex items-center justify-center shadow-lg`}>
+                                  <span className="text-white text-2xl font-bold">{item.step}</span>
+                                </div>
+                                <h3 className="text-white text-lg font-bold mb-2 text-center">
+                                  {item.title}
+                                </h3>
+                                <div className="w-full h-40 bg-white/5 rounded-2xl mb-3 flex items-center justify-center border-2 border-dashed border-white/10">
+                                  <div className="text-center px-4">
+                                    <p className="text-gray-400 text-xs mb-1">
+                                      {item.placeholder.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Mockup
+                                    </p>
+                                    <p className="text-gray-500 text-[10px]">
+                                      Add: <code className="text-violet-400 text-[10px]">/public/demo/{item.placeholder}.png</code>
+                                    </p>
+                                  </div>
+                                </div>
+                                <p className="text-gray-400 text-xs text-center px-2 leading-relaxed">
+                                  {item.description}
+                                </p>
+                                <img
+                                  src={`/demo/${item.placeholder}.png`}
+                                  alt={item.title}
+                                  className="w-full h-full object-cover rounded-2xl hidden absolute inset-0"
+                                  onLoad={(e) => {
+                                    e.currentTarget.classList.remove("hidden");
+                                    e.currentTarget.parentElement?.querySelector(".flex")?.classList.add("hidden");
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </motion.div>
+              </div>
+
+              {/* Current Step Info */}
+              <div className="mt-6 text-center">
+                <div className={`inline-flex items-center gap-3 px-4 py-2 rounded-full bg-gradient-to-r ${steps[selectedStep].color} bg-opacity-20 border border-white/10`}>
+                  <span className="text-white text-sm font-semibold">
+                    Step {steps[selectedStep].step} of {steps.length}
+                  </span>
+                </div>
+                <p className="text-gray-400 text-sm mt-3 px-4">
+                  Swipe left/right or tap dots to navigate
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop: Side-by-Side Layout */}
+          <div className="hidden md:grid md:grid-cols-2 gap-12 items-center">
             {/* Left: Step Navigation */}
             <div className="space-y-4">
               {steps.map((item, index) => (
@@ -110,64 +226,43 @@ export default function ProductDemoSection() {
                 transition={{ duration: 0.5 }}
                 className="relative w-[320px] h-[640px]"
               >
-                {/* Phone Frame */}
                 <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-2 shadow-2xl">
                   <div className="w-full h-full rounded-[2.5rem] bg-black overflow-hidden relative">
-                    {/* Notch */}
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-black rounded-b-2xl z-20" />
-                    
-                    {/* Screen Content */}
-                    <div className="w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center relative overflow-hidden">
-                      {/* Placeholder for Screen Mockup/Video */}
+                    <div className="w-full h-full bg-white flex items-center justify-center relative overflow-hidden">
                       <div className="w-full h-full flex flex-col items-center justify-center p-8">
-                        {/* Try to load image first, fallback to placeholder */}
-                        <div className="w-full h-full relative">
-                          {/* Image placeholder - will be replaced when images are added */}
-                          <div className="absolute inset-0 flex flex-col items-center justify-center">
-                            <div className={`w-24 h-24 rounded-full bg-gradient-to-r ${steps[selectedStep].color} mb-6 flex items-center justify-center shadow-lg`}>
-                              <span className="text-white text-3xl font-bold">{steps[selectedStep].step}</span>
-                            </div>
-                            <h3 className="text-white text-xl font-bold mb-3 text-center">
-                              {steps[selectedStep].title}
-                            </h3>
-                            <div className="w-full h-48 bg-white/5 rounded-2xl mb-4 flex items-center justify-center border-2 border-dashed border-white/10">
-                              <div className="text-center px-4">
-                                <p className="text-gray-400 text-sm mb-2">
-                                  {steps[selectedStep].placeholder.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Mockup
-                                </p>
-                                <p className="text-gray-500 text-xs">
-                                  Add: <code className="text-violet-400 text-xs">/public/demo/{steps[selectedStep].placeholder}.png</code>
-                                </p>
-                              </div>
-                            </div>
-                            <p className="text-gray-400 text-xs text-center px-4">
-                              {steps[selectedStep].description}
+                        <div className={`w-24 h-24 rounded-full bg-gradient-to-r ${steps[selectedStep].color} mb-6 flex items-center justify-center shadow-lg`}>
+                          <span className="text-white text-3xl font-bold">{steps[selectedStep].step}</span>
+                        </div>
+                        <h3 className="text-white text-xl font-bold mb-3 text-center">
+                          {steps[selectedStep].title}
+                        </h3>
+                        <div className="w-full h-48 bg-white/5 rounded-2xl mb-4 flex items-center justify-center border-2 border-dashed border-white/10">
+                          <div className="text-center px-4">
+                            <p className="text-gray-400 text-sm mb-2">
+                              {steps[selectedStep].placeholder.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())} Mockup
+                            </p>
+                            <p className="text-gray-500 text-xs">
+                              Add: <code className="text-violet-400 text-xs">/public/demo/{steps[selectedStep].placeholder}.png</code>
                             </p>
                           </div>
-                          
-                          {/* Hidden image that will show when file exists */}
-                          <img
-                            src={`/demo/${steps[selectedStep].placeholder}.png`}
-                            alt={steps[selectedStep].title}
-                            className="w-full h-full object-cover rounded-2xl hidden"
-                            onLoad={(e) => {
-                              e.currentTarget.classList.remove("hidden");
-                              e.currentTarget.parentElement?.querySelector(".absolute")?.classList.add("hidden");
-                            }}
-                            onError={() => {
-                              // Image doesn't exist, show placeholder
-                            }}
-                          />
                         </div>
+                        <p className="text-gray-400 text-xs text-center px-4">
+                          {steps[selectedStep].description}
+                        </p>
+                        <img
+                          src={`/demo/${steps[selectedStep].placeholder}.png`}
+                          alt={steps[selectedStep].title}
+                          className="w-full h-full object-cover rounded-2xl hidden absolute inset-0"
+                          onLoad={(e) => {
+                            e.currentTarget.classList.remove("hidden");
+                            e.currentTarget.parentElement?.querySelector(".flex")?.classList.add("hidden");
+                          }}
+                        />
                       </div>
-
-                      {/* Subtle glow effect */}
-                      <div className={`absolute inset-0 bg-gradient-to-b from-transparent via-${steps[selectedStep].color.split("-")[1]}-500/10 to-transparent pointer-events-none`} />
                     </div>
                   </div>
                 </div>
-
-                {/* Floating glow rings */}
                 <motion.div
                   className={`absolute inset-0 rounded-[3rem] border-2 bg-gradient-to-r ${steps[selectedStep].color} opacity-20`}
                   animate={{ 
@@ -184,10 +279,10 @@ export default function ProductDemoSection() {
           </div>
         </div>
 
-        {/* Instructions Box */}
+        {/* Instructions Box - Hidden on mobile, shown on desktop */}
         <motion.div
           variants={fadeInUp}
-          className="mt-16 max-w-4xl mx-auto"
+          className="mt-12 md:mt-16 max-w-4xl mx-auto hidden md:block"
         >
           <div className="glass-premium rounded-3xl p-8 border-2 border-violet-500/30">
             <h3 className="text-white text-2xl font-bold mb-4 text-center">

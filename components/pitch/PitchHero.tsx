@@ -112,6 +112,7 @@ export default function PitchHero() {
                         loop
                         muted
                         playsInline
+                        preload="auto"
                         className="max-w-full max-h-full"
                         style={{
                           objectFit: 'contain',
@@ -123,6 +124,15 @@ export default function PitchHero() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 1, duration: 1 }}
+                        onLoadedData={(e) => {
+                          // Force play on mobile devices
+                          const video = e.currentTarget;
+                          video.setAttribute('webkit-playsinline', 'true');
+                          video.setAttribute('x5-playsinline', 'true');
+                          video.play().catch(() => {
+                            // Auto-play failed, but video will play when user interacts
+                          });
+                        }}
                       >
                         <source src="/blendn-logo-animation.mp4" type="video/mp4" />
                       </motion.video>
