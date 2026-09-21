@@ -78,6 +78,14 @@ jobs:
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
 
+      - name: Who is this token
+        # Prints the account and teams the token can see. "Could not retrieve
+        # Project Settings" below almost always means the token was created
+        # in another account or with a scope that excludes this team.
+        run: |
+          vercel whoami --token=${{ secrets.VERCEL_TOKEN }}
+          vercel teams ls --token=${{ secrets.VERCEL_TOKEN }}
+
       - name: Pull Vercel project + env (production)
         # Downloads project config and prod env vars into .vercel/ so the build
         # below uses exactly the env Vercel would. Sensitive vars pull as empty
