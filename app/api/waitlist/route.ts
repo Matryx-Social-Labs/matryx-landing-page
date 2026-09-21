@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
         `That's it — you're on the Blend'n list for ${city}, on ${platform}. We'll email you exactly once, when it opens in your city. Nothing else, no newsletter.`,
         "Blend'n is a way to approach someone at an event without the risk of being turned down: everyone in the room is verified to be there, nobody sees your name until you both want them to, and a conversation only opens when both of you have said yes.",
       ],
-      cta: { label: "How Blend'n works", href: "https://matrixsociallabs.com/#how" },
+      cta: { label: "How Blend'n works", href: "https://www.matrixsociallabs.com/#how" },
       footnote: "Run events or own a venue? Reply to this email — that's how the first rooms get started.",
     });
     const acked = await resend.emails.send({ from: FROM, to: email, replyTo: INBOX, subject: ack.subject, html: ack.html, text: ack.text });

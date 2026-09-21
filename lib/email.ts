@@ -9,7 +9,8 @@
  * HTML-injection vector into the studio's own inbox otherwise.
  */
 
-export const SITE = "https://matrixsociallabs.com";
+// The www host is canonical; the apex 308s to it and not every mail client follows redirects for images.
+export const SITE = "https://www.matrixsociallabs.com";
 export const FROM = "Matrix Social Labs <contact@matrixsociallabs.com>";
 export const INBOX = process.env.CONTACT_EMAIL || "contact@matrixsociallabs.com";
 

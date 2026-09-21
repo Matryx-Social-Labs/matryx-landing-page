@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
         "For reference, here's what you sent:",
       ],
       rows: [["Your message", message]],
-      cta: { label: "See what we're building", href: "https://matrixsociallabs.com/#blendn" },
+      cta: { label: "See what we're building", href: "https://www.matrixsociallabs.com/#blendn" },
       footnote: "If you need to add anything, just reply to this email.",
     });
     const acked = await resend.emails.send({ from: FROM, to: email, replyTo: INBOX, subject: ack.subject, html: ack.html, text: ack.text });

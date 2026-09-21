@@ -2,7 +2,7 @@
 
 One HTML file per founder plus a studio-only version, generated from
 `lib/email.ts` (`signatureHtml`) so they match the emails the site sends. The
-lockup is hosted at `https://matrixsociallabs.com/brand/msl-lockup-ink-600.png`,
+lockup is hosted at `https://www.matrixsociallabs.com/brand/msl-lockup-ink-600.png`,
 so nothing needs attaching.
 
 | File | For |
@@ -18,7 +18,7 @@ so nothing needs attaching.
 (⌘A), copy (⌘C). Gmail → ⚙ → *See all settings* → *Signature* → *Create new*
 → paste → set as default for new emails and replies → *Save changes*. Gmail
 keeps the hosted image; if it shows a broken image, the site had not deployed
-yet — retry after https://matrixsociallabs.com/brand/msl-lockup-ink-600.png
+yet — retry after https://www.matrixsociallabs.com/brand/msl-lockup-ink-600.png
 loads.
 
 **Apple Mail** — Mail → Settings → Signatures → `+`, then paste the same
