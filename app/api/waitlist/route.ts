@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { FROM, INBOX, renderEmail } from "@/lib/email";
 
 // Same shape as app/api/contact/route.ts: in-memory per-IP limit, sanitise,
-// validate, one Resend mail to the studio inbox. The list is the inbox for
-// now — it doubles as the Android tester list later, when Play's invite-only
-// track needs every email added by hand.
+// validate, one mail to the studio inbox and one acknowledgement to the person.
+// The inbox is the list for now — it doubles as the Android tester list later,
+// when Play's invite-only track needs every email added by hand.
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const WINDOW_MS = 60 * 1000;
 const MAX_PER_WINDOW = 3;
@@ -48,18 +49,42 @@ export async function POST(request: NextRequest) {
     }
 
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const result = await resend.emails.send({
-      from: "Matrix Social Labs <contact@matrixsociallabs.com>",
-      to: process.env.CONTACT_EMAIL || "contact@matrixsociallabs.com",
-      replyTo: email,
-      subject: `📝 Waitlist: ${email} · ${platform} · ${city}`,
-      text: `New waitlist signup\n\nEmail: ${email}\nPhone: ${platform}\nCity: ${city}\nWhen: ${new Date().toISOString()}\nIP: ${ip}\n\nAndroid signups go on the Play internal-testing list when the time comes; iPhone signups get the TestFlight link.`,
-    });
+    const when = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
-    if (result.error) {
-      console.error("Resend error:", result.error);
+    const internal = renderEmail({
+      subject: `Waitlist: ${email}`,
+      kicker: "Waitlist",
+      preheader: `${platform} · ${city}`,
+      rows: [
+        ["Email", email],
+        ["Phone", platform],
+        ["City", city],
+        ["When", `${when} IST`],
+        ["IP", ip],
+      ],
+      footnote: "Android signups go on the Play internal-testing list when the time comes; iPhone signups get the TestFlight link.",
+      signature: false,
+    });
+    const sent = await resend.emails.send({ from: FROM, to: INBOX, replyTo: email, subject: internal.subject, html: internal.html, text: internal.text });
+    if (sent.error) {
+      console.error("Resend error:", sent.error);
       return NextResponse.json({ error: "Could not save your place. Please try again later." }, { status: 500 });
     }
+
+    const ack = renderEmail({
+      subject: "You're on the list.",
+      kicker: "Blend'n · early access",
+      preheader: `We'll write once, when Blend'n opens in ${city}.`,
+      paragraphs: [
+        `That's it — you're on the Blend'n list for ${city}, on ${platform}. We'll email you exactly once, when it opens in your city. Nothing else, no newsletter.`,
+        "Blend'n is a way to approach someone at an event without the risk of being turned down: everyone in the room is verified to be there, nobody sees your name until you both want them to, and a conversation only opens when both of you have said yes.",
+      ],
+      cta: { label: "How Blend'n works", href: "https://matrixsociallabs.com/#how" },
+      footnote: "Run events or own a venue? Reply to this email — that's how the first rooms get started.",
+    });
+    const acked = await resend.emails.send({ from: FROM, to: email, replyTo: INBOX, subject: ack.subject, html: ack.html, text: ack.text });
+    if (acked.error) console.error("Resend ack error:", acked.error);
+
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Waitlist error:", error);
