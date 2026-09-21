@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 100" width="520" height="100" role="img" aria-label="Matrix Social Labs">
+  <!-- Mark + wordmark. The wordmark is live text for now; outline it in Figma
+       before it ships anywhere that cannot load the font. -->
+  <path d="M16 82 V20 L34 50 H41 L46 30 L52 74 L57 50 H66 L84 20 V82"
+        fill="none" stroke="currentColor" stroke-width="10"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="112" y="58" fill="currentColor"
+        font-family="Manrope, Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="40" font-weight="700" letter-spacing="-1.2">Matrix</text>
+  <text x="112" y="86" fill="currentColor" opacity="0.62"
+        font-family="Manrope, Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="18" font-weight="500" letter-spacing="3.6">SOCIAL LABS</text>
+</svg>

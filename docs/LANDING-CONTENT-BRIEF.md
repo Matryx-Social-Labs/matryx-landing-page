@@ -399,17 +399,19 @@ Absent: *tickets, payments, Q&A, polls, sponsor ROI, "analytics platform".*
   Bengaluru) · **Next** (groups · hotspots · more cities).
 - Launch: *`[CONFIRM — target month for public launch, or omit]`*
 
-### 6.8 Early access
+### 6.8 Waitlist
 
-- H2: **Try it before everyone else.**
-- iPhone: **Join the TestFlight** → `[CONFIRM — public TestFlight URL,
-  https://testflight.apple.com/join/…]` — button, no form. The public link was
-  issued 12 Aug 2026 (`blendn/ROADMAP.md`); it is in App Store Connect →
-  TestFlight → External group → Public Link.
-- Android: form — see §7. *Play's testing track is invite-only; drop your
-  email and we'll send the opt-in link the same day.*
-- One line under both: *Testing means testing. It's fast, it's honest, and
-  some of it will be wrong. Tell us what.*
+**Decided 2026-09-21: no download or testing links on the site while the app
+is in internal testing.** Both stores' internal tracks need every tester's
+email added by hand, so a public button would lead to a dead end. The section
+is a plain waitlist instead; the list it builds is also the Android tester
+list for later.
+
+- H2: **Be first in Bengaluru.**
+- Body: *We'll email you once, when Blend'n opens in your city. Nothing else.*
+- Form: email · city (default Bengaluru) · platform (iPhone / Android) →
+  `POST /api/waitlist`. Success: *You're on it. We'll write once.* No counter.
+- §7 below is kept for when the public TestFlight link goes on the page.
 
 ### 6.9 Team
 
