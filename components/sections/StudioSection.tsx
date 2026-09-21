@@ -105,46 +105,6 @@ export default function StudioSection() {
               blend technology with human behaviour, one use case at a time.
             </p>
           </motion.div>
-
-          {/* Connection visualization */}
-          <motion.div
-            variants={fadeInUp}
-            className="mt-8 flex items-center gap-4"
-          >
-            <div className="flex -space-x-2">
-              {[
-                { name: "Alex Rivera", seed: "alex-rivera" },
-                { name: "Maya Singh", seed: "maya-singh" },
-                { name: "James Park", seed: "james-park" },
-                { name: "Zara Ahmed", seed: "zara-ahmed" },
-                { name: "Ryan O'Connor", seed: "ryan-oconnor" },
-              ].map((user, i) => (
-                <motion.div
-                  key={user.seed}
-                  className="relative group"
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, delay: i * 0.2 }}
-                  whileHover={{ scale: 1.15, zIndex: 10 }}
-                >
-                  <img
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.seed}&backgroundColor=b6e3f4,c0aede,ffd5dc,ffdfbf,d1d4f9&radius=50`}
-                    alt={user.name}
-                    className="w-10 h-10 rounded-full border-2 border-slate-950 ring-2 ring-violet-500/20 group-hover:ring-violet-500/50 transition-all object-cover"
-                    title={user.name}
-                  />
-                  {/* Online indicator */}
-                  <motion.div
-                    className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-slate-950"
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.3 }}
-                  />
-                </motion.div>
-              ))}
-            </div>
-            <p className="text-gray-400 text-sm">
-              Building for millions of meaningful connections
-            </p>
-          </motion.div>
         </motion.div>
 
         {/* Right Column - Pillars */}

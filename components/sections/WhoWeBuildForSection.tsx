@@ -153,7 +153,7 @@ export default function WhoWeBuildForSection() {
               </ul>
 
               <motion.a
-                href="https://organisers.blendn.app"
+                href="https://organizers.blendn.app"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-6 inline-flex items-center gap-2 text-pink-400 hover:text-pink-300 transition-colors text-sm font-medium"
@@ -183,7 +183,7 @@ export default function WhoWeBuildForSection() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
-              href="https://organisers.blendn.app" 
+              href="https://organizers.blendn.app" 
               size="lg"
               className="group"
             >

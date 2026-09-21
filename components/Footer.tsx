@@ -117,7 +117,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://organisers.blendn.app"
+                  href="https://organizers.blendn.app"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-gray-400 hover:text-violet-400 transition-colors text-sm inline-flex items-center gap-1"
@@ -157,18 +157,30 @@ export default function Footer() {
             </div>
 
             <div className="flex items-center gap-6">
-              <Link
-                href="#"
+              <a
+                href="https://blendn.app/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-gray-400 hover:text-white transition-colors text-sm"
               >
                 Privacy Policy
-              </Link>
-              <Link
-                href="#"
+              </a>
+              <a
+                href="https://blendn.app/terms"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-gray-400 hover:text-white transition-colors text-sm"
               >
                 Terms
-              </Link>
+              </a>
+              <a
+                href="https://blendn.app/community-guidelines"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-white transition-colors text-sm"
+              >
+                Community Guidelines
+              </a>
             </div>
           </div>
         </div>

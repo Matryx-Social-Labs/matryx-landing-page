@@ -96,7 +96,7 @@ export default function BlendnSection() {
               <ExternalLinkIcon className="ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
             <Button
-              href="https://organisers.blendn.app"
+              href="https://organizers.blendn.app"
               variant="ghost"
               size="lg"
               className="group"
@@ -104,62 +104,6 @@ export default function BlendnSection() {
               For Event Organisers
               <ExternalLinkIcon className="ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
-          </motion.div>
-
-          {/* Active Users Showcase */}
-          <motion.div
-            variants={fadeInUp}
-            className="mt-12 flex flex-col items-center gap-4"
-          >
-            <div className="flex items-center gap-2 text-gray-400 text-sm">
-              <motion.div
-                className="w-2 h-2 rounded-full bg-green-500"
-                animate={{ scale: [1, 1.3, 1], opacity: [1, 0.7, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              />
-              <span>Live: People connecting right now</span>
-            </div>
-            <div className="flex -space-x-3">
-              {[
-                { name: "Sarah", seed: "sarah-blendn", event: "Tech Summit" },
-                { name: "Marcus", seed: "marcus-blendn", event: "Music Fest" },
-                { name: "Priya", seed: "priya-blendn", event: "Startup Mixer" },
-                { name: "David", seed: "david-blendn", event: "Co-working" },
-                { name: "Emma", seed: "emma-blendn", event: "Conference" },
-                { name: "Liam", seed: "liam-blendn", event: "Meetup" },
-                { name: "Sofia", seed: "sofia-blendn", event: "Festival" },
-                { name: "Noah", seed: "noah-blendn", event: "Workshop" },
-              ].map((user, i) => (
-                <motion.div
-                  key={user.seed}
-                  className="relative group"
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.1, type: "spring", stiffness: 200 }}
-                  whileHover={{ scale: 1.2, zIndex: 20 }}
-                >
-                  <img
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.seed}&backgroundColor=b6e3f4,c0aede,ffd5dc,ffdfbf,d1d4f9&radius=50`}
-                    alt={user.name}
-                    className="w-12 h-12 rounded-full border-2 border-slate-900 ring-2 ring-violet-500/30 group-hover:ring-violet-500/60 transition-all object-cover shadow-lg"
-                    title={`${user.name} at ${user.event}`}
-                  />
-                  <motion.div
-                    className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-slate-900"
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
-                  />
-                  {/* Tooltip on hover */}
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-30">
-                    {user.name} at {user.event}
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-800" />
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-            <p className="text-gray-500 text-xs mt-2">
-              <span className="text-violet-400 font-semibold">500+</span> active connections this week
-            </p>
           </motion.div>
         </motion.div>
 
@@ -240,8 +184,11 @@ export default function BlendnSection() {
                 <h4 className="text-xl md:text-2xl font-bold text-white">
                   Hotspot Mode
                 </h4>
+                <span className="ml-auto px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  Coming soon
+                </span>
               </div>
-              <p className="text-gray-400 text-sm mb-4">(for busy public places)</p>
+              <p className="text-gray-400 text-sm mb-4">(for busy public places — in development)</p>
               <ul className="space-y-3">
                 {hotspotModeFeatures.map((feature, index) => (
                   <li key={index} className="flex items-start gap-3">

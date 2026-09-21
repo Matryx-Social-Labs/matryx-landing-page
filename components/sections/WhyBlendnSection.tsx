@@ -136,56 +136,6 @@ export default function WhyBlendnSection() {
             </motion.div>
           ))}
         </motion.div>
-
-        {/* Bottom decorative element */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mt-16 text-center"
-        >
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full glass-card">
-            <motion.div
-              className="w-2 h-2 rounded-full bg-green-500"
-              animate={{ scale: [1, 1.2, 1] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            />
-            <span className="text-gray-400 text-sm">
-              Real connections happening right now
-            </span>
-            <div className="flex -space-x-2">
-              {[
-                { name: "Sarah Chen", seed: "sarah" },
-                { name: "Marcus Johnson", seed: "marcus" },
-                { name: "Priya Patel", seed: "priya" },
-                { name: "David Kim", seed: "david" },
-                { name: "Emma Wilson", seed: "emma" },
-              ].map((user, i) => (
-                <motion.div
-                  key={user.seed}
-                  className="relative"
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.1 }}
-                  whileHover={{ scale: 1.2, zIndex: 10 }}
-                >
-                  <img
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.seed}&backgroundColor=b6e3f4,c0aede,ffd5dc,ffdfbf,d1d4f9&radius=50`}
-                    alt={user.name}
-                    className="w-8 h-8 rounded-full border-2 border-slate-900 ring-2 ring-violet-500/30 object-cover"
-                    title={user.name}
-                  />
-                  {/* Online indicator */}
-                  <motion.div
-                    className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-slate-900"
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 2, repeat: Infinity, delay: i * 0.3 }}
-                  />
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
       </div>
     </Section>
   );
