@@ -78,13 +78,16 @@ jobs:
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
 
-      - name: Who is this token
-        # Prints the account and teams the token can see. "Could not retrieve
-        # Project Settings" below almost always means the token was created
-        # in another account or with a scope that excludes this team.
+      - name: What this token can see
+        # Diagnostic only, never fatal. A team-scoped token has no user, so
+        # `whoami` answers "User not found (404)" — that is fine. `project ls`
+        # is what matters: matryx-landing-page must be in the list, otherwise
+        # the token was created in another account or scoped to another team
+        # and `vercel pull` below will fail with "Could not retrieve Project
+        # Settings".
         run: |
-          vercel whoami --token=${{ secrets.VERCEL_TOKEN }}
-          vercel teams ls --token=${{ secrets.VERCEL_TOKEN }}
+          vercel whoami --token=${{ secrets.VERCEL_TOKEN }} || echo "(no user: team-scoped token)"
+          vercel project ls --token=${{ secrets.VERCEL_TOKEN }} || true
 
       - name: Pull Vercel project + env (production)
         # Downloads project config and prod env vars into .vercel/ so the build
