@@ -4,12 +4,40 @@
 **Companions:** `LANDING-CONTENT-BRIEF.md` (facts + sources), `PITCH-REFRESH.md`
 (the `/pitch` route), `LOGO-BRIEF.md` (the mark), `public/brand/` (SVGs)
 
-Paste **Prompt 0** as the very first message of a new Lovable project. It is
-self-contained — Lovable cannot read this repo. Then run the follow-ups one at
-a time, in order, checking each in the preview before the next.
+Lovable can read this repo over the GitHub API, so the first message is the
+short **Message 1** below, which points it at Prompt 0. Prompt 0 is kept
+self-contained anyway, so it also works pasted whole. Then run the follow-ups
+one at a time, in order, checking each in the preview before the next.
 
-Every line of copy below is final unless marked `[CONFIRM]`. Do not let Lovable
-"improve" copy: it will add the words on the never-say list within two turns.
+Every line of copy below is final. Do not let Lovable "improve" copy: it will
+add the words on the never-say list within two turns.
+
+## Message 1 — repo-aware opener
+
+```
+Connect to github.com/Matryx-Social-Labs/matryx-landing-page and read these
+files before doing anything: docs/LOVABLE-PROMPTS.md, docs/LANDING-CONTENT-BRIEF.md,
+docs/LOGO-BRIEF.md, public/brand/msl-mark.svg, public/brand/msl-lockup.svg.
+
+Then execute "Prompt 0" from docs/LOVABLE-PROMPTS.md exactly: it contains the
+design direction ("paper by day, ember by night"), every design token, the
+pulse-line brand device, the pseudonym easter egg, the never-say word list,
+and the final copy for all 11 sections of "/". Use the copy verbatim. Use
+public/brand/msl-mark.svg as the logo (not public/matrix-logo.png) and
+public/sagar.jpeg, hemanth.jpeg, likhith.jpeg for the founders.
+
+Constraints:
+- Do NOT delete or edit .github/workflows/ci.yml, vercel.json, docs/, or
+  public/brand/. Deployment is handled outside Lovable.
+- If you rebuild on Vite instead of Next.js, port app/api/contact/route.ts to
+  api/contact.ts as a Vercel serverless function (same Resend logic, same
+  validation and rate limit) and add api/waitlist.ts alongside it. Keep the
+  pitch.matrixsociallabs.com host rewrite in vercel.json and add an SPA
+  fallback rewrite. Tell me explicitly if you change the framework.
+- Leave "/pitch" as a routed placeholder; we do it after "/" is approved.
+
+Build the whole "/" page now.
+```
 
 ---
 
@@ -87,8 +115,8 @@ PAGE "/" — sections in this order, with this copy verbatim:
    Contact · a pill button "Investors →" linking to https://pitch.matrixsociallabs.com
    Mobile: hamburger → full-screen sheet, same items, big type.
 
-2. HERO (paper). Eyebrow (mono): "MATRIX SOCIAL LABS · BENGALURU"
-   H1 (Fraunces, 56–88px fluid): "Digital products with a heartbeat."
+2. HERO (paper). Eyebrow (mono): "MATRIX SOCIAL LABS — DIGITAL PRODUCTS WITH A HEARTBEAT"
+   H1 (Fraunces, 56–88px fluid): "Walk over. They already said yes."
    Pulse line under it.
    Sub (Manrope 20px, ink-2, max 56ch): "We're a startup studio building
    products that help people meet in the real world. Our first: Blend'n — a
@@ -219,10 +247,10 @@ PAGE "/" — sections in this order, with this copy verbatim:
    https://www.linkedin.com/in/sagarkishore/
    "Hemanth Ramesh" — "CO-FOUNDER & CTO" — "Architecture, data systems,
    real-time infrastructure." — mailto:hemanth.ramesh@matrixsociallabs.com,
-   LinkedIn: [CONFIRM]
-   "Likhith Gowda" — "CO-FOUNDER & [CONFIRM: COO / CMO]" — "Brand,
-   storytelling, growth, partnerships." — mailto:likhith.gowda@matrixsociallabs.com,
-   LinkedIn: [CONFIRM]
+   https://www.linkedin.com/in/hemanthr04/
+   "Likhith Gowda" — "CO-FOUNDER & COO" — "Brand, storytelling, growth,
+   partnerships." — mailto:likhith.gowda@matrixsociallabs.com,
+   https://www.linkedin.com/in/likhith-gowda-hc/
 
 10. CONTACT (id="contact", paper-2). H2: "Let's build what's next."
     Body: "If you run events, own a venue, or just recognise the problem —
@@ -247,7 +275,7 @@ PAGE "/" — sections in this order, with this copy verbatim:
     (Blend'n) https://www.instagram.com/blendn.social/ · mail
     contact@matrixsociallabs.com
     Legal line (mono 11px, night-text-2): "© 2026 Matryx Social Labs Private
-    Limited · CIN [CONFIRM] · Registered office: No 12, 11th Cross, Bendre
+    Limited · CIN U62099KA2025PTC211108 · Registered office: No 12, 11th Cross, Bendre
     Nagar, Banashankari 2nd Stage, Bengaluru 560070, India · Brand name:
     Matrix Social Labs"
 
@@ -259,8 +287,8 @@ pseudonymous until you both say yes."; og:locale en_IN; JSON-LD Organization
 with legalName, brand, address, sameAs (the LinkedIn + Instagram URLs) and
 the three founders as Person.
 
-Build the whole page now. Use the exact copy. Where I wrote [CONFIRM], render
-the text "[CONFIRM]" visibly in ember so I can find it.
+Build the whole page now. Use the exact copy. There are no placeholders left
+in the copy; if you think one is missing, ask instead of inventing.
 ```
 
 ---
@@ -314,7 +342,7 @@ link in the nav and no other nav items.
 ```
 
 Then paste each section from `PITCH-REFRESH.md`, 1 → 13, one message each,
-with any `[CONFIRM]` numbers filled in first.
+the working ask figures are already in it.
 
 ## Prompt 5 — password gate for /pitch (optional)
 

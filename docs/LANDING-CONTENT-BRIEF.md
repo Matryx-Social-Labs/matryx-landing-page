@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-21
 **For:** the Lovable rebuild of `matrixsociallabs.com` and `pitch.matrixsociallabs.com`
-**Status:** ready to paste, with `[CONFIRM]` slots the founder must fill
+**Status:** ready to paste. Facts confirmed 2026-09-21; the few open items are in §12
 **Product covered:** Blend'n only. No other studio product is named on the site.
 
 This is every fact, every claim and every line of copy the site needs, in page
@@ -24,7 +24,7 @@ product did not do. Every feature line below is marked **built** or **coming**.
    project's system prompt or first message. They govern every section.
 2. Build one section at a time from **§6**, in order. Each has the final copy,
    the intent, and what is deliberately absent.
-3. Fill every `[CONFIRM]` before publishing — there are nine, all listed in §12.
+3. The open items (survey n, launch date, screenshots) are listed in §12; none blocks the build.
 4. `/pitch` is a separate page with its own brief: `docs/PITCH-REFRESH.md`.
 5. Keep the existing `app/api/contact/route.ts` (Resend) and add the early-access
    route in **§7**. Keep `middleware.ts` + `vercel.json` (host-rewrite for the
@@ -40,8 +40,8 @@ product did not do. Every feature line below is marked **built** or **coming**.
 | Legal name | **Matryx Social Labs Private Limited** |
 | Nature | Startup studio. Builds socially-driven digital products; Blend'n is the first and, for now, the only one shown |
 | Registered office | No 12, 11th Cross, near Kittur Rani Chennamma Road, Bendre Nagar, Banashankari 2nd Stage, Bangalore South, Bengaluru, Karnataka 560070, India *(from `blendn-admin/docs/legal/privacy-policy.html`)* |
-| CIN | `[CONFIRM — paste from the certificate of incorporation]` |
-| Founded | `[CONFIRM — year]` |
+| CIN | **U62099KA2025PTC211108** |
+| Founded | **2025**, Bengaluru (the CIN encodes KA · 2025) |
 | Tagline (keep) | **Digital products with a heartbeat.** |
 | General email | contact@matrixsociallabs.com |
 | Privacy email | privacy@blendn.app |
@@ -54,12 +54,11 @@ product did not do. Every feature line below is marked **built** or **coming**.
 | Name | Title | One line | Email | LinkedIn |
 |---|---|---|---|---|
 | Sagar Kishore | Founder & CEO | Product, UX, community psychology, the founder narrative. Envisioned Blend'n's vibe-first approach to real-world connection | sagar.kishore@matrixsociallabs.com | https://www.linkedin.com/in/sagarkishore/ |
-| Hemanth Ramesh | Co-founder & CTO | Architecture, data systems, real-time infrastructure. Builds the technology that makes safe, real-time connection possible | hemanth.ramesh@matrixsociallabs.com | `[CONFIRM]` |
-| Likhith Gowda | Co-founder & `[CONFIRM: COO or CMO]` | Brand, storytelling, growth, partnerships | likhith.gowda@matrixsociallabs.com | `[CONFIRM]` |
+| Hemanth Ramesh | Co-founder & CTO | Architecture, data systems, real-time infrastructure. Builds the technology that makes safe, real-time connection possible | hemanth.ramesh@matrixsociallabs.com | https://www.linkedin.com/in/hemanthr04/ |
+| Likhith Gowda | Co-founder & COO | Brand, storytelling, growth, partnerships | likhith.gowda@matrixsociallabs.com | https://www.linkedin.com/in/likhith-gowda-hc/ |
 
 Photos exist: `public/sagar.jpeg`, `public/hemanth.jpeg`, `public/likhith.jpeg`.
-The live site says COO; the pitch deck says CMO and describes a CMO's job. Pick
-one and use it on both pages.
+COO is confirmed (2026-09-21); the pitch deck's "CMO" is superseded.
 
 ---
 
@@ -136,8 +135,8 @@ organisers and investors. Least distinctive.
 > venues — verified by presence, protected by anonymity, opened by mutual
 > consent.
 
-**Recommendation:** A for the studio hero, B as the Blend'n section headline,
-C nowhere. The line the site actually ends up with should come from the
+**Decided 2026-09-21: A is the hero H1, B is the "How it works" H2, the
+tagline stays as the hero eyebrow and the page title.** C is not used. The line the site actually ends up with should come from the
 assignment the thesis still owes: fifteen people at three events, asked what
 stopped them approaching someone. Whatever they say replaces A.
 
@@ -291,8 +290,8 @@ purpose — do not let the design tool add it back.
 
 ### 6.2 Hero
 
-- Eyebrow: **Matrix Social Labs**
-- H1: **Digital products with a heartbeat.**
+- Eyebrow (mono): **MATRIX SOCIAL LABS — DIGITAL PRODUCTS WITH A HEARTBEAT**
+- H1: **Walk over. They already said yes.**
 - Sub: *We're a startup studio in Bengaluru building products that help people
   meet in the real world. Our first: **Blend'n** — a way to approach someone at
   an event without the risk of being turned down.*
@@ -397,7 +396,7 @@ Absent: *tickets, payments, Q&A, polls, sponsor ROI, "analytics platform".*
   mutual-consent conversations · organiser live view · venue building
   occupancy) · **In testing** (the full night, end to end, with real hosts in
   Bengaluru) · **Next** (groups · hotspots · more cities).
-- Launch: *`[CONFIRM — target month for public launch, or omit]`*
+- Launch: **undated by decision** — the line reads *Launch follows closed testing.* and nothing more precise.
 
 ### 6.8 Waitlist
 
@@ -440,7 +439,7 @@ Absent: *advisors, "team of 10+", hiring line — until true.*
   · Organiser dashboard → dashboard.blendn.app · API docs →
   api.blendn.app/api-docs) · **Legal** (Privacy → blendn.app/privacy · Terms →
   blendn.app/terms · Community guidelines → blendn.app/community-guidelines)
-- Legal line: *© 2026 Matryx Social Labs Private Limited · CIN `[CONFIRM]` ·
+- Legal line: *© 2026 Matryx Social Labs Private Limited · CIN U62099KA2025PTC211108 ·
   Registered office: No 12, 11th Cross, Bendre Nagar, Banashankari 2nd Stage,
   Bengaluru 560070, India · Brand name: Matrix Social Labs*
 - Socials: LinkedIn, Instagram (studio), Instagram (Blend'n), email.
@@ -502,7 +501,7 @@ exempt — verify in Play Console, do not assume (`blendn/docs/RELEASING.md`).
 | 73% of Gen Z lonely at least sometimes; 62% globally find meaningful relationships hard | Same |
 | India: 43% report loneliness; 27% among 19–29; Gen Z population 370M+ | Same |
 | 52% of dating-app users believe they've met a catfish (62% recent users); FTC 70,000+ romance-scam reports 2024, $672M | Same |
-| 84.8% miss events they didn't know about; 77.6% struggle to connect at events; 1.8% use a local discovery app; 50.3% uncomfortable starting conversations with strangers; 75.9% of respondents in Bangalore | Own survey, 2025 (pitch deck). Say "our 2025 survey" and give n = `[CONFIRM]` |
+| 84.8% miss events they didn't know about; 77.6% struggle to connect at events; 1.8% use a local discovery app; 50.3% uncomfortable starting conversations with strangers; 75.9% of respondents in Bangalore | Own survey, 2025 (pitch deck). Say "our 2025 survey"; n not stated until known |
 | Happn 180M users | Thesis |
 | Bumble swipe-free / IRL group meetups; Tinder IRL events | TechCrunch, 6 Aug 2026 and 12 Mar 2026 |
 | India event-management software $372–634M (2025) → ~$1.5B by 2034 | IMARC / Grand View, via thesis |
@@ -552,15 +551,16 @@ Record from the staging build, not a mock.
 
 ## 12. Every `[CONFIRM]` in one place
 
-1. CIN
-2. Founding year
-3. Likhith's title — COO or CMO
-4. Hemanth's and Likhith's LinkedIn URLs
-5. Public TestFlight URL
-6. Survey n for the 2025 numbers
-7. Target public-launch month, or omit the line
-8. Whether to show the 2×2 comparison grid publicly (§3.4)
-9. Whether the hero uses option A, B or C (§3.2) — recommendation is A
+Resolved 2026-09-21: CIN, founding year, Likhith's title (COO), both LinkedIn
+URLs, hero option (A), download links (none — waitlist instead).
+
+Still open:
+
+1. Survey *n* for the 2025 numbers — until known, say "our 2025 survey" with no n
+2. Target public-launch month — **stays undated** until closed testing ends
+3. Whether to show the comparison grid publicly (§3.4) — default: yes, on `/pitch` only
+4. The five real screens for the phone frames — captured after the UI/UX pass
+   (`docs/SCREEN-CAPTURE-PROMPT.md`)
 
 ---
 

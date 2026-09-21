@@ -209,8 +209,9 @@ Replace the three dated phases with:
   precondition for using this at all.
 - **Phase 3 — more cities.** Mumbai, Delhi, Hyderabad, on the same motion.
   Once Bengaluru works, the QR code travels.
-- Dates: `[CONFIRM — quarters, or leave undated]`. Undated is better than
-  wrong twice.
+- **Undated, by decision (2026-09-21).** Closed testing is running; a public
+  launch date is set when it ends. Say "launch follows closed testing" and
+  nothing more precise. Undated is better than wrong twice.
 
 ### 10 · Team
 
@@ -220,7 +221,7 @@ Three founders. Remove Nikhil Gowda and Nikshep Gowda.
 |---|---|
 | **Sagar Kishore — Founder & CEO** | Product, UX, community psychology, the narrative |
 | **Hemanth Ramesh — Co-founder & CTO** | Architecture, data systems, real-time infrastructure |
-| **Likhith Gowda — Co-founder & `[CONFIRM: COO / CMO]`** | Brand, storytelling, growth, partnerships |
+| **Likhith Gowda — Co-founder & COO** | Brand, storytelling, growth, partnerships |
 
 Line: *Vision + engineering + brand. Everything on the previous slide was built
 by these three.* Match titles to the studio site (`TeamSection.tsx`).
@@ -228,7 +229,12 @@ by these three.* Match titles to the studio site (`TeamSection.tsx`).
 ### 11 · Traction → **Progress**
 
 Re-title. No user numbers, no "100+ testers", no "4–5 organisers in
-conversation" unless the founder can name them.
+conversation" unless the founder can name them. What *can* be shown, all
+checkable in the repos: the API at release 0.75 with a changelog entry per
+release and 1,100+ automated tests; the app at iOS build 106 / Android build
+13 on both stores' testing tracks; four production sites; a tester guide and
+a written testing playbook; and the fact that the whole thing runs on under
+₹5,000 a month of infrastructure.
 
 - **Built and verified on real devices:** the list in §8.
 - **Shipping cadence:** the API is at 0.75+ with a changelog entry per
@@ -242,14 +248,35 @@ conversation" unless the founder can name them.
 
 ### 12 · The ask
 
-- **Raising:** `[CONFIRM — the 2025 deck said ₹75L–₹1Cr pre-seed]`
-- **Use of funds (12 months):** `[CONFIRM split]` — suggested framing:
-  product (groups, hotspots, moderation as a first-class area) · go-to-market
-  (organiser partnerships in Bengaluru, then two cities) · team + operations.
-- **What it buys, stated as outcomes not numbers:** the QR code standard at
-  `[CONFIRM N]` recurring Bengaluru events · groups shipped · a real retention
-  curve (the activity table does not exist yet, and retention cannot be
-  backfilled — `ROADMAP.md` §8b) · the numbers a seed round needs.
+**Working figures, 2026-09-21.** There are no revenue or usage numbers to
+derive an ask from, so this is built bottom-up from what a Bengaluru team of
+three needs to reach the metrics a seed round asks for, rounded, and checked
+against what the product costs to run today. Adjust in the room; do not
+present it as a model.
+
+- **Raising: ₹1 crore pre-seed** (≈ $120k), 12–15 months of runway. The 2025
+  deck said ₹75L–₹1Cr; the top of that range, rounded, with the extra going to
+  go-to-market — which is where a room-level cold start is won or lost.
+- **What it runs on today** — the line that makes the ask credible: the API
+  and database on Railway, four sites on Vercel Hobby, builds on EAS, mail on
+  Resend, media on Tigris, moderation on the OpenAI moderation endpoint (free),
+  errors on Sentry's free tier. **Total infrastructure well under ₹5,000 a
+  month** — confirm the exact figure from Railway billing before the meeting
+  and put it on the slide. Money is not going to servers.
+- **Use of funds, 12 months (₹1 Cr):**
+
+  | Share | ₹ | What |
+  |---|---|---|
+  | 45% | 45L | **Product + team.** Two hires — a mobile engineer and a product designer — plus modest founder stipends. Ships groups, hotspots, and moderation as a first-class area |
+  | 35% | 35L | **Go-to-market, Bengaluru.** Organiser partnerships, presence at 25+ recurring events, creator/meme content, referral incentives for the first rooms |
+  | 12% | 12L | **Operations.** Trademark, app-store and legal, accounting, infrastructure as it stops being free |
+  | 8% | 8L | **Reserve.** |
+
+- **What it buys, stated as outcomes, not dates:** the QR code standard at
+  **25 recurring Bengaluru events** · groups shipped · the first honest D7/D30
+  retention curve (the activity table does not exist yet, and retention cannot
+  be backfilled — `ROADMAP.md` §8b) · connections-per-attendee measured across
+  real rooms · a second city ready to open · the numbers a seed round needs.
 
 ### 13 · Why now / why us
 
@@ -284,14 +311,11 @@ The page is public today. Options:
   cookie on the `pitch.` host, show a one-field form otherwise). ~20 lines, no
   dependency. Recommended if the ask and use-of-funds go on the page.
 
-`[CONFIRM]` which.
+**Default: gated**, since the ask and use-of-funds are on the page. Prompt 5 in
+`LOVABLE-PROMPTS.md` builds the courtesy gate.
 
-## Every `[CONFIRM]` on this page
+## Still open on this page
 
-1. Survey n
-2. Likhith's title
-3. GTM dates, or undated
-4. Round size
-5. Use-of-funds split
-6. Outcome targets for the ask
-7. Public or gated
+1. Survey *n* — until known, say "our 2025 survey" with no n
+2. Exact monthly infrastructure figure from Railway billing (replace "under ₹5,000")
+3. The ask figures above are working numbers — adjust before the first meeting
