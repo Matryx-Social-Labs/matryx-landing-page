@@ -186,7 +186,7 @@ export function WaitlistSection() {
   );
 }
 
-const founders = [
+export const founders = [
   {
     name: "Sagar Kishore",
     title: "Founder & CEO",

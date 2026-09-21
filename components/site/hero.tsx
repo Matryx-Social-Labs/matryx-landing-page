@@ -16,7 +16,7 @@ import { PulseLine } from "./pulse-line";
  * <img src="/demo/match-card-screen.png"> inside the same frame — nothing
  * else moves.
  */
-function HeroPhone() {
+export function HeroPhone() {
   const rows: [string, string][] = [
     ["Cosmic Panda", "You both picked Techno · Board games"],
     ["Paper Fox", "You both picked Design · Pop-ups"],

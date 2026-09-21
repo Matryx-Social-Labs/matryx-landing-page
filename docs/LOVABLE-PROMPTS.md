@@ -358,7 +358,11 @@ so in a code comment.
 
 ---
 
-## After Lovable — the handover (my side)
+## After Lovable — the handover (done 2026-09-21)
+
+**Done.** `/` and `/pitch` were ported from `paper-ember` into this repo
+(commits `3a95d4b`, and the pitch commit after it); Lovable's repo is the design
+reference, this one is production. Kept for the record:
 
 Lovable creates its own GitHub repo. When the design is approved:
 

@@ -5,6 +5,7 @@
 the Lovable rebuild of the same
 **Source deck:** `Blend'n Pitch.docx` (mid-2025) — every section below quotes
 what the page says now and what it should say
+**Implemented 2026-09-21** in `app/pitch/page.tsx` (this repo), in the paper-ember shell; gated by `PITCH_PASSWORD` when set, public otherwise.
 **Companion:** `docs/LANDING-CONTENT-BRIEF.md` §3–5 and §9 for positioning,
 mechanics and every sourced number
 
