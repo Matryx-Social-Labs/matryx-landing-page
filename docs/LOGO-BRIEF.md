@@ -61,7 +61,15 @@ Clear space = the width of one upright (10 units) on every side. Minimum:
 16 px on screen, 6 mm in print. Below 24 px use the mark alone, never the
 lockup.
 
-## Exports needed (from the SVG, no redrawing)
+## Exports
+
+**Generated 2026-09-21** and served by Next's file conventions: `app/icon.png`
+(512, paper rounded square), `app/apple-icon.png` (180), `app/favicon.ico`
+(16/32/48), `app/opengraph-image.png` + `app/twitter-image.png` (1200×630,
+lockup + tagline + pulse line). Source HTML for the renders is in the commit
+that added them; re-render rather than edit the PNGs.
+
+### Still to export by hand
 
 | Use | Size | File |
 |---|---|---|

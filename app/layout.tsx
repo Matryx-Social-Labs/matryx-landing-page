@@ -57,20 +57,14 @@ export const metadata: Metadata = {
     title: "Matrix Social Labs — Digital products with a heartbeat",
     description:
       "A Bengaluru startup studio building Blend'n, a way to approach someone at an event without the risk of being turned down.",
-    images: [{ url: "/matrix-logo.png", width: 1024, height: 1024, alt: "Matrix Social Labs" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Matrix Social Labs — Digital products with a heartbeat",
     description:
       "A Bengaluru startup studio building Blend'n, a way to approach someone at an event without the risk of being turned down.",
-    images: ["/matrix-logo.png"],
   },
   robots: { index: true, follow: true },
-  icons: {
-    icon: [{ url: "/brand/msl-mark.svg", type: "image/svg+xml" }, { url: "/icon.png" }],
-    apple: "/icon.png",
-  },
 };
 
 const organisation = {
@@ -80,7 +74,7 @@ const organisation = {
   legalName: "Matryx Social Labs Private Limited",
   url: "https://matrixsociallabs.com",
   email: "contact@matrixsociallabs.com",
-  logo: "https://matrixsociallabs.com/brand/msl-mark.svg",
+  logo: "https://matrixsociallabs.com/icon.png",
   address: {
     "@type": "PostalAddress",
     streetAddress: "No 12, 11th Cross, Bendre Nagar, Banashankari 2nd Stage",

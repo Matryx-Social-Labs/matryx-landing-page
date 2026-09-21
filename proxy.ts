@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
+// Next 16 renamed the middleware convention to proxy; the behaviour is unchanged.
+export function proxy(request: NextRequest) {
   const hostname = request.headers.get('host') || '';
   
   // Check if request is from pitch subdomain
