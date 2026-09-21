@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: typecheck + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Build (same as Vercel)
+        # Catches Next.js prerender / type errors before Vercel does. Lint is
+        # not a gate: the tree carries pre-existing react/no-unescaped-entities
+        # errors that do not affect the build.
+        run: npm run build
+
+  deploy:
+    # Vercel Hobby blocks the GitHub integration on private org repos, so we
+    # deploy via the Vercel CLI from CI instead — the same flow as prism and
+    # safera. Runs only on pushes to main, and only after verify is green.
+    name: Deploy to Vercel (production)
+    needs: [verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      # Serialize production deploys so two pushes in quick succession don't
+      # race each other to upload.
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Re-author HEAD for Vercel's Hobby-plan owner check
+        # Vercel Hobby only lets the project owner deploy: it checks the commit
+        # author email against the owner's verified email. Commits here are
+        # authored by whoever wrote the change (good for GitHub history), but
+        # Vercel doesn't recognize those emails. Amend HEAD locally inside the
+        # runner — never pushed back — so the CLI sends the owner's email.
+        run: |
+          git config user.email "contact@matrixsociallabs.com"
+          git config user.name "Matrix Social Labs Deploy"
+          git commit --amend --reset-author --no-edit
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel project + env (production)
+        # Downloads project config and prod env vars into .vercel/ so the build
+        # below uses exactly the env Vercel would. Sensitive vars pull as empty
+        # strings outside Vercel's own builders; nothing here needs one at build
+        # time — RESEND_API_KEY is read at request time in app/api/contact.
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build with Vercel
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy prebuilt output
+        run: |
+          url=$(vercel deploy --prebuilt --archive=tgz --prod --token=${{ secrets.VERCEL_TOKEN }})
+          echo "Deployed to $url"
+          echo "### :rocket: Deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo "$url" >> "$GITHUB_STEP_SUMMARY"

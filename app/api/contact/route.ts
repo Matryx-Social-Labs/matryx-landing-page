@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Constructed per request, not at module scope: `new Resend()` throws without a
+// key, and the key is a runtime secret that is empty during a CI `vercel build`.
 
 // Simple in-memory rate limiting (for production, use Redis or similar)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
@@ -105,6 +106,7 @@ export async function POST(request: NextRequest) {
     });
 
     // Send email using Resend
+    const resend = new Resend(process.env.RESEND_API_KEY);
     const emailResult = await resend.emails.send({
       from: 'Matrix Social Labs <contact@matrixsociallabs.com>',
       to: process.env.CONTACT_EMAIL || 'contact@matrixsociallabs.com',
