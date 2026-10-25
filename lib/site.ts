@@ -9,3 +9,16 @@ export const PITCH_URL = `https://${PITCH_HOST}/`;
 
 // Blend'n's own site: attendee conversion (download, early access) lives there.
 export const BLENDN_URL = "https://www.blendn.app/";
+
+/**
+ * Where a non-pitch path on the pitch host goes: the same path on the company
+ * site, never anywhere else. The path is set on a URL that already has the
+ * site's origin (so `//evil.com` or `/\evil.com` stay paths, not hosts), and
+ * the origin is checked before anyone is sent there.
+ */
+export function siteUrlFor(pathname: string, search = ""): URL {
+  const dest = new URL(SITE_URL);
+  dest.pathname = pathname.replace(/^[/\\]+/, "/");
+  dest.search = search;
+  return dest.origin === new URL(SITE_URL).origin ? dest : new URL(SITE_URL);
+}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { MAIN_HOSTS, PITCH_HOST, PITCH_URL, SITE_URL } from "@/lib/site";
+import { MAIN_HOSTS, PITCH_HOST, PITCH_URL, siteUrlFor } from "@/lib/site";
 
 // Next 16 renamed the middleware convention to proxy; the behaviour is unchanged.
 //
@@ -36,7 +36,7 @@ export function proxy(request: NextRequest) {
       return noindex(NextResponse.redirect(url, 308));
     }
     if (HAS_EXTENSION.test(pathname)) return noindex(NextResponse.next());
-    return NextResponse.redirect(new URL(`${pathname}${search}`, SITE_URL), 308);
+    return NextResponse.redirect(siteUrlFor(pathname, search), 308);
   }
 
   if (MAIN_HOSTS.has(host) && (PITCH_PATH.test(pathname) || pathname.startsWith("/pitch/"))) {

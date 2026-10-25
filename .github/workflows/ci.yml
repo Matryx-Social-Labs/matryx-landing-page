@@ -31,6 +31,9 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit -p tsconfig.json
 
+      - name: Pitch-host redirects stay on the company site
+        run: npm run check:redirects
+
       - name: Build (same as Vercel)
         # Catches Next.js prerender / type errors before Vercel does. Lint is
         # not a gate: the tree carries pre-existing react/no-unescaped-entities
