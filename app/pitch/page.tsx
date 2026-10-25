@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { PitchRail } from "@/components/pitch/rail";
-import { HeroPhone } from "@/components/site/hero";
 import { PhoneFrame } from "@/components/site/phone-frame";
+import { screens } from "@/components/site/screens";
 import { founders } from "@/components/site/sections";
+import { PITCH_URL, SITE_URL } from "@/lib/site";
 import { PitchGate } from "./gate";
 
 // Decided per request, never at build: PITCH_PASSWORD is a runtime secret and
@@ -17,6 +17,10 @@ export const metadata: Metadata = {
   title: "Blend'n — investor pitch · Matrix Social Labs",
   description: "Blend'n removes the fear of walking over to someone at an event. The organiser dashboard is how we get into the room.",
   robots: { index: false, follow: false },
+  // Not the company page's canonical (inherited from the layout): this page has
+  // its own host and is never indexed.
+  alternates: { canonical: null },
+  openGraph: { url: PITCH_URL, title: "Blend'n — investor pitch · Matrix Social Labs" },
 };
 
 // Content follows docs/PITCH-REFRESH.md, section for section. Numbers that are
@@ -55,7 +59,7 @@ function Section({ id, number, title, kicker, children }: { id: string; number: 
 
 function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-paper-line">
+    <div className="relative overflow-x-auto rounded-2xl border border-paper-line">
       <table className="w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
           <tr className="bg-paper-2">
@@ -82,9 +86,27 @@ function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   );
 }
 
-const Yes = () => <span className="font-bold text-ember">Yes</span>;
-const No = () => <span className="text-ink-2/60">—</span>;
-const Built = () => <span className={`${mono} text-ember`}>Built</span>;
+// Small ember text on paper is 3.3:1, so status words are ink with an ember
+// marker (the list bullet from the company page) rather than ember type.
+const Marker = () => <span className="mr-2 inline-block h-1.5 w-1.5 bg-ember align-middle" aria-hidden="true" />;
+const Yes = () => (
+  <span className="font-bold text-ink">
+    <Marker />
+    Yes
+  </span>
+);
+const No = () => (
+  <span className="text-ink-2">
+    <span aria-hidden="true">—</span>
+    <span className="sr-only">No</span>
+  </span>
+);
+const Built = () => (
+  <span className={`${mono} text-ink`}>
+    <Marker />
+    Built
+  </span>
+);
 const Next_ = ({ children = "Next" }: { children?: string }) => <span className={`${mono} text-ink-2`}>{children}</span>;
 
 export default async function PitchPage({ searchParams }: { searchParams: Promise<{ wrong?: string }> }) {
@@ -101,13 +123,13 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
     <div className="min-h-screen bg-night text-night-text">
       <header className="sticky top-1 z-40 border-b border-night-line bg-night/95 backdrop-blur-sm">
         <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between px-5 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3 text-night-text" aria-label="Matrix Social Labs home">
+          <a href={SITE_URL} className="flex items-center gap-3 text-night-text" aria-label="Matrix Social Labs home">
             <img src="/brand/msl-mark.svg" alt="" width="40" height="40" className="h-10 w-10 invert" />
             <span className={`hidden ${mono} sm:block`}>Matrix Social Labs</span>
-          </Link>
-          <Link href="/" className="nav-pulse-link text-sm font-bold text-night-text">
+          </a>
+          <a href={SITE_URL} className="nav-pulse-link text-sm font-bold text-night-text">
             Back to matrixsociallabs.com
-          </Link>
+          </a>
         </div>
       </header>
 
@@ -123,10 +145,10 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               <p className="mt-7 max-w-[56ch] text-lg leading-8 text-night-text-2">
                 A way to approach someone at an event without risking rejection. GPS-verified. Pseudonymous until you both say yes. Bengaluru first.
               </p>
-              <p className={`mt-8 ${mono} text-night-text-2`}>Matrix Social Labs · Matryx Social Labs Private Limited</p>
+              <p className={`mt-8 ${mono} text-night-text-2`}>Matrix Social Labs (legally Matryx Social Labs Private Limited)</p>
             </div>
-            <div className="hidden lg:block" aria-hidden="true">
-              <HeroPhone />
+            <div className="hidden lg:block">
+              <PhoneFrame {...screens.roster} sizes="300px" preload className="max-w-[300px]" />
             </div>
           </section>
 
@@ -138,10 +160,11 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["50.3%", "of our 2025 survey respondents are uncomfortable starting a conversation with a stranger; 77.6% struggle to form meaningful connections at events they attend.", "Our 2025 survey, 75.9% in Bengaluru"],
                 ["43%", "of Indians report loneliness; 27% of 19–29-year-olds — against a Gen Z population of 370M+.", "India loneliness data"],
               ].map(([n, copy, src]) => (
-                <div key={n} className={tile}>
+                // Paper, not paper-2: ember display type is 3.3:1 on paper, 3.0:1 on paper-2.
+                <div key={n} className="rounded-2xl border border-paper-line bg-paper p-5">
                   <p className="font-display text-5xl font-semibold text-ember">{n}</p>
                   <p className="mt-3 text-sm leading-6 text-ink-2">{copy}</p>
-                  <p className={`mt-3 ${mono} text-ink-2/70`}>{src}</p>
+                  <p className={`mt-3 ${mono} text-ink-2`}>{src}</p>
                 </div>
               ))}
             </div>
@@ -166,16 +189,17 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
 
           {/* 04 Product */}
           <Section id="demo" number="04" title="One night, both sides." kicker="the same evening, from the attendee and the organiser">
-            <ol className="grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-5">
-              {[
-                ["Check in at the door", "GPS, against the geofence."],
-                ["The room", "Pseudonymous chat, moderated before delivery."],
-                ["The roster", "Cards name shared interests — never a face or a %."],
-                ["Both say yes", "Conversation opens, identity exchanged."],
-                ["Organiser live tab", "Headcount, mood, alerts — the same night from the other side."],
-              ].map(([t, b], i) => (
-                <li key={t} className="grid gap-4">
-                  <PhoneFrame number={i + 1} className="max-w-[150px]" />
+            <ol className="grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
+              {(
+                [
+                  ["Check in at the door", "GPS, against the geofence.", screens.tonight],
+                  ["The room", "Pseudonymous chat, moderated before delivery.", screens.room],
+                  ["The roster", "Cards name shared interests — never a face or a %.", screens.roster],
+                  ["Both say yes", "Conversation opens, identity exchanged.", screens.bothSaidYes],
+                ] as const
+              ).map(([t, b, screen], i) => (
+                <li key={t} className="grid content-start gap-4">
+                  <PhoneFrame {...screen} sizes="180px" className="max-w-[180px]" />
                   <div>
                     <p className={`${mono} text-ink-2`}>0{i + 1}</p>
                     <h3 className="mt-2 font-bold">{t}</h3>
@@ -184,7 +208,11 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 </li>
               ))}
             </ol>
-            <p className={`${mono} text-ink-2`}>Every step above is running on real devices in closed testing today.</p>
+            <div className={tile}>
+              <h3 className="font-bold">The same night, from the other side: the organiser&apos;s live tab</h3>
+              <p className="mt-2 text-sm leading-6 text-ink-2">Headcount, room mood and alerts on dashboard.blendn.app while the event runs.</p>
+            </div>
+            <p className={`${mono} text-ink-2`}>Real screens from closed testing; events, pseudonyms and counts are test data.</p>
           </Section>
 
           {/* 05 Market */}
@@ -393,9 +421,9 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               <a href="mailto:sagar.kishore@matrixsociallabs.com" className="btn btn-ember">
                 Talk to Sagar
               </a>
-              <Link href="/" className="btn btn-outline">
-                Back to the studio
-              </Link>
+              <a href={SITE_URL} className="btn btn-outline">
+                Back to Matrix Social Labs
+              </a>
             </div>
           </Section>
         </main>

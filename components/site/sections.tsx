@@ -1,8 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { InstagramIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
+import { BLENDN_URL, PITCH_URL } from "@/lib/site";
 import { ContactForm, WaitlistForm } from "./forms";
+import { PhoneFrame } from "./phone-frame";
+import { screens } from "./screens";
 
 function Label({ children, night = false }: { children: React.ReactNode; night?: boolean }) {
   return <p className={`font-mono text-xs font-bold uppercase tracking-[0.12em] ${night ? "text-night-text-2" : "text-ink-2"}`}>{children}</p>;
@@ -12,25 +14,32 @@ const h2 = "font-display text-4xl font-semibold leading-tight sm:text-5xl lg:tex
 const card = "rounded-2xl border border-paper-line bg-paper-2 p-6";
 const iconLink = "inline-flex rounded-full border border-paper-line p-2 text-ink hover:bg-paper";
 
-export function StudioSection() {
+export function AboutSection() {
+  const pillars: [string, string][] = [
+    ["Real world first", "Every product has to end with people in the same place, not more time on a screen."],
+    ["Safe by design", "Pseudonymous until both people say yes, and moderated before anything is delivered."],
+    ["Built for cities", "Made in Bengaluru, launching in India and Canada, for the way people actually go out."],
+  ];
   return (
-    <section id="studio" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section id="about" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-[1120px]">
-        <Label>The Studio</Label>
+        <Label>The company</Label>
         <div className="mt-5 grid gap-8 lg:grid-cols-[0.56fr_0.44fr]">
-          <h2 className={`${h2} text-ink`}>A studio for products that move people.</h2>
-          <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
-            Matrix Social Labs (legally Matryx Social Labs Private Limited) is a product studio obsessed with three things: human connection, social
-            dynamics and emotional resonance. We don&apos;t ship apps for the sake of it; we build things that make it easier to feel seen, included and
-            connected — offline. Right now that means one product, built end to end by a founding team of three.
-          </p>
+          <h2 className={`${h2} text-ink`}>What is Matrix Social Labs?</h2>
+          <div className="grid gap-5 text-lg leading-8 text-ink-2">
+            <p>
+              Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find
+              what&apos;s on, and then meet the people who are there. Our legal name is Matryx Social Labs Private Limited.
+            </p>
+            <p>
+              <strong className="font-bold text-ink">Our mission is more real-world connection.</strong> Cities are full of events, and people
+              still struggle to walk over and say hello. We are launching in India and Canada. Right now that means one product, Blend&apos;n, built end to end by a founding
+              team of three.
+            </p>
+          </div>
         </div>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {[
-            ["Emotion-aware by design", "We start from feelings, not features."],
-            ["Digital × real-world", "Every product must make offline life better."],
-            ["Built to scale", "Experiments that can grow into independent brands."],
-          ].map(([title, body], i) => (
+          {pillars.map(([title, body], i) => (
             <article key={title} className={card}>
               <p className="font-mono text-xs font-bold text-ink-2">0{i + 1}</p>
               <h3 className="mt-4 text-xl font-bold text-ink">{title}</h3>
@@ -43,35 +52,37 @@ export function StudioSection() {
   );
 }
 
-export function ProblemSection() {
-  const stats: [string, string, string][] = [
-    ["33%", "of professionals say fear of rejection stops them approaching someone when networking; 42% hold back because they feel they'd be imposing.", "Networking-anxiety research, 2025"],
-    ["43%", "of Indians report feeling lonely; 27% of 19–29-year-olds.", "India loneliness data, 2025"],
-    ["52%", "of dating-app users believe they've been catfished.", "Dating-app survey, 2025"],
-  ];
+export function FlagshipSection() {
   return (
     <section id="blendn" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-[1120px]">
-        <Label>Flagship · Blend&apos;n</Label>
-        <div className="mt-5 grid gap-9 lg:grid-cols-[0.58fr_0.42fr]">
-          <div>
-            <h2 className={`${h2} text-ink`}>Everyone at the event wants to meet someone. Almost nobody walks over.</h2>
-            <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">
-              You&apos;re at the meetup, the gig, the fest. There&apos;s someone you&apos;d like to talk to. You don&apos;t, because you don&apos;t know if
-              they want you to. Multiply that by every person in the room.
-            </p>
-            <p className="mt-8 font-display text-2xl font-semibold text-ink sm:text-3xl">It isn&apos;t a skills problem. It&apos;s a permission problem.</p>
+      <div className="mx-auto grid max-w-[1120px] items-center gap-12 lg:grid-cols-[0.55fr_0.45fr]">
+        <div>
+          <Label>Flagship · Blend&apos;n</Label>
+          <h2 className={`mt-5 ${h2} text-ink`}>Walk over. They already said yes.</h2>
+          <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">
+            Blend&apos;n is our app for iPhone and Android. It shows you what&apos;s on in your city, events and places, and lets you meet the people at
+            the event you&apos;re actually at. You check in with GPS, stay a pseudonym in the room, and a conversation opens only when you both say yes.
+          </p>
+          <p className="mt-8 font-display text-2xl font-semibold text-ink sm:text-3xl">It isn&apos;t a skills problem. It&apos;s a permission problem.</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href={BLENDN_URL} className="btn btn-ember">
+              Get Blend&apos;n at blendn.app <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </a>
+            <a href="#how" className="btn btn-outline">
+              How it works
+            </a>
           </div>
-          <div className="grid gap-4">
-            {stats.map(([n, copy, source]) => (
-              <article key={n} className={card}>
-                <p className="font-display text-5xl font-semibold text-ember">{n}</p>
-                <p className="mt-3 text-sm leading-6 text-ink-2">{copy}</p>
-                <p className="mt-3 font-mono text-[0.68rem] font-bold uppercase tracking-[0.12em] text-ink-2/70">{source}</p>
-              </article>
-            ))}
-          </div>
+          <p className="mt-5 text-sm font-medium text-ink-2">Launching in India and Canada on iPhone and Android. In testing in Bengaluru now.</p>
         </div>
+        <figure>
+          <div className="grid grid-cols-2 items-start gap-4 sm:gap-6">
+            <PhoneFrame {...screens.places} sizes="(min-width: 1024px) 230px, 45vw" className="max-w-[230px]" />
+            <PhoneFrame {...screens.scene} sizes="(min-width: 1024px) 230px, 45vw" className="mt-12 max-w-[230px]" />
+          </div>
+          <figcaption className="mt-6 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">
+            Places and an event page, from the current test build
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
@@ -177,7 +188,7 @@ export function WaitlistSection() {
     <section id="waitlist" className="bg-night px-5 py-16 text-night-text sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[0.52fr_0.48fr]">
         <div>
-          <h2 className={`${h2} text-night-text`}>Be first in Bengaluru.</h2>
+          <h2 className={`${h2} text-night-text`}>Be first in your city.</h2>
           <p className="mt-7 max-w-[64ch] text-lg leading-8 text-night-text-2">We&apos;ll email you once, when Blend&apos;n opens in your city. Nothing else.</p>
         </div>
         <WaitlistForm />
@@ -252,7 +263,7 @@ export function ContactSection() {
       <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[0.45fr_0.55fr]">
         <div>
           <h2 className={`${h2} text-ink`}>Let&apos;s build what&apos;s next.</h2>
-          <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">If you run events, own a venue, or just recognise the problem — we&apos;d like to talk.</p>
+          <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">If you run events, own a venue, want to partner, or write about how people meet — we&apos;d like to talk.</p>
           <div className="mt-8 grid gap-2 text-sm text-ink-2">
             <p>
               <strong className="text-ink">Organisers &amp; venues</strong> →{" "}
@@ -262,9 +273,9 @@ export function ContactSection() {
             </p>
             <p>
               <strong className="text-ink">Investors</strong> →{" "}
-              <Link href="/pitch" className="underline underline-offset-4">
+              <a href={PITCH_URL} className="underline underline-offset-4">
                 pitch.matrixsociallabs.com
-              </Link>
+              </a>
             </p>
           </div>
         </div>
@@ -276,9 +287,9 @@ export function ContactSection() {
 
 export function SiteFooter() {
   const groups: [string, [string, string][]][] = [
-    ["Studio", [["Studio", "#studio"], ["Blend'n", "#blendn"], ["For organisers", "#organisers"], ["Team", "#team"], ["Contact", "#contact"], ["Investors", "/pitch"]]],
-    ["Blend'n", [["blendn.app", "https://blendn.app"], ["For organisers", "https://organizers.blendn.app"], ["Organiser dashboard", "https://dashboard.blendn.app"], ["API docs", "https://api.blendn.app/api-docs"]]],
-    ["Legal", [["Privacy", "https://blendn.app/privacy"], ["Terms", "https://blendn.app/terms"], ["Community guidelines", "https://blendn.app/community-guidelines"]]],
+    ["Company", [["About", "#about"], ["Team", "#team"], ["FAQ", "#faq"], ["Contact", "#contact"], ["Investors", PITCH_URL]]],
+    ["Blend'n", [["blendn.app", BLENDN_URL], ["For organisers", "https://organizers.blendn.app"], ["Organiser dashboard", "https://dashboard.blendn.app"], ["API docs", "https://api.blendn.app/api-docs"]]],
+    ["Legal", [["Privacy", "https://www.blendn.app/privacy"], ["Terms", "https://www.blendn.app/terms"], ["Community guidelines", "https://www.blendn.app/community-guidelines"]]],
   ];
   const social: [string, string, React.ComponentType<{ className?: string }>][] = [
     ["https://www.linkedin.com/company/matrix-social-labs/", "Matrix Social Labs on LinkedIn", LinkedInIcon],
@@ -292,7 +303,7 @@ export function SiteFooter() {
         <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr]">
           <div>
             <img src="/brand/msl-mark.svg" alt="Matrix Social Labs" width="44" height="44" loading="lazy" className="h-11 w-11 invert" />
-            <p className="mt-5 max-w-sm text-sm leading-6 text-night-text-2">A startup studio building products that help people meet in the real world.</p>
+            <p className="mt-5 max-w-sm text-sm leading-6 text-night-text-2">A Bengaluru company building social discovery for the real world.</p>
             <div className="mt-6 flex gap-3">
               {social.map(([href, label, Icon]) => (
                 <a key={label} href={href} aria-label={label} className="inline-flex rounded-full border border-night-line p-2 text-night-text hover:bg-night-surface">
@@ -308,15 +319,9 @@ export function SiteFooter() {
                 <ul className="mt-4 grid gap-3 text-sm text-night-text-2">
                   {links.map(([label, href]) => (
                     <li key={`${title}-${label}`}>
-                      {href.startsWith("/") ? (
-                        <Link className="hover:text-night-text" href={href}>
-                          {label}
-                        </Link>
-                      ) : (
-                        <a className="hover:text-night-text" href={href}>
-                          {label}
-                        </a>
-                      )}
+                      <a className="hover:text-night-text" href={href}>
+                        {label}
+                      </a>
                     </li>
                   ))}
                 </ul>

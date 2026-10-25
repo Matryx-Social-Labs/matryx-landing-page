@@ -23,8 +23,6 @@
   --color-paper-line: rgb(20 17 14 / 12%);
   --color-night-line: rgb(255 255 255 / 10%);
   --color-phone-inner: #141313;
-  --color-notch: rgb(255 255 255 / 20%);
-  --color-step-ghost: rgb(255 255 255 / 20%);
 }
 
 :root {
@@ -64,6 +62,11 @@
     outline-color: var(--color-night-text);
   }
 
+  /* Paper panels inside a night page (the pitch, its gate) go back to ink. */
+  .bg-night .bg-paper :focus-visible {
+    outline-color: var(--color-ink);
+  }
+
   img {
     display: block;
     max-width: 100%;
@@ -85,11 +88,12 @@
   white-space: nowrap;
 }
 
+/* Ink on ember (5.1:1). Paper on ember is 3.3:1, under AA for button text. */
 @utility btn-ember {
   background-color: var(--color-ember);
-  color: var(--color-paper);
+  color: var(--color-ink);
   &:hover {
-    background-color: color-mix(in srgb, var(--color-ember) 90%, black);
+    background-color: color-mix(in srgb, var(--color-ember) 85%, var(--color-paper));
   }
 }
 

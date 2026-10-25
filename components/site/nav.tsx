@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { BLENDN_URL, PITCH_URL } from "@/lib/site";
 
 const navItems = [
-  { label: "Studio", href: "#studio" },
+  { label: "Company", href: "#about" },
   { label: "Blend'n", href: "#blendn" },
   { label: "Organisers", href: "#organisers" },
   { label: "Team", href: "#team" },
@@ -26,6 +26,14 @@ function Brand({ onClick }: { onClick?: () => void }) {
 export function SiteNav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  // Hand focus back to the menu button when the sheet closes (WCAG 2.4.3).
+  useEffect(() => {
+    if (wasOpen.current && !menuOpen) triggerRef.current?.focus();
+    wasOpen.current = menuOpen;
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -69,12 +77,16 @@ export function SiteNav() {
               </a>
             ))}
           </nav>
-          <div className="hidden justify-self-end lg:block">
-            <Link href="/pitch" className="btn btn-ember px-5 py-2.5 text-sm">
-              Investors <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
+          <div className="hidden items-center gap-5 justify-self-end lg:flex">
+            <a href={PITCH_URL} className="nav-pulse-link whitespace-nowrap text-sm font-bold text-ink">
+              Investors
+            </a>
+            <a href={BLENDN_URL} className="btn btn-ember px-5 py-2.5 text-sm">
+              Get Blend&apos;n <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </a>
           </div>
           <button
+            ref={triggerRef}
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink lg:hidden"
             aria-label="Open menu"
@@ -112,9 +124,12 @@ export function SiteNav() {
                 {item.label}
               </a>
             ))}
-            <Link href="/pitch" className="nav-pulse-link mt-4 w-fit text-3xl font-bold" onClick={() => setMenuOpen(false)}>
+            <a href={PITCH_URL} className="nav-pulse-link w-fit text-3xl font-bold">
               Investors
-            </Link>
+            </a>
+            <a href={BLENDN_URL} className="btn btn-ember mt-4 w-fit">
+              Get Blend&apos;n <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </a>
           </nav>
         </div>
       ) : null}

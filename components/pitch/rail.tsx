@@ -49,6 +49,8 @@ export function PitchRail({ sections }: { sections: { id: string; number: string
               key={s.id}
               href={`#${s.id}`}
               title={s.title}
+              aria-label={`${s.number} · ${s.title}`}
+              aria-current={active === s.id ? "location" : undefined}
               className={`border-l py-1 pl-4 ${active === s.id ? "border-night-text text-night-text" : "border-night-line text-night-text-2"}`}
             >
               {s.number}
