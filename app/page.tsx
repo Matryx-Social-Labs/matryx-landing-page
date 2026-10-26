@@ -7,7 +7,7 @@ import {
   AboutSection,
   ContactSection,
   FlagshipSection,
-  OrganisersSection,
+  OrganizersSection,
   SiteFooter,
   TeamSection,
   WaitlistSection,
@@ -29,7 +29,7 @@ export default function Home() {
         <SectionDivider />
         <FlagshipSection />
         <HowItWorks />
-        <OrganisersSection />
+        <OrganizersSection />
         <SectionDivider />
         <WhereWeAre />
         <WaitlistSection />

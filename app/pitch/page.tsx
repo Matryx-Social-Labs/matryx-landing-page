@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Blend'n — investor pitch · Matrix Social Labs",
-  description: "Blend'n removes the fear of walking over to someone at an event. The organiser dashboard is how we get into the room.",
+  description: "Blend'n removes the fear of walking over to someone at an event. The organizer dashboard is how we get into the room.",
   robots: { index: false, follow: false },
   // Not the company page's canonical (inherited from the layout): this page has
   // its own host and is never indexed.
@@ -169,7 +169,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 </div>
               ))}
             </div>
-            <p className="font-display text-2xl font-semibold sm:text-3xl">People feel stuck. Organisers can&apos;t see what&apos;s happening. Nobody can prove anyone met anyone.</p>
+            <p className="font-display text-2xl font-semibold sm:text-3xl">People feel stuck. Organizers can&apos;t see what&apos;s happening. Nobody can prove anyone met anyone.</p>
           </Section>
 
           {/* 03 Solution */}
@@ -189,7 +189,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           </Section>
 
           {/* 04 Product */}
-          <Section id="demo" number="04" title="One night, both sides." kicker="the same evening, from the attendee and the organiser">
+          <Section id="demo" number="04" title="One night, both sides." kicker="the same evening, from the attendee and the organizer">
             <ScreenStory
               tone="paper"
               label="One night with Blend'n, in four steps"
@@ -201,7 +201,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               ]}
             />
             <div className={tile}>
-              <h3 className="font-bold">The same night, from the other side: the organiser&apos;s live tab</h3>
+              <h3 className="font-bold">The same night, from the other side: the organizer&apos;s live tab</h3>
               <p className="mt-2 text-sm leading-6 text-ink-2">Headcount, room mood and alerts on dashboard.blendn.app while the event runs.</p>
             </div>
             <p className={`${mono} text-ink-2`}>Real screens from closed testing; events, pseudonyms and counts are test data.</p>
@@ -219,12 +219,12 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               ]}
             />
             <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
-              Every event in a Tier-1 city is a room that needs what we do, and the organiser gets us in for free. Revenue comes later from the attendee side and
-              from the one number organisers cannot get anywhere else.
+              Every event in a Tier-1 city is a room that needs what we do, and the organizer gets us in for free. Revenue comes later from the attendee side and
+              from the one number organizers cannot get anywhere else.
             </p>
             <div className="grid gap-4 md:grid-cols-3">
               {[
-                ["Worst", "One city; organiser adoption stalls."],
+                ["Worst", "One city; organizer adoption stalls."],
                 ["Realistic", "Bengaluru, then Mumbai and Delhi. The QR code becomes standard at meetups and club nights."],
                 ["Best", "The room-level social layer for Indian nightlife and meetups, with groups as the retention loop."],
               ].map(([t, b]) => (
@@ -239,20 +239,20 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           {/* 06 Business model */}
           <Section id="model" number="06" title="Pricing is undecided and everything is free today. On purpose.">
             <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
-              The organiser dashboard is a distribution channel, not a product — we need a QR code on the screen, not a cheque. Room-level liquidity is the hard
+              The organizer dashboard is a distribution channel, not a product — we need a QR code on the screen, not a cheque. Room-level liquidity is the hard
               cold start, and free is how you get it.
             </p>
             <Table
               head={["Hypothesis", "Who pays, for what"]}
               rows={[
                 ["Attendee premium", "The only side with clear willingness to pay: priority in the roster, more requests, early access to full events. ₹99–299/month to test."],
-                ["Organiser paid tier, later", "Only for the two numbers nobody else has — connections made, and building occupancy against licensed capacity. Everything else on the dashboard is table stakes and KonfHub gives it away."],
+                ["Organizer paid tier, later", "Only for the two numbers nobody else has — connections made, and building occupancy against licensed capacity. Everything else on the dashboard is table stakes and KonfHub gives it away."],
                 ["Venue subscriptions", "Building occupancy is a safety number; venues with concurrent rooms are the natural buyer."],
               ]}
             />
             <p className="text-sm leading-6 text-ink-2">
               Why free, said plainly: if engagement features are commoditised to free in India — KonfHub proves they are — the money in Indian events is in operations
-              and exhibitors, which argues for never charging organisers and using them purely as distribution.
+              and exhibitors, which argues for never charging organizers and using them purely as distribution.
             </p>
           </Section>
 
@@ -314,8 +314,8 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           <Section id="gtm" number="09" title="One city, one room at a time." kicker="undated until closed testing ends">
             <div className="grid gap-4 md:grid-cols-2">
               {[
-                ["Now — closed testing, Bengaluru", "TestFlight and Play internal track; organiser dashboard live for the first hosts; the full night driven end to end on real devices."],
-                ["Phase 1 — the room-level cold start", "Organisers put a QR code on the screen and a line in the pre-event email. Tech meetups, club nights, college fests, singles and social nights. Success: share of a room checked in, connections per attendee."],
+                ["Now — closed testing, Bengaluru", "TestFlight and Play internal track; organizer dashboard live for the first hosts; the full night driven end to end on real devices."],
+                ["Phase 1 — the room-level cold start", "Organizers put a QR code on the screen and a line in the pre-event email. Tech meetups, club nights, college fests, singles and social nights. Success: share of a room checked in, connections per attendee."],
                 ["Phase 2 — groups", "Group check-in and group-to-group matching. The retention loop the event cannot be — and for many women in India, the precondition for using this at all."],
                 ["Phase 3 — more cities", "Mumbai, Delhi, Hyderabad, on the same motion. Once Bengaluru works, the QR code travels."],
               ].map(([t, b]) => (
@@ -376,7 +376,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               head={["Share", "₹", "Use of funds, 12 months"]}
               rows={[
                 ["45%", "45L", "Product + team. Two hires — a mobile engineer and a product designer — plus modest founder stipends. Ships groups, hotspots, and moderation as a first-class area."],
-                ["35%", "35L", "Go-to-market, Bengaluru. Organiser partnerships, presence at 25+ recurring events, creator content, referral incentives for the first rooms."],
+                ["35%", "35L", "Go-to-market, Bengaluru. Organizer partnerships, presence at 25+ recurring events, creator content, referral incentives for the first rooms."],
                 ["12%", "12L", "Operations. Trademark, app-store and legal, accounting, infrastructure as it stops being free."],
                 ["8%", "8L", "Reserve."],
               ]}
@@ -396,7 +396,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               {[
                 ["The IRL turn is 2026's story.", "Bumble is teasing a swipe-free future and doubling down on group meetups; Tinder is running in-person events; Timeleft, 222 and Pie sell dinners with strangers. Every one of them manufactures the occasion. We start from the event that already exists."],
                 ["Nobody verifies presence.", "Festival Mode verifies a badge; Happn a crossed path; Whova a login. We verify the door."],
-                ["The organiser gets us into the room for free.", "Room-level liquidity is the hard cold start, and a QR code on a screen solves it one night at a time."],
+                ["The organizer gets us into the room for free.", "Room-level liquidity is the hard cold start, and a QR code on a screen solves it one night at a time."],
                 ["Groups are the retention loop the event can't be.", "The event is temporary; the group persists."],
                 ["Moderation is the product, not compliance.", "Yik Yak died of harassment, not of context. The difference here is a GPS-verified human behind every pseudonym and peer ratings that go to moderation rather than a leaderboard."],
               ].map(([t, b], i) => (

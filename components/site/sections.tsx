@@ -88,11 +88,11 @@ export function FlagshipSection() {
   );
 }
 
-export function OrganisersSection() {
+export function OrganizersSection() {
   return (
-    <section id="organisers" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section id="organizers" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-[1120px]">
-        <Label>For organisers &amp; venues</Label>
+        <Label>For organizers &amp; venues</Label>
         <div className="mt-5 grid gap-9 lg:grid-cols-[0.52fr_0.48fr]">
           <div>
             <h2 className={`${h2} text-ink`}>Free. Put a QR code on your screen.</h2>
@@ -104,7 +104,7 @@ export function OrganisersSection() {
                 List your event
               </a>
               <a href="https://organizers.blendn.app" className="btn btn-outline">
-                How it works for organisers
+                How it works for organizers
               </a>
             </div>
           </div>
@@ -143,7 +143,7 @@ export function OrganisersSection() {
             <a className="font-bold text-ink underline underline-offset-4" href="https://dashboard.blendn.app/claim">
               Claim it
             </a>{" "}
-            and see utilisation, ratings and returning organisers.
+            and see utilisation, ratings and returning organizers.
           </p>
         </div>
       </div>
@@ -158,12 +158,12 @@ export function WhereWeAre() {
         <h2 className={`${h2} text-ink`}>Where we are, honestly.</h2>
         <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">
           Blend&apos;n is in closed testing on iPhone and Android, starting in Bengaluru. The check-in, the room, the roster and mutual matching are built
-          and running on real devices; the organiser dashboard is live for the first hosts. There are no user numbers on this page because there
+          and running on real devices; the organizer dashboard is live for the first hosts. There are no user numbers on this page because there
           aren&apos;t any worth showing yet — when there are, they&apos;ll be real.
         </p>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {[
-            ["Built", ["Check-in", "Pseudonymous room", "Match cards", "Mutual-consent conversations", "Organiser live view", "Venue building occupancy"]],
+            ["Built", ["Check-in", "Pseudonymous room", "Match cards", "Mutual-consent conversations", "Organizer live view", "Venue building occupancy"]],
             ["In testing", ["The full night, end to end, with real hosts in Bengaluru"]],
             ["Next", ["Groups", "Hotspots", "More cities"]],
           ].map(([title, items]) => (
@@ -266,7 +266,7 @@ export function ContactSection() {
           <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">If you run events, own a venue, want to partner, or write about how people meet — we&apos;d like to talk.</p>
           <div className="mt-8 grid gap-2 text-sm text-ink-2">
             <p>
-              <strong className="text-ink">Organisers &amp; venues</strong> →{" "}
+              <strong className="text-ink">Organizers &amp; venues</strong> →{" "}
               <a href="mailto:contact@matrixsociallabs.com" className="underline underline-offset-4">
                 contact@matrixsociallabs.com
               </a>
@@ -288,7 +288,7 @@ export function ContactSection() {
 export function SiteFooter() {
   const groups: [string, [string, string][]][] = [
     ["Company", [["About", "#about"], ["Team", "#team"], ["FAQ", "#faq"], ["Contact", "#contact"], ["Investors", PITCH_URL]]],
-    ["Blend'n", [["blendn.app", BLENDN_URL], ["For organisers", "https://organizers.blendn.app"], ["Organiser dashboard", "https://dashboard.blendn.app"], ["API docs", "https://api.blendn.app/api-docs"]]],
+    ["Blend'n", [["blendn.app", BLENDN_URL], ["For organizers", "https://organizers.blendn.app"], ["Organizer dashboard", "https://dashboard.blendn.app"], ["API docs", "https://api.blendn.app/api-docs"]]],
     ["Legal", [["Privacy", "https://www.blendn.app/privacy"], ["Terms", "https://www.blendn.app/terms"], ["Community guidelines", "https://www.blendn.app/community-guidelines"]]],
   ];
   const social: [string, string, React.ComponentType<{ className?: string }>][] = [

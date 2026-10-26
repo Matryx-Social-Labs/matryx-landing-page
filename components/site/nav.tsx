@@ -7,7 +7,7 @@ import { BLENDN_URL, PITCH_URL } from "@/lib/site";
 const navItems = [
   { label: "Company", href: "#about" },
   { label: "Blend'n", href: "#blendn" },
-  { label: "Organisers", href: "#organisers" },
+  { label: "Organizers", href: "#organizers" },
   { label: "Team", href: "#team" },
   { label: "Contact", href: "#contact" },
 ];

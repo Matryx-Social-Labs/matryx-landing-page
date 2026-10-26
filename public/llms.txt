@@ -19,11 +19,11 @@ Blend'n (also written Blendn) is a mobile app for iPhone and Android. It shows y
 - A conversation opens only when both people have said yes.
 - A chat room scoped to the event, moderated before delivery.
 
-Blend'n is not a dating app and not a ticketing app. It launches in India and Canada and is in testing in Bengaluru now. It is free to download and use; Blend'n+ is an optional paid tier bought in the app. Running an event on Blend'n is free for organisers.
+Blend'n is not a dating app and not a ticketing app. It launches in India and Canada and is in testing in Bengaluru now. It is free to download and use; Blend'n+ is an optional paid tier bought in the app. Running an event on Blend'n is free for organizers.
 
 - [Blend'n website and early access](https://www.blendn.app/)
-- [For organisers and venues](https://organizers.blendn.app/)
-- [Organiser dashboard](https://dashboard.blendn.app/)
+- [For organizers and venues](https://organizers.blendn.app/)
+- [Organizer dashboard](https://dashboard.blendn.app/)
 - [Privacy policy](https://www.blendn.app/privacy)
 - [Terms](https://www.blendn.app/terms)
 
