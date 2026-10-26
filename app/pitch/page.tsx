@@ -3,6 +3,7 @@ import Image from "next/image";
 import { cookies } from "next/headers";
 import { PitchRail } from "@/components/pitch/rail";
 import { PhoneFrame } from "@/components/site/phone-frame";
+import { ScreenStory } from "@/components/site/screen-story";
 import { screens } from "@/components/site/screens";
 import { founders } from "@/components/site/sections";
 import { PITCH_URL, SITE_URL } from "@/lib/site";
@@ -148,7 +149,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               <p className={`mt-8 ${mono} text-night-text-2`}>Matrix Social Labs (legally Matryx Social Labs Private Limited)</p>
             </div>
             <div className="hidden lg:block">
-              <PhoneFrame {...screens.roster} sizes="300px" preload className="max-w-[300px]" />
+              <PhoneFrame {...screens.roster} sizes="300px" className="max-w-[300px]" />
             </div>
           </section>
 
@@ -189,25 +190,16 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
 
           {/* 04 Product */}
           <Section id="demo" number="04" title="One night, both sides." kicker="the same evening, from the attendee and the organiser">
-            <ol className="grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
-              {(
-                [
-                  ["Check in at the door", "GPS, against the geofence.", screens.tonight],
-                  ["The room", "Pseudonymous chat, moderated before delivery.", screens.room],
-                  ["The roster", "Cards name shared interests — never a face or a %.", screens.roster],
-                  ["Both say yes", "Conversation opens, identity exchanged.", screens.bothSaidYes],
-                ] as const
-              ).map(([t, b, screen], i) => (
-                <li key={t} className="grid content-start gap-4">
-                  <PhoneFrame {...screen} sizes="180px" className="max-w-[180px]" />
-                  <div>
-                    <p className={`${mono} text-ink-2`}>0{i + 1}</p>
-                    <h3 className="mt-2 font-bold">{t}</h3>
-                    <p className="mt-1 text-sm leading-6 text-ink-2">{b}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <ScreenStory
+              tone="paper"
+              label="One night with Blend'n, in four steps"
+              steps={[
+                { title: "Check in at the door", body: "GPS, against the geofence.", screen: screens.tonight },
+                { title: "The room", body: "Pseudonymous chat, moderated before delivery.", screen: screens.room },
+                { title: "The roster", body: "Cards name shared interests — never a face or a %.", screen: screens.roster },
+                { title: "Both say yes", body: "Conversation opens, identity exchanged.", screen: screens.bothSaidYes },
+              ]}
+            />
             <div className={tile}>
               <h3 className="font-bold">The same night, from the other side: the organiser&apos;s live tab</h3>
               <p className="mt-2 text-sm leading-6 text-ink-2">Headcount, room mood and alerts on dashboard.blendn.app while the event runs.</p>

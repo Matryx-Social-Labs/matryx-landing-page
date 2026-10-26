@@ -49,7 +49,7 @@ export function Hero() {
           <p className="mt-5 text-sm font-medium text-ink-2">Built in India, for a world that still believes in meeting in person.</p>
         </div>
         <div className="hidden min-[900px]:block">
-          <PhoneFrame {...screens.pulse} sizes="300px" preload className="max-w-[300px] shadow-[0_30px_80px_-30px_rgb(20_17_14/45%)]" />
+          <PhoneFrame {...screens.pulse} sizes="300px" className="max-w-[300px] shadow-[0_30px_80px_-30px_rgb(20_17_14/45%)]" />
         </div>
       </div>
     </section>

@@ -65,12 +65,18 @@ A hairline carrying one heartbeat (P wave, QRS, T wave), from `components/site/p
 
 Motion has to mean something.
 
-- The pulse-line draw and the nav-link blip (a dot slides along the underline on hover or focus) are the only motion.
-- The pseudonym shuffle in "How it works" is a 200 ms fade.
-- Under `prefers-reduced-motion: reduce`:
+- **The pulse-line draw** and **the nav-link blip** (a dot slides along the underline on hover or focus).
+- **The screen story** (`components/site/screen-story.tsx`), the one way app screens move:
+  - On desktop, steps scroll past a sticky phone. Its screen cross-fades to the step in the middle of the viewport, with the incoming screen rising 12 px from scale 0.985. Timings are 380 ms opacity and 560 ms transform on `cubic-bezier(0.23, 1, 0.32, 1)`, transform and opacity only.
+  - On mobile, the same steps are a native swipe row with scroll snap and 24 px step dots.
+- **The pseudonym shuffle** is a 200 ms fade.
+- **Under `prefers-reduced-motion: reduce`:**
   - smooth scroll is off;
   - the pulse line renders fully drawn;
-  - the blip and the fade do not transition.
+  - the blip and the fade do not transition;
+  - story screens cross-fade in 160 ms without moving;
+  - dot taps jump instead of gliding.
+- **Not used:** no hover tilt, no parallax, no autoplaying video. Motion that doesn't explain something stays out.
 
 ## Accessibility
 

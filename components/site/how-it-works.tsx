@@ -2,7 +2,7 @@
 
 import { Shuffle } from "lucide-react";
 import { useState } from "react";
-import { PhoneFrame } from "./phone-frame";
+import { ScreenStory, type StoryStep } from "./screen-story";
 import { screens } from "./screens";
 
 // Same shape as the app's room names: adjective + animal.
@@ -47,17 +47,37 @@ export function HowItWorks() {
     }, 200);
   };
 
-  const steps: [string, React.ReactNode, (typeof screens)[keyof typeof screens]][] = [
-    ["Check in at the door.", "GPS, against the venue's geofence. Everyone in the room is really in the room.", screens.tonight],
-    [
-      "Be somebody else for the night.",
-      <>
-        You&apos;re <em className="not-italic ember-text font-bold">{name}</em> until you say otherwise. The room, the roster, the requests — all pseudonymous.
-      </>,
-      screens.room,
-    ],
-    ["See what you share, not who they are.", "“You both picked Techno and Board games.” Never a face, never a percentage.", screens.roster],
-    ["Both say yes, then talk.", "A like returned, or a request accepted, is the only thing that opens a conversation.", screens.bothSaidYes],
+  const shuffler = (
+    <div className="mt-3 flex items-center gap-2 rounded-xl border border-night-line bg-night-surface px-3 py-2 text-sm text-night-text-2">
+      <span>Tonight you&apos;d be</span>
+      <span className={`ember-text font-bold transition-opacity duration-200 motion-reduce:transition-none ${fading ? "opacity-0" : "opacity-100"}`} aria-live="polite">
+        {name}
+      </span>
+      <button
+        type="button"
+        className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-night-text hover:bg-night"
+        aria-label="Shuffle pseudonym"
+        onClick={shuffle}
+      >
+        <Shuffle aria-hidden="true" className="h-4 w-4" />
+      </button>
+    </div>
+  );
+
+  const steps: StoryStep[] = [
+    { title: "Check in at the door.", body: "GPS, against the venue's geofence. Everyone in the room is really in the room.", screen: screens.tonight },
+    {
+      title: "Be somebody else for the night.",
+      body: (
+        <>
+          You&apos;re <em className="not-italic ember-text font-bold">{name}</em> until you say otherwise. The room, the roster, the requests — all pseudonymous.
+        </>
+      ),
+      screen: screens.room,
+      extra: shuffler,
+    },
+    { title: "See what you share, not who they are.", body: "“You both picked Techno and Board games.” Never a face, never a percentage.", screen: screens.roster },
+    { title: "Both say yes, then talk.", body: "A like returned, or a request accepted, is the only thing that opens a conversation.", screen: screens.bothSaidYes },
   ];
 
   return (
@@ -68,34 +88,9 @@ export function HowItWorks() {
           You can&apos;t catfish someone standing in the same room.
         </h2>
 
-        <ol className="mt-12 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-4">
-          {steps.map(([title, body, screen], i) => (
-            <li key={title} className="flex flex-col gap-5">
-              <PhoneFrame {...screen} sizes="190px" className="max-w-[190px]" />
-              <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-night-text-2">0{i + 1}</p>
-                {i === 1 ? (
-                  <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-night-line bg-night-surface px-3 py-2 text-sm text-night-text-2">
-                    <span>Tonight you&apos;d be</span>
-                    <span className={`ember-text font-bold transition-opacity duration-200 motion-reduce:transition-none ${fading ? "opacity-0" : "opacity-100"}`} aria-live="polite">
-                      {name}
-                    </span>
-                    <button
-                      type="button"
-                      className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-night-text hover:bg-night"
-                      aria-label="Shuffle pseudonym"
-                      onClick={shuffle}
-                    >
-                      <Shuffle aria-hidden="true" className="h-4 w-4" />
-                    </button>
-                  </div>
-                ) : null}
-                <h3 className="mt-3 text-xl font-bold text-night-text">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-night-text-2">{body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-12">
+          <ScreenStory steps={steps} label="How Blend'n works, in four steps" />
+        </div>
         <p className="mt-8 font-mono text-xs font-bold uppercase tracking-[0.12em] text-night-text-2">
           Real screens from the current test build. Events, pseudonyms and counts are test data.
         </p>
