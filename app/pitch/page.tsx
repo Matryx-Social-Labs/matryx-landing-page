@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { PitchRail } from "@/components/pitch/rail";
-import { HeroPhone } from "@/components/site/hero";
-import { PhoneFrame } from "@/components/site/phone-frame";
+import { ScreenStory } from "@/components/site/screen-story";
+import { screens } from "@/components/site/screens";
 import { founders } from "@/components/site/sections";
+import { SplitStage } from "@/components/site/split-stage";
+import { PITCH_URL, SITE_URL } from "@/lib/site";
 import { PitchGate } from "./gate";
 
 // Decided per request, never at build: PITCH_PASSWORD is a runtime secret and
@@ -15,8 +16,12 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Blend'n — investor pitch · Matrix Social Labs",
-  description: "Blend'n removes the fear of walking over to someone at an event. The organiser dashboard is how we get into the room.",
+  description: "Blend'n removes the fear of walking over to someone at an event. The organizer dashboard is how we get into the room.",
   robots: { index: false, follow: false },
+  // Not the company page's canonical (inherited from the layout): this page has
+  // its own host and is never indexed.
+  alternates: { canonical: null },
+  openGraph: { url: PITCH_URL, title: "Blend'n — investor pitch · Matrix Social Labs" },
 };
 
 // Content follows docs/PITCH-REFRESH.md, section for section. Numbers that are
@@ -55,7 +60,7 @@ function Section({ id, number, title, kicker, children }: { id: string; number: 
 
 function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-paper-line">
+    <div className="relative overflow-x-auto rounded-2xl border border-paper-line">
       <table className="w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
           <tr className="bg-paper-2">
@@ -82,10 +87,76 @@ function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   );
 }
 
-const Yes = () => <span className="font-bold text-ember">Yes</span>;
-const No = () => <span className="text-ink-2/60">—</span>;
-const Built = () => <span className={`${mono} text-ember`}>Built</span>;
+// Small ember text on paper is 3.3:1, so status words are ink with an ember
+// marker (the list bullet from the company page) rather than ember type.
+const Marker = () => <span className="mr-2 inline-block h-1.5 w-1.5 bg-ember align-middle" aria-hidden="true" />;
+const Yes = () => (
+  <span className="font-bold text-ink">
+    <Marker />
+    Yes
+  </span>
+);
+const No = () => (
+  <span className="text-ink-2">
+    <span aria-hidden="true">—</span>
+    <span className="sr-only">No</span>
+  </span>
+);
+const Built = () => (
+  <span className={`${mono} text-ink`}>
+    <Marker />
+    Built
+  </span>
+);
 const Next_ = ({ children = "Next" }: { children?: string }) => <span className={`${mono} text-ink-2`}>{children}</span>;
+
+// The pitch's bar and cover copy, drawn twice by SplitStage: ink on paper (the
+// real, focusable copy) and white inside the night window (decorative).
+function PitchBar({ tone }: { tone: "day" | "night" }) {
+  const day = tone === "day";
+  const brand = (
+    <>
+      <img src={day ? "/brand/msl-mark-ink.svg" : "/brand/msl-mark-white.svg"} alt="" width="40" height="40" className="h-10 w-10" />
+      <span className={`hidden ${mono} sm:block`}>Matrix Social Labs</span>
+    </>
+  );
+  const bar = `mx-auto flex h-20 max-w-[1240px] items-center justify-between px-5 sm:px-6 lg:px-8 ${day ? "text-ink" : "text-night-text"}`;
+  return day ? (
+    <div className={bar}>
+      <a href={SITE_URL} className="flex items-center gap-3" aria-label="Matrix Social Labs home">
+        {brand}
+      </a>
+      <a href={SITE_URL} className="nav-pulse-link text-sm font-bold">
+        Back to matrixsociallabs.com
+      </a>
+    </div>
+  ) : (
+    <div className={bar}>
+      <span className="flex items-center gap-3">{brand}</span>
+      <span className="nav-pulse-link text-sm font-bold">Back to matrixsociallabs.com</span>
+    </div>
+  );
+}
+
+function CoverCopy({ tone }: { tone: "day" | "night" }) {
+  const day = tone === "day";
+  const muted = day ? "text-ink-2" : "text-night-text-2";
+  const headline = "settle mt-5 max-w-[12ch] font-display text-[clamp(3rem,7.6vw,7.25rem)] font-semibold leading-[0.9] tracking-[-0.03em]";
+  return (
+    <>
+      <p className={`${mono} ${muted}`}>Blend&apos;n · Pre-seed · Bengaluru</p>
+      {day ? (
+        <h1 data-cut-anchor className={`${headline} text-ink`}>Walk over. They already said yes.</h1>
+      ) : (
+        <p className={`${headline} text-night-text`}>Walk over. They already said yes.</p>
+      )}
+      <p className={`mt-7 max-w-[40ch] text-lg leading-8 ${muted}`}>
+        A way to approach someone at an event without risking rejection. GPS-verified. Pseudonymous until you both say yes. Launching in India and Canada, Bengaluru first in India.
+      </p>
+      <p className={`mt-8 ${mono} ${muted}`}>Matrix Social Labs (legally Matryx Social Labs Private Limited)</p>
+    </>
+  );
+}
 
 export default async function PitchPage({ searchParams }: { searchParams: Promise<{ wrong?: string }> }) {
   const gated = Boolean(process.env.PITCH_PASSWORD);
@@ -99,37 +170,20 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="min-h-screen bg-night text-night-text">
-      <header className="sticky top-1 z-40 border-b border-night-line bg-night/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between px-5 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3 text-night-text" aria-label="Matrix Social Labs home">
-            <img src="/brand/msl-mark.svg" alt="" width="40" height="40" className="h-10 w-10 invert" />
-            <span className={`hidden ${mono} sm:block`}>Matrix Social Labs</span>
-          </Link>
-          <Link href="/" className="nav-pulse-link text-sm font-bold text-night-text">
-            Back to matrixsociallabs.com
-          </Link>
-        </div>
-      </header>
+      {/* 01 Cover: the site's paper | night cut, with the heartbeat seam. */}
+      <SplitStage
+        id="cover"
+        dayBar={<PitchBar tone="day" />}
+        nightBar={<PitchBar tone="night" />}
+        day={<CoverCopy tone="day" />}
+        night={<CoverCopy tone="night" />}
+        screens={[screens.roster, screens.room, screens.bothSaidYes]}
+      />
 
       <div className="mx-auto grid max-w-[1320px] gap-8 px-5 py-12 sm:px-6 lg:grid-cols-[140px_1fr] lg:px-8 lg:py-20">
         <PitchRail sections={sections} />
 
         <main className="grid gap-8">
-          {/* 01 Cover */}
-          <section id="cover" className="scroll-mt-28 grid items-center gap-10 py-6 lg:grid-cols-[1fr_300px] lg:py-10">
-            <div>
-              <p className={`${mono} text-night-text-2`}>Blend&apos;n · Pre-seed · Bengaluru</p>
-              <h1 className="mt-5 max-w-[14ch] font-display text-5xl font-semibold leading-[0.98] sm:text-6xl lg:text-7xl">Walk over. They already said yes.</h1>
-              <p className="mt-7 max-w-[56ch] text-lg leading-8 text-night-text-2">
-                A way to approach someone at an event without risking rejection. GPS-verified. Pseudonymous until you both say yes. Bengaluru first.
-              </p>
-              <p className={`mt-8 ${mono} text-night-text-2`}>Matrix Social Labs · Matryx Social Labs Private Limited</p>
-            </div>
-            <div className="hidden lg:block" aria-hidden="true">
-              <HeroPhone />
-            </div>
-          </section>
-
           {/* 02 Problem */}
           <Section id="problem" number="02" title="Everyone at the event wants to meet someone. Almost nobody walks over.">
             <div className="grid gap-4 md:grid-cols-3">
@@ -138,14 +192,15 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["50.3%", "of our 2025 survey respondents are uncomfortable starting a conversation with a stranger; 77.6% struggle to form meaningful connections at events they attend.", "Our 2025 survey, 75.9% in Bengaluru"],
                 ["43%", "of Indians report loneliness; 27% of 19–29-year-olds — against a Gen Z population of 370M+.", "India loneliness data"],
               ].map(([n, copy, src]) => (
-                <div key={n} className={tile}>
+                // Paper, not paper-2: ember display type is 3.3:1 on paper, 3.0:1 on paper-2.
+                <div key={n} className="rounded-2xl border border-paper-line bg-paper p-5">
                   <p className="font-display text-5xl font-semibold text-ember">{n}</p>
                   <p className="mt-3 text-sm leading-6 text-ink-2">{copy}</p>
-                  <p className={`mt-3 ${mono} text-ink-2/70`}>{src}</p>
+                  <p className={`mt-3 ${mono} text-ink-2`}>{src}</p>
                 </div>
               ))}
             </div>
-            <p className="font-display text-2xl font-semibold sm:text-3xl">People feel stuck. Organisers can&apos;t see what&apos;s happening. Nobody can prove anyone met anyone.</p>
+            <p className="font-display text-2xl font-semibold sm:text-3xl">People feel stuck. Organizers can&apos;t see what&apos;s happening. Nobody can prove anyone met anyone.</p>
           </Section>
 
           {/* 03 Solution */}
@@ -158,33 +213,29 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["Mutual consent opens the conversation", "You never approach someone who hasn't already said yes. Rejection risk: zero."],
                 ["The room", "A chat about the thing you are both at, right now. A reason to speak at all."],
                 ["The board", "“Going alone, looking for somebody to go with.” Nobody walks in alone."],
-                [<>Groups <Next_ /></>, "Two groups both opt in; nobody approaches alone, nobody is rejected alone."],
+                ["Crews and Blends", "Friends go as a crew. Two crews — or a crew and one person — like each other at the same event and a Blend opens: a room for both, until it closes. Nobody approaches alone, nobody is rejected alone."],
+                ["Go Live", "No event on? Be visible at a venue for 20, 45 or 60 minutes, then you're gone."],
               ]}
             />
             <p className="font-display text-2xl font-semibold sm:text-3xl">This is not a dating app and not an event app. It is the permission layer for the room you&apos;re already in.</p>
           </Section>
 
           {/* 04 Product */}
-          <Section id="demo" number="04" title="One night, both sides." kicker="the same evening, from the attendee and the organiser">
-            <ol className="grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-5">
-              {[
-                ["Check in at the door", "GPS, against the geofence."],
-                ["The room", "Pseudonymous chat, moderated before delivery."],
-                ["The roster", "Cards name shared interests — never a face or a %."],
-                ["Both say yes", "Conversation opens, identity exchanged."],
-                ["Organiser live tab", "Headcount, mood, alerts — the same night from the other side."],
-              ].map(([t, b], i) => (
-                <li key={t} className="grid gap-4">
-                  <PhoneFrame number={i + 1} className="max-w-[150px]" />
-                  <div>
-                    <p className={`${mono} text-ink-2`}>0{i + 1}</p>
-                    <h3 className="mt-2 font-bold">{t}</h3>
-                    <p className="mt-1 text-sm leading-6 text-ink-2">{b}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className={`${mono} text-ink-2`}>Every step above is running on real devices in closed testing today.</p>
+          <Section id="demo" number="04" title="One night, both sides." kicker="the same evening, from the attendee and the organizer">
+            <ScreenStory
+              tone="paper"
+              label="One night with Blend'n, in three steps"
+              steps={[
+                { title: "Check in, then the room", body: "GPS at the door; pseudonymous chat, moderated before delivery.", screen: screens.room },
+                { title: "The roster", body: "Cards name shared interests — never a face or a %.", screen: screens.roster },
+                { title: "Both say yes", body: "Conversation opens, identity exchanged.", screen: screens.bothSaidYes },
+              ]}
+            />
+            <div className={tile}>
+              <h3 className="font-bold">The same night, from the other side: the organizer&apos;s live tab</h3>
+              <p className="mt-2 text-sm leading-6 text-ink-2">Headcount, room mood and alerts on dashboard.blendn.app while the event runs.</p>
+            </div>
+            <p className={`${mono} text-ink-2`}>Real screens from closed testing; events, pseudonyms and counts are test data.</p>
           </Section>
 
           {/* 05 Market */}
@@ -199,14 +250,14 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               ]}
             />
             <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
-              Every event in a Tier-1 city is a room that needs what we do, and the organiser gets us in for free. Revenue comes later from the attendee side and
-              from the one number organisers cannot get anywhere else.
+              Every event in a Tier-1 city is a room that needs what we do, and the organizer gets us in for free. Revenue comes from attendees who want more, from
+              the analytics organizers and venues cannot get anywhere else, and from sponsors who want to be in the room.
             </p>
             <div className="grid gap-4 md:grid-cols-3">
               {[
-                ["Worst", "One city; organiser adoption stalls."],
+                ["Worst", "One city; organizer adoption stalls."],
                 ["Realistic", "Bengaluru, then Mumbai and Delhi. The QR code becomes standard at meetups and club nights."],
-                ["Best", "The room-level social layer for Indian nightlife and meetups, with groups as the retention loop."],
+                ["Best", "The room-level social layer for nightlife and meetups in India and Canada, with crews as the retention loop."],
               ].map(([t, b]) => (
                 <div key={t} className={tile}>
                   <p className={`${mono} text-ink-2`}>{t}</p>
@@ -217,22 +268,23 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           </Section>
 
           {/* 06 Business model */}
-          <Section id="model" number="06" title="Pricing is undecided and everything is free today. On purpose.">
+          <Section id="model" number="06" title="Free to use. Paid for depth." kicker="India prices, before 18% GST; Canada pricing not yet set">
             <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
-              The organiser dashboard is a distribution channel, not a product — we need a QR code on the screen, not a cheque. Room-level liquidity is the hard
-              cold start, and free is how you get it.
+              Running an event on Blend&apos;n is free, and so is using it: the QR code on the screen is how we get into the room, and room-level liquidity is
+              the hard cold start. Money comes from four places, all of them built.
             </p>
             <Table
-              head={["Hypothesis", "Who pays, for what"]}
+              head={["Who pays", "For what", "How"]}
               rows={[
-                ["Attendee premium", "The only side with clear willingness to pay: priority in the roster, more requests, early access to full events. ₹99–299/month to test."],
-                ["Organiser paid tier, later", "Only for the two numbers nobody else has — connections made, and building occupancy against licensed capacity. Everything else on the dashboard is table stakes and KonfHub gives it away."],
-                ["Venue subscriptions", "Building occupancy is a safety number; venues with concurrent rooms are the natural buyer."],
+                ["Attendees", "Blend'n+, an optional subscription, and the Night Pass, a one-off. Blend'n itself stays free.", "In the app, through the App Store and Google Play, priced in-app"],
+                ["Organizers", "An Event Pass (₹499) for one event's deeper analytics, or Analytics (₹1,999/month or ₹19,990/year) for every event: who came back, RSVP pacing, events side by side.", "The dashboard, billed through Razorpay"],
+                ["Venues", "Venue Pro (₹2,999/month or ₹29,990/year per venue): venue insights, and regulars offers once the venue switches them on.", "The dashboard, billed through Razorpay"],
+                ["Sponsors", "Placements in the app, priced by the reach they delivered, in four bands.", "Set per band by us for now; no list price yet"],
               ]}
             />
             <p className="text-sm leading-6 text-ink-2">
-              Why free, said plainly: if engagement features are commoditised to free in India — KonfHub proves they are — the money in Indian events is in operations
-              and exhibitors, which argues for never charging organisers and using them purely as distribution.
+              The free organizer tier is not a teaser: unlimited events, GPS check-in, live headcount and alerts, the moderated room, and turn-up and connections
+              for every event. What is paid is depth — the numbers nobody else can compute, over time.
             </p>
           </Section>
 
@@ -280,8 +332,12 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["Building occupancy across concurrent events against licensed capacity", <Built key="s" />],
                 ["Peer ratings routed to moderation, never displayed; harassment never averaged", <Built key="s" />],
                 ["Photo checks on every profile photo; age gating; date of birth write-only", <Built key="s" />],
-                ["Group check-in and group-to-group matching — the mixing mechanic", <Next_ key="s" />],
-                ["Hotspots — time-boxed, reciprocal Go Live at a venue", <Next_ key="s" />],
+                ["Crews of 2–12 friends; crew-to-crew and crew-to-person Blends, each a room of its own, with a crew reveal scoped to that Blend", <Built key="s" />],
+                ["Go Live — visible at a venue for 20, 45 or 60 minutes, then gone; staying longer is Blend'n+", <Built key="s" />],
+                ["The board — going alone, looking for somebody to go with — and DMs behind message requests", <Built key="s" />],
+                ["Events, places and the map in one Pulse; 18+ only", <Built key="s" />],
+                ["Blend'n+ and the Night Pass in the app; Event Pass, Analytics and Venue Pro in the dashboard through Razorpay", <Built key="s" />],
+                ["Regulars offers — a venue rewards the people who keep coming back, once the venue switches it on", <Next_ key="s" />],
               ]}
             />
             <p className="text-sm leading-6 text-ink-2">
@@ -291,13 +347,13 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           </Section>
 
           {/* 09 GTM */}
-          <Section id="gtm" number="09" title="One city, one room at a time." kicker="undated until closed testing ends">
+          <Section id="gtm" number="09" title="Two countries, one room at a time." kicker="undated until closed testing ends">
             <div className="grid gap-4 md:grid-cols-2">
               {[
-                ["Now — closed testing, Bengaluru", "TestFlight and Play internal track; organiser dashboard live for the first hosts; the full night driven end to end on real devices."],
-                ["Phase 1 — the room-level cold start", "Organisers put a QR code on the screen and a line in the pre-event email. Tech meetups, club nights, college fests, singles and social nights. Success: share of a room checked in, connections per attendee."],
-                ["Phase 2 — groups", "Group check-in and group-to-group matching. The retention loop the event cannot be — and for many women in India, the precondition for using this at all."],
-                ["Phase 3 — more cities", "Mumbai, Delhi, Hyderabad, on the same motion. Once Bengaluru works, the QR code travels."],
+                ["Now — closed testing, Bengaluru", "TestFlight and Play internal track; organizer dashboard live for the first hosts; the full night driven end to end on real devices."],
+                ["Phase 1 — the room-level cold start", "Organizers put a QR code on the screen and a line in the pre-event email. Tech meetups, club nights, college fests, singles and social nights. Success: share of a room checked in, connections per attendee."],
+                ["Launch — India and Canada", "Blend'n launches in both countries at v1.0, Bengaluru first in India. Crews and Blends are in the app from day one: the retention loop the event cannot be — and for many women, the precondition for using this at all."],
+                ["Then — more cities", "Mumbai, Delhi, Hyderabad, on the same motion. Once Bengaluru works, the QR code travels."],
               ].map(([t, b]) => (
                 <div key={t} className={tile}>
                   <h3 className="font-bold">{t}</h3>
@@ -355,8 +411,8 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
             <Table
               head={["Share", "₹", "Use of funds, 12 months"]}
               rows={[
-                ["45%", "45L", "Product + team. Two hires — a mobile engineer and a product designer — plus modest founder stipends. Ships groups, hotspots, and moderation as a first-class area."],
-                ["35%", "35L", "Go-to-market, Bengaluru. Organiser partnerships, presence at 25+ recurring events, creator content, referral incentives for the first rooms."],
+                ["45%", "45L", "Product + team. Two hires — a mobile engineer and a product designer — plus modest founder stipends. Takes crews, Blends and Go Live from closed testing to launch, with moderation as a first-class area."],
+                ["35%", "35L", "Go-to-market, Bengaluru. Organizer partnerships, presence at 25+ recurring events, creator content, referral incentives for the first rooms."],
                 ["12%", "12L", "Operations. Trademark, app-store and legal, accounting, infrastructure as it stops being free."],
                 ["8%", "8L", "Reserve."],
               ]}
@@ -364,7 +420,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
             <div className={tile}>
               <p className={`${mono} text-ink-2`}>What it buys — outcomes, not dates</p>
               <p className="mt-3 leading-7">
-                The QR code standard at 25 recurring Bengaluru events · groups shipped · the first honest D7/D30 retention curve · connections-per-attendee
+                The QR code standard at 25 recurring Bengaluru events · crews and Blends in real rooms · the first honest D7/D30 retention curve · connections-per-attendee
                 measured across real rooms · a second city ready to open · the numbers a seed round needs.
               </p>
             </div>
@@ -376,8 +432,8 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               {[
                 ["The IRL turn is 2026's story.", "Bumble is teasing a swipe-free future and doubling down on group meetups; Tinder is running in-person events; Timeleft, 222 and Pie sell dinners with strangers. Every one of them manufactures the occasion. We start from the event that already exists."],
                 ["Nobody verifies presence.", "Festival Mode verifies a badge; Happn a crossed path; Whova a login. We verify the door."],
-                ["The organiser gets us into the room for free.", "Room-level liquidity is the hard cold start, and a QR code on a screen solves it one night at a time."],
-                ["Groups are the retention loop the event can't be.", "The event is temporary; the group persists."],
+                ["The organizer gets us into the room for free.", "Room-level liquidity is the hard cold start, and a QR code on a screen solves it one night at a time."],
+                ["Crews are the retention loop the event can't be.", "The event is temporary; the crew persists."],
                 ["Moderation is the product, not compliance.", "Yik Yak died of harassment, not of context. The difference here is a GPS-verified human behind every pseudonym and peer ratings that go to moderation rather than a leaderboard."],
               ].map(([t, b], i) => (
                 <li key={t} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-paper-line pt-4 first:border-t-0 first:pt-0">
@@ -393,9 +449,9 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               <a href="mailto:sagar.kishore@matrixsociallabs.com" className="btn btn-ember">
                 Talk to Sagar
               </a>
-              <Link href="/" className="btn btn-outline">
-                Back to the studio
-              </Link>
+              <a href={SITE_URL} className="btn btn-outline">
+                Back to Matrix Social Labs
+              </a>
             </div>
           </Section>
         </main>

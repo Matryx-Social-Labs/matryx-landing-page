@@ -1,27 +1,33 @@
-import type { ReactNode } from "react";
+import Image from "next/image";
+
+/** The phone's body: 9:19.5, night inner. Shared by the single frame and the screen story. */
+// A real device body: a 7 px night-surface bezel with a hairline edge, so the
+// screen reads as a phone (rounded corners and all) on paper and on night.
+export const phoneShell =
+  "relative mx-auto aspect-[9/19.5] w-full overflow-hidden rounded-[46px] border-[7px] border-night-surface bg-phone-inner ring-1 ring-white/15";
 
 /**
- * A night-mode phone. Empty frames carry a ghost step number until the real
- * screenshots land in public/demo/ (docs/SCREEN-CAPTURE-PROMPT.md); a frame
- * with children renders them edge to edge.
+ * A night-mode phone holding a real Blend'n screen: an iOS capture from the
+ * test-build drives (public/screens/, 640 px wide, 9:19.5 like the frame).
+ * The capture carries its own status bar, so the frame draws no notch.
  */
 export function PhoneFrame({
-  number,
-  children,
+  src,
+  alt,
+  sizes,
+  preload = false,
   className = "",
 }: {
-  number?: number;
-  children?: ReactNode;
+  src: string;
+  alt: string;
+  /** The frame's rendered width, so next/image serves the right file. */
+  sizes: string;
+  preload?: boolean;
   className?: string;
 }) {
   return (
-    <div
-      className={`relative mx-auto aspect-[9/19.5] w-full overflow-hidden rounded-[40px] border border-night-line bg-phone-inner ${className}`}
-    >
-      <div className="absolute left-1/2 top-4 z-10 h-1.5 w-14 -translate-x-1/2 rounded-full bg-notch" aria-hidden="true" />
-      {children ?? (
-        <div className="flex h-full items-center justify-center font-display text-8xl font-semibold text-step-ghost">{number}</div>
-      )}
+    <div className={`${phoneShell} ${className}`}>
+      <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className="object-cover object-top" />
     </div>
   );
 }

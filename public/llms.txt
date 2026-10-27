@@ -1,0 +1,35 @@
+# Matrix Social Labs
+
+> Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find what's on and meet the people who are there. Its flagship product, Blend'n (www.blendn.app), launches in India and Canada. The legal name is Matryx Social Labs Private Limited; it is one company, and Matrix Social Labs is its brand.
+
+## The company
+
+- Founded in 2025 in Bengaluru, Karnataka, India. CIN U62099KA2025PTC211108.
+- Founders: Sagar Kishore (Founder & CEO), Hemanth Ramesh (Co-founder & CTO), Likhith Gowda (Co-founder & COO).
+- Contact: contact@matrixsociallabs.com
+- [Company website](https://www.matrixsociallabs.com/)
+- [LinkedIn](https://www.linkedin.com/company/matrix-social-labs/)
+
+## Blend'n, the flagship
+
+Blend'n (also written Blendn) is a mobile app for iPhone and Android. It shows you events and places in your city, and lets you meet the people at the event you're actually at without the risk of being turned down:
+
+- GPS check-in at the door: everyone in the room is really in the room.
+- A pseudonym by default ("Cosmic Panda") until you choose to reveal yourself.
+- A conversation opens only when both people have said yes.
+- A chat room scoped to the event, moderated before delivery.
+- Crews: friends go out together, and two crews who like each other at the same event get a room of their own (a Blend).
+- Go Live: be visible at a venue for a time you choose, then you're gone.
+- Strictly 18+.
+
+Blend'n is not a dating app and not a ticketing app. It launches in India and Canada and is in testing in Bengaluru now. It is free to download and use; Blend'n+ is an optional paid tier bought in the app. Running an event on Blend'n is free for organizers; deeper analytics, and Venue Pro for venues, are paid plans in the dashboard.
+
+- [Blend'n website and early access](https://www.blendn.app/)
+- [For organizers and venues](https://organizers.blendn.app/)
+- [Organizer dashboard](https://dashboard.blendn.app/)
+- [Privacy policy](https://www.blendn.app/privacy)
+- [Terms](https://www.blendn.app/terms)
+
+## Optional
+
+- Investors: the pitch is shared on request at https://pitch.matrixsociallabs.com (password-gated, not for indexing).
