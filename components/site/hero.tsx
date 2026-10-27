@@ -61,7 +61,7 @@ export function Hero() {
       nightBar={<NightNav />}
       day={<HeroCopy tone="day" />}
       night={<HeroCopy tone="night" />}
-      screens={[screens.pulse, screens.places, screens.scene]}
+      screens={[screens.pulse]}
     />
   );
 }

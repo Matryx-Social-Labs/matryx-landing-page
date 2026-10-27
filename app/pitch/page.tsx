@@ -224,10 +224,9 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           <Section id="demo" number="04" title="One night, both sides." kicker="the same evening, from the attendee and the organizer">
             <ScreenStory
               tone="paper"
-              label="One night with Blend'n, in four steps"
+              label="One night with Blend'n, in three steps"
               steps={[
-                { title: "Check in at the door", body: "GPS, against the geofence.", screen: screens.tonight },
-                { title: "The room", body: "Pseudonymous chat, moderated before delivery.", screen: screens.room },
+                { title: "Check in, then the room", body: "GPS at the door; pseudonymous chat, moderated before delivery.", screen: screens.room },
                 { title: "The roster", body: "Cards name shared interests — never a face or a %.", screen: screens.roster },
                 { title: "Both say yes", body: "Conversation opens, identity exchanged.", screen: screens.bothSaidYes },
               ]}

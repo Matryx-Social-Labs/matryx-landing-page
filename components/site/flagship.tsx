@@ -20,7 +20,7 @@ function nextName(current: string): string {
 }
 
 /**
- * Blend'n, the flagship, on the same paper | night cut as the hero: the four
+ * Blend'n, the flagship, on the same paper | night cut as the hero: the three
  * steps of a night are a tablist on paper, and the phone on night shows the
  * step that is selected (cross-fade, 380 ms; under reduced motion a 160 ms fade
  * with no movement). Arrow keys, Home and End move between tabs.
@@ -40,12 +40,12 @@ export function Flagship() {
   };
 
   const steps: { title: string; body: ReactNode; screen: { src: string; alt: string } }[] = [
-    { title: "Check in at the door.", body: "GPS, against the venue's geofence. Everyone in the room is really in the room.", screen: screens.tonight },
     {
-      title: "Be somebody else for the night.",
+      title: "Check in. Be somebody else for the night.",
       body: (
         <>
-          You&apos;re <strong className="font-bold text-ink">{name}</strong> until you say otherwise. The room, the roster and the requests are all pseudonymous.
+          GPS check-in at the door puts you in the room, so everyone there is really there. You&apos;re{" "}
+          <strong className="font-bold text-ink">{name}</strong> until you say otherwise. The room, the roster and the requests are all pseudonymous.
         </>
       ),
       screen: screens.room,

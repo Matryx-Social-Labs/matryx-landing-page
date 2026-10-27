@@ -8,18 +8,6 @@ export const screens = {
     src: "/screens/pulse-lit.jpg",
     alt: "Blend'n's Pulse: a 3D map of Bengaluru around Ashok Nagar with the buildings where events are on lit up, above the Events tab: 2 live now, 4 on tonight.",
   },
-  places: {
-    src: "/screens/places.jpg",
-    alt: "Blend'n's Places tab: venues lit up on a 3D map of Bengaluru, with places open tonight listed below.",
-  },
-  scene: {
-    src: "/screens/scene.jpg",
-    alt: "An event page in Blend'n for Rooftop Sundowner: House & Disco, with the room open and a You're going button.",
-  },
-  tonight: {
-    src: "/screens/tonight.jpg",
-    alt: "Blend'n's Tonight sheet: the event you're at, with a Hold to blend in button that checks you in.",
-  },
   room: {
     src: "/screens/room.jpg",
     alt: "An event room in Blend'n: people chatting under pseudonyms like Cosmic Panda and Quiet Otter.",

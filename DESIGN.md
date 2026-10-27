@@ -90,7 +90,7 @@ Motion has to mean something.
   - The phone tilts up to 6°.
   - Hovering or focusing a CTA makes the heartbeat jump (scaleY 1.6).
   - The light and tilt run in one rAF loop that stops when settled.
-- **Touch.** Tapping the phone cycles real screens with a crossfade. The phone is a button, so keyboard users get the same.
+- **Touch.** Where the stage has more than one screen (the pitch cover), tapping the phone cycles them with a crossfade; the phone is a button, so keyboard users get the same. The home hero has one screen, the lit Pulse map, so its phone is not a button. Every phone screen is cut above the tab bar, and none names a real venue.
 - **Flagship tabs.** A real tablist (arrows, Home, End). Selecting a tab crossfades the phone's screen: 380 ms opacity and 560 ms transform on `cubic-bezier(0.23, 1, 0.32, 1)`.
 - **Team portraits.** Each wipes up once (clip-path plus a 16 px rise) the first time it scrolls into view. It is armed from JS only for portraits that start off screen.
 - **Press feedback.** Buttons scale to 0.97 on `:active`.

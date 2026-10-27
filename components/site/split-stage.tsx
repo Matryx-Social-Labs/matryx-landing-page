@@ -32,6 +32,7 @@ const STAGE_GRID =
   "mx-auto grid max-w-[1240px] px-5 sm:px-6 lg:min-h-[740px] lg:grid-cols-[minmax(0,1fr)_260px] xl:min-h-[780px] xl:grid-cols-[minmax(0,1fr)_300px] lg:items-end lg:gap-16 lg:px-8 lg:pb-[88px]";
 
 // The phone column: 250 px on phones, 260 px at 1024, 300 px from 1280.
+const PHONE_SHADOW = "shadow-[0_50px_120px_-30px_rgb(0_0_0/80%)]";
 const PHONE_W = "w-full max-w-[250px] lg:max-w-[260px] xl:max-w-[300px]";
 
 type Screen = { src: string; alt: string };
@@ -176,6 +177,18 @@ export function SplitStage({
   };
 
   const next = () => setShown((i) => (i + 1) % screens.length);
+  const phoneScreens = screens.map((s, i) => (
+    <Image
+      key={s.src}
+      src={s.src}
+      alt={s.alt}
+      aria-hidden={i !== shown}
+      fill
+      sizes="(min-width: 1280px) 300px, 260px"
+      preload={i === 0}
+      className={`story-screen object-cover object-top ${i === shown ? "is-active" : ""}`}
+    />
+  ));
 
   return (
     <section
@@ -195,25 +208,19 @@ export function SplitStage({
             {/* Contact shadow: the phone stands on the seam. */}
             <div className="absolute -bottom-2 left-1/2 h-4 w-[78%] -translate-x-1/2 rounded-[50%] bg-black/60 blur-md" aria-hidden="true" />
             <div ref={tilt} className="split-phone">
-              <button
-                type="button"
-                onClick={next}
-                className={`${phoneShell} block cursor-pointer shadow-[0_50px_120px_-30px_rgb(0_0_0/80%)]`}
-                aria-label={`Show the next Blend'n screen (${shown + 1} of ${screens.length})`}
-              >
-                {screens.map((s, i) => (
-                  <Image
-                    key={s.src}
-                    src={s.src}
-                    alt={s.alt}
-                    aria-hidden={i !== shown}
-                    fill
-                    sizes="(min-width: 1280px) 300px, 260px"
-                    preload={i === 0}
-                    className={`story-screen object-cover object-top ${i === shown ? "is-active" : ""}`}
-                  />
-                ))}
-              </button>
+              {screens.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={next}
+                  className={`${phoneShell} block cursor-pointer ${PHONE_SHADOW}`}
+                  aria-label={`Show the next Blend'n screen (${shown + 1} of ${screens.length})`}
+                >
+                  {phoneScreens}
+                </button>
+              ) : (
+                // One screen: nothing to cycle, so no button, and its alt is read.
+                <div className={`${phoneShell} ${PHONE_SHADOW}`}>{phoneScreens}</div>
+              )}
             </div>
           </div>
         </div>
