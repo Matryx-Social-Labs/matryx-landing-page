@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { cookies } from "next/headers";
 import { PitchRail } from "@/components/pitch/rail";
-import { PhoneFrame } from "@/components/site/phone-frame";
 import { ScreenStory } from "@/components/site/screen-story";
 import { screens } from "@/components/site/screens";
 import { founders } from "@/components/site/sections";
+import { SplitStage } from "@/components/site/split-stage";
 import { PITCH_URL, SITE_URL } from "@/lib/site";
 import { PitchGate } from "./gate";
 
@@ -110,6 +110,54 @@ const Built = () => (
 );
 const Next_ = ({ children = "Next" }: { children?: string }) => <span className={`${mono} text-ink-2`}>{children}</span>;
 
+// The pitch's bar and cover copy, drawn twice by SplitStage: ink on paper (the
+// real, focusable copy) and white inside the night window (decorative).
+function PitchBar({ tone }: { tone: "day" | "night" }) {
+  const day = tone === "day";
+  const brand = (
+    <>
+      <img src={day ? "/brand/msl-mark-ink.svg" : "/brand/msl-mark-white.svg"} alt="" width="40" height="40" className="h-10 w-10" />
+      <span className={`hidden ${mono} sm:block`}>Matrix Social Labs</span>
+    </>
+  );
+  const bar = `mx-auto flex h-20 max-w-[1240px] items-center justify-between px-5 sm:px-6 lg:px-8 ${day ? "text-ink" : "text-night-text"}`;
+  return day ? (
+    <div className={bar}>
+      <a href={SITE_URL} className="flex items-center gap-3" aria-label="Matrix Social Labs home">
+        {brand}
+      </a>
+      <a href={SITE_URL} className="nav-pulse-link text-sm font-bold">
+        Back to matrixsociallabs.com
+      </a>
+    </div>
+  ) : (
+    <div className={bar}>
+      <span className="flex items-center gap-3">{brand}</span>
+      <span className="nav-pulse-link text-sm font-bold">Back to matrixsociallabs.com</span>
+    </div>
+  );
+}
+
+function CoverCopy({ tone }: { tone: "day" | "night" }) {
+  const day = tone === "day";
+  const muted = day ? "text-ink-2" : "text-night-text-2";
+  const headline = "settle mt-5 max-w-[12ch] font-display text-[clamp(3rem,7.6vw,7.25rem)] font-semibold leading-[0.9] tracking-[-0.03em]";
+  return (
+    <>
+      <p className={`${mono} ${muted}`}>Blend&apos;n · Pre-seed · Bengaluru</p>
+      {day ? (
+        <h1 className={`${headline} text-ink`}>Walk over. They already said yes.</h1>
+      ) : (
+        <p className={`${headline} text-night-text`}>Walk over. They already said yes.</p>
+      )}
+      <p className={`mt-7 max-w-[40ch] text-lg leading-8 ${muted}`}>
+        A way to approach someone at an event without risking rejection. GPS-verified. Pseudonymous until you both say yes. Bengaluru first.
+      </p>
+      <p className={`mt-8 ${mono} ${muted}`}>Matrix Social Labs (legally Matryx Social Labs Private Limited)</p>
+    </>
+  );
+}
+
 export default async function PitchPage({ searchParams }: { searchParams: Promise<{ wrong?: string }> }) {
   const gated = Boolean(process.env.PITCH_PASSWORD);
   if (gated) {
@@ -122,37 +170,20 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="min-h-screen bg-night text-night-text">
-      <header className="sticky top-1 z-40 border-b border-night-line bg-night/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between px-5 sm:px-6 lg:px-8">
-          <a href={SITE_URL} className="flex items-center gap-3 text-night-text" aria-label="Matrix Social Labs home">
-            <img src="/brand/msl-mark.svg" alt="" width="40" height="40" className="h-10 w-10 invert" />
-            <span className={`hidden ${mono} sm:block`}>Matrix Social Labs</span>
-          </a>
-          <a href={SITE_URL} className="nav-pulse-link text-sm font-bold text-night-text">
-            Back to matrixsociallabs.com
-          </a>
-        </div>
-      </header>
+      {/* 01 Cover: the site's paper | night cut, with the heartbeat seam. */}
+      <SplitStage
+        id="cover"
+        dayBar={<PitchBar tone="day" />}
+        nightBar={<PitchBar tone="night" />}
+        day={<CoverCopy tone="day" />}
+        night={<CoverCopy tone="night" />}
+        screens={[screens.roster, screens.room, screens.bothSaidYes]}
+      />
 
       <div className="mx-auto grid max-w-[1320px] gap-8 px-5 py-12 sm:px-6 lg:grid-cols-[140px_1fr] lg:px-8 lg:py-20">
         <PitchRail sections={sections} />
 
         <main className="grid gap-8">
-          {/* 01 Cover */}
-          <section id="cover" className="scroll-mt-28 grid items-center gap-10 py-6 lg:grid-cols-[1fr_300px] lg:py-10">
-            <div>
-              <p className={`${mono} text-night-text-2`}>Blend&apos;n · Pre-seed · Bengaluru</p>
-              <h1 className="mt-5 max-w-[14ch] font-display text-5xl font-semibold leading-[0.98] sm:text-6xl lg:text-7xl">Walk over. They already said yes.</h1>
-              <p className="mt-7 max-w-[56ch] text-lg leading-8 text-night-text-2">
-                A way to approach someone at an event without risking rejection. GPS-verified. Pseudonymous until you both say yes. Bengaluru first.
-              </p>
-              <p className={`mt-8 ${mono} text-night-text-2`}>Matrix Social Labs (legally Matryx Social Labs Private Limited)</p>
-            </div>
-            <div className="hidden lg:block">
-              <PhoneFrame {...screens.roster} sizes="300px" className="max-w-[300px]" />
-            </div>
-          </section>
-
           {/* 02 Problem */}
           <Section id="problem" number="02" title="Everyone at the event wants to meet someone. Almost nobody walks over.">
             <div className="grid gap-4 md:grid-cols-3">

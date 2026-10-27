@@ -53,34 +53,66 @@ There are no other faces.
 - **Cards:** `rounded-2xl border border-paper-line bg-paper-2 p-6`. No card inside a card.
 - **Phone frame** (`components/site/phone-frame.tsx`): 9:19.5, night inner. It only ever holds a **real** Blend'n screen (`components/site/screens.ts`, captured from test-build drives). There are no composed or AI-generated UI mocks. Test data is captioned as test data.
 
+## The split stage: day into night
+
+The home hero and the pitch cover share one composition (`components/site/split-stage.tsx`). The company speaks on paper, Blend'n lives at night, and a hard cut sits at **56%**. The headline crosses the cut, ink on one side and white on the other.
+
+How it is drawn:
+- The night half is a window laid over the paper half.
+- Inside the window, a counter-translated copy of the day content is drawn in white, so the words are white wherever night is.
+- The copy is `inert` and `aria-hidden`, so assistive tech reads one heading.
+- Moving the cut is two opposite `translateX` transforms, never a gradient or text clip.
+
+The flagship section repeats the cut: steps on paper, the phone on night. Below 1024 px the cut turns horizontal, and the phone straddles a night band.
+
 ## The brand device: the pulse line
 
-A hairline carrying one heartbeat (P wave, QRS, T wave), from `components/site/pulse-line.tsx`.
+A heartbeat trace (P wave, QRS, T wave).
 
-- Under the hero H1 it draws once, left to right, in 900 ms, after the fonts load.
-- Between two paper sections it is static.
-- A paper → night change is a hard edge, with nothing between.
+- **In the split stage** it is the seam: a 3 px trace, ink across paper, an ember beat just past the cut beside the phone, then white across night. The phone stands on it.
+- **Below 1024 px** it runs along the horizontal cut.
+- **Between paper sections** it is a thin static divider (`components/site/pulse-line.tsx`).
+- A paper and night change is a hard edge.
 
 ## Motion
 
 Motion has to mean something.
 
-- **The pulse-line draw** and **the nav-link blip** (a dot slides along the underline on hover or focus).
-- **The screen story** (`components/site/screen-story.tsx`), the one way app screens move:
-  - On desktop, steps scroll past a sticky phone. Its screen cross-fades to the step in the middle of the viewport, with the incoming screen rising 12 px from scale 0.985. Timings are 380 ms opacity and 560 ms transform on `cubic-bezier(0.23, 1, 0.32, 1)`, transform and opacity only.
-  - On mobile, the same steps are a native swipe row with scroll snap and 24 px step dots.
-- **The pseudonym shuffle** is a 200 ms fade.
+- **Entrance.** Night sweeps in from the right to the cut (1100 ms on `cubic-bezier(0.77, 0, 0.175, 1)`). The headline's colour boundary rides with it.
+  - The seam draws ink, then ember, then white (stroke-dashoffset).
+  - The headline settles 18 px, on wide screens only. On phones it is the LCP element, so it paints where it ends up.
+  - The phone rises in.
+- **Scroll.** As the stage scrolls out, the cut slides to the left edge and night takes the page.
+  - It uses CSS `view-timeline` where supported, and a rAF loop elsewhere, gated by an IntersectionObserver.
+  - It is transform only.
+- **Pointer** (fine pointers only).
+  - A soft venue light follows the pointer on the night side.
+  - The phone tilts up to 6°.
+  - Hovering or focusing a CTA makes the heartbeat jump (scaleY 1.6).
+  - The light and tilt run in one rAF loop that stops when settled.
+- **Touch.** Tapping the phone cycles real screens with a crossfade. The phone is a button, so keyboard users get the same.
+- **Flagship tabs.** A real tablist (arrows, Home, End). Selecting a tab crossfades the phone's screen: 380 ms opacity and 560 ms transform on `cubic-bezier(0.23, 1, 0.32, 1)`.
+- **Team portraits.** Each wipes up once (clip-path plus a 16 px rise) the first time it scrolls into view. It is armed from JS only for portraits that start off screen.
+- **Press feedback.** Buttons scale to 0.97 on `:active`.
 - **Under `prefers-reduced-motion: reduce`:**
-  - smooth scroll is off;
-  - the pulse line renders fully drawn;
-  - the blip and the fade do not transition;
-  - story screens cross-fade in 160 ms without moving;
-  - dot taps jump instead of gliding.
-- **Not used:** no hover tilt, no parallax, no autoplaying video. Motion that doesn't explain something stays out.
+  - nothing moves;
+  - the stage renders in its final state (night at 56%, the headline split, the seam drawn);
+  - the scroll does not move the cut;
+  - screens cross-fade in 160 ms.
+- **Not used:** no parallax, no autoplaying video, no motion that doesn't explain something.
+
+## Logo
+
+Use the official exports only, verbatim:
+- `msl-mark-ink.svg` on paper;
+- `msl-mark-white.svg` on night;
+- `msl-mark-ember.svg` only for the manifesto.
+
+The mark is stroke-only with round caps and joins. No `invert` filter. Never redraw it through `<symbol>`/`<use>` without the path's own attributes.
 
 ## Accessibility
 
-- Focus is a 2 px ink outline offset 3 px (white on night).
+- Focus is a 2 px ink outline offset 3 px (white on night). Inside the split stage, a focused control is lifted above the night window on a paper ground.
 - Icon-only links carry `aria-label`.
 - The mobile menu is a modal dialog: it traps focus, closes on Escape, and returns focus to its button.
 - One H1 per page.

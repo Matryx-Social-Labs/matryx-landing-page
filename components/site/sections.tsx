@@ -1,10 +1,9 @@
 import Image from "next/image";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { InstagramIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
 import { BLENDN_URL, PITCH_URL } from "@/lib/site";
 import { ContactForm, WaitlistForm } from "./forms";
-import { PhoneFrame } from "./phone-frame";
-import { screens } from "./screens";
+import { Reveal } from "./reveal";
 
 function Label({ children, night = false }: { children: React.ReactNode; night?: boolean }) {
   return <p className={`font-mono text-xs font-bold uppercase tracking-[0.12em] ${night ? "text-night-text-2" : "text-ink-2"}`}>{children}</p>;
@@ -22,9 +21,8 @@ export function AboutSection() {
   ];
   return (
     <section id="about" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-[1120px]">
-        <Label>The company</Label>
-        <div className="mt-5 grid gap-8 lg:grid-cols-[0.56fr_0.44fr]">
+      <div className="mx-auto max-w-[1240px]">
+        <div className="grid gap-8 lg:grid-cols-[0.56fr_0.44fr]">
           <h2 className={`${h2} text-ink`}>What is Matrix Social Labs?</h2>
           <div className="grid gap-5 text-lg leading-8 text-ink-2">
             <p>
@@ -52,38 +50,15 @@ export function AboutSection() {
   );
 }
 
-export function FlagshipSection() {
+// The manifesto: one belief, in the brand's own words (the About section's first
+// principle), under the ember Pulse M. The only place the ember mark is used.
+export function ManifestoSection() {
   return (
-    <section id="blendn" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto grid max-w-[1120px] items-center gap-12 lg:grid-cols-[0.55fr_0.45fr]">
-        <div>
-          <Label>Flagship · Blend&apos;n</Label>
-          <h2 className={`mt-5 ${h2} text-ink`}>Walk over. They already said yes.</h2>
-          <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">
-            Blend&apos;n is our app for iPhone and Android. It shows you what&apos;s on in your city, events and places, and lets you meet the people at
-            the event you&apos;re actually at. You check in with GPS, stay a pseudonym in the room, and a conversation opens only when you both say yes.
-          </p>
-          <p className="mt-8 font-display text-2xl font-semibold text-ink sm:text-3xl">It isn&apos;t a skills problem. It&apos;s a permission problem.</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href={BLENDN_URL} className="btn btn-ember">
-              Get Blend&apos;n at blendn.app <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-            </a>
-            <a href="#how" className="btn btn-outline">
-              How it works
-            </a>
-          </div>
-          <p className="mt-5 text-sm font-medium text-ink-2">Launching in India and Canada on iPhone and Android. In testing in Bengaluru now.</p>
-        </div>
-        <figure>
-          <div className="grid grid-cols-2 items-start gap-4 sm:gap-6">
-            <PhoneFrame {...screens.places} sizes="(min-width: 1024px) 230px, 45vw" className="max-w-[230px]" />
-            <PhoneFrame {...screens.scene} sizes="(min-width: 1024px) 230px, 45vw" className="mt-12 max-w-[230px]" />
-          </div>
-          <figcaption className="mt-6 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">
-            Places and an event page, from the current test build
-          </figcaption>
-        </figure>
-      </div>
+    <section aria-labelledby="belief" className="bg-paper px-5 pb-20 pt-4 text-center sm:px-6 lg:px-8 lg:pb-28">
+      <img src="/brand/msl-mark-ember.svg" alt="" width="64" height="64" loading="lazy" className="mx-auto h-16 w-16" />
+      <p id="belief" className="mx-auto mt-8 max-w-[20ch] font-display text-[clamp(2rem,4.2vw,3.75rem)] font-medium leading-[1.1] tracking-[-0.015em] text-ink">
+        Every product we build has to end with people in the same place.
+      </p>
     </section>
   );
 }
@@ -224,30 +199,30 @@ export const founders = [
   },
 ];
 
+// C's staggered tall portraits; each wipes up into place once (Reveal).
 export function TeamSection() {
   return (
-    <section id="team" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-[1120px]">
-        <Label>Founders</Label>
-        <h2 className={`mt-5 max-w-[780px] ${h2} text-ink`}>Three people who care equally about the technology and the feeling.</h2>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {founders.map((f) => (
-            <article key={f.name} className="rounded-2xl border border-paper-line bg-paper-2 p-4">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-xl">
-                <Image src={f.image} alt={f.name} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
-              </div>
-              <div className="p-2 pt-5">
-                <h3 className="text-2xl font-bold text-ink">{f.name}</h3>
-                <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">{f.title}</p>
-                <p className="mt-4 text-sm leading-6 text-ink-2">{f.line}</p>
-                <div className="mt-5 flex gap-3">
-                  <a href={f.linkedIn} aria-label={`${f.name} on LinkedIn`} className={iconLink} target="_blank" rel="noopener noreferrer">
-                    <LinkedInIcon className="h-4 w-4" />
-                  </a>
-                  <a href={`mailto:${f.email}`} aria-label={`Email ${f.name}`} className={iconLink}>
-                    <Mail aria-hidden="true" className="h-4 w-4" />
-                  </a>
-                </div>
+    <section id="team" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-28">
+      <div className="mx-auto max-w-[1240px]">
+        <h2 className="max-w-[18ch] font-display text-[clamp(2.5rem,4.6vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-ink">
+          Built end to end by three founders.
+        </h2>
+        <div className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
+          {founders.map((f, i) => (
+            <article key={f.name} className={i === 1 ? "md:mt-24" : i === 2 ? "md:mt-10" : ""}>
+              <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-paper-2">
+                <Image src={f.image} alt={f.name} fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover" />
+              </Reveal>
+              <h3 className="mt-5 font-display text-[1.75rem] font-semibold leading-tight text-ink [overflow-wrap:anywhere]">{f.name}</h3>
+              <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">{f.title}</p>
+              <p className="mt-3 max-w-[34ch] text-sm leading-6 text-ink-2">{f.line}</p>
+              <div className="mt-4 flex gap-3">
+                <a href={f.linkedIn} aria-label={`${f.name} on LinkedIn`} className={iconLink} target="_blank" rel="noopener noreferrer">
+                  <LinkedInIcon className="h-4 w-4" />
+                </a>
+                <a href={`mailto:${f.email}`} aria-label={`Email ${f.name}`} className={iconLink}>
+                  <Mail aria-hidden="true" className="h-4 w-4" />
+                </a>
               </div>
             </article>
           ))}
@@ -302,7 +277,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1120px]">
         <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr]">
           <div>
-            <img src="/brand/msl-mark.svg" alt="Matrix Social Labs" width="44" height="44" loading="lazy" className="h-11 w-11 invert" />
+            <img src="/brand/msl-mark-white.svg" alt="Matrix Social Labs" width="44" height="44" loading="lazy" className="h-11 w-11" />
             <p className="mt-5 max-w-sm text-sm leading-6 text-night-text-2">A Bengaluru company building social discovery for the real world.</p>
             <div className="mt-6 flex gap-3">
               {social.map(([href, label, Icon]) => (

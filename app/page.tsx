@@ -1,12 +1,11 @@
 import { FaqSection } from "@/components/site/faq";
+import { Flagship, RulesBand } from "@/components/site/flagship";
 import { Hero } from "@/components/site/hero";
-import { HowItWorks } from "@/components/site/how-it-works";
-import { SiteNav } from "@/components/site/nav";
 import { SectionDivider } from "@/components/site/pulse-line";
 import {
   AboutSection,
   ContactSection,
-  FlagshipSection,
+  ManifestoSection,
   OrganizersSection,
   SiteFooter,
   TeamSection,
@@ -14,21 +13,20 @@ import {
   WhereWeAre,
 } from "@/components/site/sections";
 
-// Company first, then its flagship: who we are and why, Blend'n and how it
-// works, who it serves, where it is, who built it, the short answers, and how
-// to reach us. Paper sections are separated by a static pulse line; a night
-// section is a hard edge, so nothing sits between paper and night.
+// Day into night. The company speaks on paper (hero, what it is, what it
+// believes); Blend'n lives at night (the flagship on the same cut, then the
+// rules); then who it serves, where it is, who built it, the short answers and
+// how to reach us. Paper sections meet over a thin heartbeat; paper and night
+// meet at a hard edge.
 export default function Home() {
   return (
     <>
-      <SiteNav />
       <main>
         <Hero />
-        <SectionDivider />
         <AboutSection />
-        <SectionDivider />
-        <FlagshipSection />
-        <HowItWorks />
+        <ManifestoSection />
+        <Flagship />
+        <RulesBand />
         <OrganizersSection />
         <SectionDivider />
         <WhereWeAre />

@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import { BLENDN_URL, PITCH_URL } from "@/lib/site";
 
 const navItems = [
@@ -14,12 +15,43 @@ const navItems = [
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function Brand({ onClick }: { onClick?: () => void }) {
+type Tone = "day" | "night";
+
+function Brand({ onClick, tone = "day" }: { onClick?: () => void; tone?: Tone }) {
   return (
     <a href="#top" className="flex min-w-0 items-center gap-3" aria-label="Matrix Social Labs home" onClick={onClick}>
-      <img src="/brand/msl-mark.svg" alt="" width="40" height="40" className="h-10 w-10" />
-      <span className="hidden truncate text-sm font-bold uppercase tracking-[0.12em] sm:block">Matrix Social Labs</span>
+      {/* The official exports: ink on paper, white on night. */}
+      <img src={tone === "day" ? "/brand/msl-mark-ink.svg" : "/brand/msl-mark-white.svg"} alt="" width="40" height="40" className="h-10 w-10" />
+      <span className="hidden truncate text-sm font-bold uppercase tracking-[0.12em] sm:block lg:hidden xl:block">Matrix Social Labs</span>
     </a>
+  );
+}
+
+const BAR = "mx-auto flex h-20 max-w-[1240px] items-center gap-10 px-5 sm:px-6 lg:px-8";
+
+/**
+ * The night copy of the bar, drawn inside the split stage's night window: the
+ * same layout in white, so the bar changes colour where night is. Decorative;
+ * the stage marks it inert and aria-hidden.
+ */
+export function NightNav() {
+  return (
+    <div className={`${BAR} text-night-text`}>
+      <Brand tone="night" />
+      <div className="hidden items-center gap-5 lg:flex xl:gap-7">
+        {navItems.map((item) => (
+          <span key={item.href} className="nav-pulse-link whitespace-nowrap text-sm font-bold">
+            {item.label}
+          </span>
+        ))}
+      </div>
+      <div className="ml-auto hidden items-center gap-5 lg:flex">
+        <span className="nav-pulse-link whitespace-nowrap text-sm font-bold">Investors</span>
+        <span className="btn btn-ember px-5 py-2.5 text-sm">
+          Get Blend&apos;n <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -67,28 +99,28 @@ export function SiteNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-paper-line bg-paper/95 backdrop-blur-sm">
-        <div className="mx-auto grid h-20 max-w-[1120px] grid-cols-[1fr_auto] items-center gap-4 px-5 sm:px-6 lg:grid-cols-[minmax(220px,1fr)_auto_minmax(150px,1fr)] lg:px-8">
+      <header className="text-ink">
+        <div className={BAR}>
           <Brand />
-          <nav aria-label="Primary" className="hidden items-center justify-center gap-5 lg:flex xl:gap-7">
+          <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex xl:gap-7">
             {navItems.map((item) => (
               <a key={item.href} href={item.href} className="nav-pulse-link whitespace-nowrap text-sm font-bold text-ink">
                 {item.label}
               </a>
             ))}
           </nav>
-          <div className="hidden items-center gap-5 justify-self-end lg:flex">
+          <div className="ml-auto hidden items-center gap-5 lg:flex">
             <a href={PITCH_URL} className="nav-pulse-link whitespace-nowrap text-sm font-bold text-ink">
               Investors
             </a>
-            <a href={BLENDN_URL} className="btn btn-ember px-5 py-2.5 text-sm">
+            <a href={BLENDN_URL} data-beat-trigger className="btn btn-ember px-5 py-2.5 text-sm">
               Get Blend&apos;n <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </a>
           </div>
           <button
             ref={triggerRef}
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink lg:hidden"
+            className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-full text-ink lg:hidden"
             aria-label="Open menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
@@ -98,7 +130,8 @@ export function SiteNav() {
         </div>
       </header>
 
-      {menuOpen ? (
+      {/* Portalled: the bar lives inside the split stage's stacking context. */}
+      {menuOpen ? createPortal(
         <div
           ref={menuRef}
           role="dialog"
@@ -131,7 +164,8 @@ export function SiteNav() {
               Get Blend&apos;n <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </a>
           </nav>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </>
   );
