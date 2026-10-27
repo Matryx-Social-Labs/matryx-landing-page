@@ -112,7 +112,7 @@ export function OrganizersSection() {
             ))}
           </ul>
           <p className="mt-6 text-lg font-bold text-ink">You never see who your attendees are in the room. That&apos;s why they&apos;ll trust the code.</p>
-          <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">Free while we&apos;re building. We&apos;ll tell you before that changes.</p>
+          <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">Running your events is free. Deeper analytics and Venue Pro are paid plans in the dashboard.</p>
           <p className="mt-5 text-sm text-ink-2">
             Own a venue?{" "}
             <a className="font-bold text-ink underline underline-offset-4" href="https://dashboard.blendn.app/claim">
@@ -132,15 +132,15 @@ export function WhereWeAre() {
       <div className="mx-auto max-w-[1120px]">
         <h2 className={`${h2} text-ink`}>Where we are, honestly.</h2>
         <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">
-          Blend&apos;n is in closed testing on iPhone and Android, starting in Bengaluru. The check-in, the room, the roster and mutual matching are built
-          and running on real devices; the organizer dashboard is live for the first hosts. There are no user numbers on this page because there
+          Blend&apos;n is in closed testing on iPhone and Android, starting in Bengaluru. The check-in, the room, the roster, mutual matching, crews and Go Live are
+          built and running on real devices; the organizer dashboard is live for the first hosts. There are no user numbers on this page because there
           aren&apos;t any worth showing yet — when there are, they&apos;ll be real.
         </p>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {[
-            ["Built", ["Check-in", "Pseudonymous room", "Match cards", "Mutual-consent conversations", "Organizer live view", "Venue building occupancy"]],
+            ["Built", ["Events, places and the map", "GPS check-in and the room", "Pseudonyms and reveal", "Crews and Blends", "Go Live", "DMs, requests and the board", "Moderation before delivery", "Organizer and venue dashboard"]],
             ["In testing", ["The full night, end to end, with real hosts in Bengaluru"]],
-            ["Next", ["Groups", "Hotspots", "More cities"]],
+            ["Next", ["Regulars offers at venues", "Launch in India and Canada"]],
           ].map(([title, items]) => (
             <article key={title as string} className={card}>
               <h3 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink">{title}</h3>

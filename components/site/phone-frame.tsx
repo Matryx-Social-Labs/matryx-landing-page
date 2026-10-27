@@ -1,7 +1,10 @@
 import Image from "next/image";
 
 /** The phone's body: 9:19.5, night inner. Shared by the single frame and the screen story. */
-export const phoneShell = "relative mx-auto aspect-[9/19.5] w-full overflow-hidden rounded-[40px] border border-night-line bg-phone-inner";
+// A real device body: a 7 px night-surface bezel with a hairline edge, so the
+// screen reads as a phone (rounded corners and all) on paper and on night.
+export const phoneShell =
+  "relative mx-auto aspect-[9/19.5] w-full overflow-hidden rounded-[46px] border-[7px] border-night-surface bg-phone-inner ring-1 ring-white/15";
 
 /**
  * A night-mode phone holding a real Blend'n screen: an iOS capture from the

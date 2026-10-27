@@ -220,18 +220,37 @@
    never a gradient or a clip on text, so it stays on the compositor.
    Cut: 56% of the stage width.
    ------------------------------------------------------------------------ */
-.night-enter { transform: translateX(56%); }
-.night-enter-counter { transform: translateX(-56%); }
+/* Wide: a vertical cut at 56% of the width. */
+@media (min-width: 1024px) {
+  .night-enter { transform: translateX(56%); }
+  .night-enter-counter { transform: translateX(-56%); }
+}
+
+/* Narrow: the cut turns horizontal and runs through the headline, just above
+   its last line, so "the real world." is white on night. --cut-y is the cut's
+   distance from the top of the stage: a CSS estimate for first paint
+   (bar 80 px + 40 px + lines above the last x 0.9 line-height), then measured
+   exactly by split-stage.tsx. */
+@media (max-width: 1023px) {
+  .stage-timeline { --cut-lines: 2; --cut-y: calc(120px + var(--cut-lines) * 0.9 * clamp(3.25rem, 8.4vw, 8rem)); }
+  .night-enter { transform: translateY(var(--cut-y)); }
+  .night-enter-counter { transform: translateY(calc(-1 * var(--cut-y))); }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .stage-timeline { --cut-lines: 1; }
+}
 
 /* The heartbeat seam. pathLength=1 lets one dash draw each segment. */
 .seam path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .seam-spike { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
 [data-beat="up"] .seam-spike { transform: scaleY(1.6); }
 
-.split-phone { transform-style: preserve-3d; will-change: transform; }
+.split-phone { will-change: transform; }
 
 @keyframes night-in { from { transform: translateX(100%); } to { transform: translateX(56%); } }
 @keyframes night-in-counter { from { transform: translateX(-100%); } to { transform: translateX(-56%); } }
+@keyframes night-rise { from { transform: translateY(calc(var(--cut-y) + 56px)); } to { transform: translateY(var(--cut-y)); } }
+@keyframes night-rise-counter { from { transform: translateY(calc(-1 * var(--cut-y) - 56px)); } to { transform: translateY(calc(-1 * var(--cut-y))); } }
 @keyframes night-grow { from { transform: translateX(0); } to { transform: translateX(-56%); } }
 @keyframes night-grow-counter { from { transform: translateX(0); } to { transform: translateX(56%); } }
 @keyframes seam-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -240,8 +259,17 @@
 @keyframes portrait-in { from { clip-path: inset(14% 0 0 0 round 28px); transform: translateY(16px); } to { clip-path: inset(0 0 0 0 round 28px); transform: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .night-enter { animation: night-in 1100ms cubic-bezier(0.77, 0, 0.175, 1) 120ms both; }
-  .night-enter-counter { animation: night-in-counter 1100ms cubic-bezier(0.77, 0, 0.175, 1) 120ms both; }
+  @media (min-width: 1024px) {
+    .night-enter { animation: night-in 1100ms cubic-bezier(0.77, 0, 0.175, 1) 120ms both; }
+    .night-enter-counter { animation: night-in-counter 1100ms cubic-bezier(0.77, 0, 0.175, 1) 120ms both; }
+  }
+  /* Narrow: night is already at the cut on first paint (the headline is the
+     LCP); the cut rises the last 56 px into place, and the words change colour
+     as it passes. */
+  @media (max-width: 1023px) {
+    .night-enter { animation: night-rise 900ms cubic-bezier(0.23, 1, 0.32, 1) 150ms both; }
+    .night-enter-counter { animation: night-rise-counter 900ms cubic-bezier(0.23, 1, 0.32, 1) 150ms both; }
+  }
   .seam path { stroke-dasharray: 1; animation: seam-draw 900ms cubic-bezier(0.23, 1, 0.32, 1) both; }
   .seam .seg-day { animation-delay: 300ms; }
   .seam .seg-beat { animation-delay: 1000ms; animation-duration: 420ms; }
@@ -259,8 +287,10 @@
      to the left edge. Where the browser has scroll timelines, CSS does it;
      elsewhere a small rAF loop sets the same two transforms (split-stage.tsx). */
   @supports (animation-timeline: view()) {
-    .night-scroll { animation: night-grow linear both; animation-timeline: --stage; animation-range: exit 0% exit 100%; }
-    .night-scroll-counter { animation: night-grow-counter linear both; animation-timeline: --stage; animation-range: exit 0% exit 100%; }
+    @media (min-width: 1024px) {
+      .night-scroll { animation: night-grow linear both; animation-timeline: --stage; animation-range: exit 0% exit 100%; }
+      .night-scroll-counter { animation: night-grow-counter linear both; animation-timeline: --stage; animation-range: exit 0% exit 100%; }
+    }
     .stage-timeline { view-timeline: --stage block; }
   }
 }

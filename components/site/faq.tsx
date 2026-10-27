@@ -24,7 +24,7 @@ const faqs: [string, string][] = [
   ],
   [
     "How do organizers and venues use Blend'n?",
-    "Organizers list their events and run the room from the dashboard at dashboard.blendn.app, and running an event on Blend'n is free. Venue owners can claim their venue there too. The details for both are at organizers.blendn.app.",
+    "Organizers list their events and run the room from the dashboard at dashboard.blendn.app, and running an event on Blend'n is free; deeper analytics are a paid plan. Venue owners can claim their venue there too, with Venue Pro as its paid plan. The details for both are at organizers.blendn.app.",
   ],
   [
     "Who founded Matrix Social Labs?",

@@ -18,8 +18,11 @@ Blend'n (also written Blendn) is a mobile app for iPhone and Android. It shows y
 - A pseudonym by default ("Cosmic Panda") until you choose to reveal yourself.
 - A conversation opens only when both people have said yes.
 - A chat room scoped to the event, moderated before delivery.
+- Crews: friends go out together, and two crews who like each other at the same event get a room of their own (a Blend).
+- Go Live: be visible at a venue for a time you choose, then you're gone.
+- Strictly 18+.
 
-Blend'n is not a dating app and not a ticketing app. It launches in India and Canada and is in testing in Bengaluru now. It is free to download and use; Blend'n+ is an optional paid tier bought in the app. Running an event on Blend'n is free for organizers.
+Blend'n is not a dating app and not a ticketing app. It launches in India and Canada and is in testing in Bengaluru now. It is free to download and use; Blend'n+ is an optional paid tier bought in the app. Running an event on Blend'n is free for organizers; deeper analytics, and Venue Pro for venues, are paid plans in the dashboard.
 
 - [Blend'n website and early access](https://www.blendn.app/)
 - [For organizers and venues](https://organizers.blendn.app/)

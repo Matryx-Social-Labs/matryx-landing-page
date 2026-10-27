@@ -27,7 +27,7 @@ function HeroCopy({ tone }: { tone: Tone }) {
   return (
     <>
       {day ? (
-        <h1 className={`${HEADLINE} text-ink`}>Social discovery for the real world.</h1>
+        <h1 data-cut-anchor className={`${HEADLINE} text-ink`}>Social discovery for the real world.</h1>
       ) : (
         <p className={`${HEADLINE} text-night-text`}>Social discovery for the real world.</p>
       )}

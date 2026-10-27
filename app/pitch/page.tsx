@@ -146,12 +146,12 @@ function CoverCopy({ tone }: { tone: "day" | "night" }) {
     <>
       <p className={`${mono} ${muted}`}>Blend&apos;n · Pre-seed · Bengaluru</p>
       {day ? (
-        <h1 className={`${headline} text-ink`}>Walk over. They already said yes.</h1>
+        <h1 data-cut-anchor className={`${headline} text-ink`}>Walk over. They already said yes.</h1>
       ) : (
         <p className={`${headline} text-night-text`}>Walk over. They already said yes.</p>
       )}
       <p className={`mt-7 max-w-[40ch] text-lg leading-8 ${muted}`}>
-        A way to approach someone at an event without risking rejection. GPS-verified. Pseudonymous until you both say yes. Bengaluru first.
+        A way to approach someone at an event without risking rejection. GPS-verified. Pseudonymous until you both say yes. Launching in India and Canada, Bengaluru first in India.
       </p>
       <p className={`mt-8 ${mono} ${muted}`}>Matrix Social Labs (legally Matryx Social Labs Private Limited)</p>
     </>
@@ -213,7 +213,8 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["Mutual consent opens the conversation", "You never approach someone who hasn't already said yes. Rejection risk: zero."],
                 ["The room", "A chat about the thing you are both at, right now. A reason to speak at all."],
                 ["The board", "“Going alone, looking for somebody to go with.” Nobody walks in alone."],
-                [<>Groups <Next_ /></>, "Two groups both opt in; nobody approaches alone, nobody is rejected alone."],
+                ["Crews and Blends", "Friends go as a crew. Two crews — or a crew and one person — like each other at the same event and a Blend opens: a room for both, until it closes. Nobody approaches alone, nobody is rejected alone."],
+                ["Go Live", "No event on? Be visible at a venue for 20, 45 or 60 minutes, then you're gone."],
               ]}
             />
             <p className="font-display text-2xl font-semibold sm:text-3xl">This is not a dating app and not an event app. It is the permission layer for the room you&apos;re already in.</p>
@@ -250,14 +251,14 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               ]}
             />
             <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
-              Every event in a Tier-1 city is a room that needs what we do, and the organizer gets us in for free. Revenue comes later from the attendee side and
-              from the one number organizers cannot get anywhere else.
+              Every event in a Tier-1 city is a room that needs what we do, and the organizer gets us in for free. Revenue comes from attendees who want more, from
+              the analytics organizers and venues cannot get anywhere else, and from sponsors who want to be in the room.
             </p>
             <div className="grid gap-4 md:grid-cols-3">
               {[
                 ["Worst", "One city; organizer adoption stalls."],
                 ["Realistic", "Bengaluru, then Mumbai and Delhi. The QR code becomes standard at meetups and club nights."],
-                ["Best", "The room-level social layer for Indian nightlife and meetups, with groups as the retention loop."],
+                ["Best", "The room-level social layer for nightlife and meetups in India and Canada, with crews as the retention loop."],
               ].map(([t, b]) => (
                 <div key={t} className={tile}>
                   <p className={`${mono} text-ink-2`}>{t}</p>
@@ -268,22 +269,23 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           </Section>
 
           {/* 06 Business model */}
-          <Section id="model" number="06" title="Pricing is undecided and everything is free today. On purpose.">
+          <Section id="model" number="06" title="Free to use. Paid for depth." kicker="India prices, before 18% GST; Canada pricing not yet set">
             <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
-              The organizer dashboard is a distribution channel, not a product — we need a QR code on the screen, not a cheque. Room-level liquidity is the hard
-              cold start, and free is how you get it.
+              Running an event on Blend&apos;n is free, and so is using it: the QR code on the screen is how we get into the room, and room-level liquidity is
+              the hard cold start. Money comes from four places, all of them built.
             </p>
             <Table
-              head={["Hypothesis", "Who pays, for what"]}
+              head={["Who pays", "For what", "How"]}
               rows={[
-                ["Attendee premium", "The only side with clear willingness to pay: priority in the roster, more requests, early access to full events. ₹99–299/month to test."],
-                ["Organizer paid tier, later", "Only for the two numbers nobody else has — connections made, and building occupancy against licensed capacity. Everything else on the dashboard is table stakes and KonfHub gives it away."],
-                ["Venue subscriptions", "Building occupancy is a safety number; venues with concurrent rooms are the natural buyer."],
+                ["Attendees", "Blend'n+, an optional subscription, and the Night Pass, a one-off. Blend'n itself stays free.", "In the app, through the App Store and Google Play, priced in-app"],
+                ["Organizers", "An Event Pass (₹499) for one event's deeper analytics, or Analytics (₹1,999/month or ₹19,990/year) for every event: who came back, RSVP pacing, events side by side.", "The dashboard, billed through Razorpay"],
+                ["Venues", "Venue Pro (₹2,999/month or ₹29,990/year per venue): venue insights, and regulars offers once the venue switches them on.", "The dashboard, billed through Razorpay"],
+                ["Sponsors", "Placements in the app, priced by the reach they delivered, in four bands.", "Set per band by us for now; no list price yet"],
               ]}
             />
             <p className="text-sm leading-6 text-ink-2">
-              Why free, said plainly: if engagement features are commoditised to free in India — KonfHub proves they are — the money in Indian events is in operations
-              and exhibitors, which argues for never charging organizers and using them purely as distribution.
+              The free organizer tier is not a teaser: unlimited events, GPS check-in, live headcount and alerts, the moderated room, and turn-up and connections
+              for every event. What is paid is depth — the numbers nobody else can compute, over time.
             </p>
           </Section>
 
@@ -331,8 +333,12 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["Building occupancy across concurrent events against licensed capacity", <Built key="s" />],
                 ["Peer ratings routed to moderation, never displayed; harassment never averaged", <Built key="s" />],
                 ["Photo checks on every profile photo; age gating; date of birth write-only", <Built key="s" />],
-                ["Group check-in and group-to-group matching — the mixing mechanic", <Next_ key="s" />],
-                ["Hotspots — time-boxed, reciprocal Go Live at a venue", <Next_ key="s" />],
+                ["Crews of 2–12 friends; crew-to-crew and crew-to-person Blends, each a room of its own, with a crew reveal scoped to that Blend", <Built key="s" />],
+                ["Go Live — visible at a venue for 20, 45 or 60 minutes, then gone; staying longer is Blend'n+", <Built key="s" />],
+                ["The board — going alone, looking for somebody to go with — and DMs behind message requests", <Built key="s" />],
+                ["Events, places and the map in one Pulse; 18+ only", <Built key="s" />],
+                ["Blend'n+ and the Night Pass in the app; Event Pass, Analytics and Venue Pro in the dashboard through Razorpay", <Built key="s" />],
+                ["Regulars offers — a venue rewards the people who keep coming back, once the venue switches it on", <Next_ key="s" />],
               ]}
             />
             <p className="text-sm leading-6 text-ink-2">
@@ -342,13 +348,13 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           </Section>
 
           {/* 09 GTM */}
-          <Section id="gtm" number="09" title="One city, one room at a time." kicker="undated until closed testing ends">
+          <Section id="gtm" number="09" title="Two countries, one room at a time." kicker="undated until closed testing ends">
             <div className="grid gap-4 md:grid-cols-2">
               {[
                 ["Now — closed testing, Bengaluru", "TestFlight and Play internal track; organizer dashboard live for the first hosts; the full night driven end to end on real devices."],
                 ["Phase 1 — the room-level cold start", "Organizers put a QR code on the screen and a line in the pre-event email. Tech meetups, club nights, college fests, singles and social nights. Success: share of a room checked in, connections per attendee."],
-                ["Phase 2 — groups", "Group check-in and group-to-group matching. The retention loop the event cannot be — and for many women in India, the precondition for using this at all."],
-                ["Phase 3 — more cities", "Mumbai, Delhi, Hyderabad, on the same motion. Once Bengaluru works, the QR code travels."],
+                ["Launch — India and Canada", "Blend'n launches in both countries at v1.0, Bengaluru first in India. Crews and Blends are in the app from day one: the retention loop the event cannot be — and for many women, the precondition for using this at all."],
+                ["Then — more cities", "Mumbai, Delhi, Hyderabad, on the same motion. Once Bengaluru works, the QR code travels."],
               ].map(([t, b]) => (
                 <div key={t} className={tile}>
                   <h3 className="font-bold">{t}</h3>
@@ -406,7 +412,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
             <Table
               head={["Share", "₹", "Use of funds, 12 months"]}
               rows={[
-                ["45%", "45L", "Product + team. Two hires — a mobile engineer and a product designer — plus modest founder stipends. Ships groups, hotspots, and moderation as a first-class area."],
+                ["45%", "45L", "Product + team. Two hires — a mobile engineer and a product designer — plus modest founder stipends. Takes crews, Blends and Go Live from closed testing to launch, with moderation as a first-class area."],
                 ["35%", "35L", "Go-to-market, Bengaluru. Organizer partnerships, presence at 25+ recurring events, creator content, referral incentives for the first rooms."],
                 ["12%", "12L", "Operations. Trademark, app-store and legal, accounting, infrastructure as it stops being free."],
                 ["8%", "8L", "Reserve."],
@@ -415,7 +421,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
             <div className={tile}>
               <p className={`${mono} text-ink-2`}>What it buys — outcomes, not dates</p>
               <p className="mt-3 leading-7">
-                The QR code standard at 25 recurring Bengaluru events · groups shipped · the first honest D7/D30 retention curve · connections-per-attendee
+                The QR code standard at 25 recurring Bengaluru events · crews and Blends in real rooms · the first honest D7/D30 retention curve · connections-per-attendee
                 measured across real rooms · a second city ready to open · the numbers a seed round needs.
               </p>
             </div>
@@ -428,7 +434,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["The IRL turn is 2026's story.", "Bumble is teasing a swipe-free future and doubling down on group meetups; Tinder is running in-person events; Timeleft, 222 and Pie sell dinners with strangers. Every one of them manufactures the occasion. We start from the event that already exists."],
                 ["Nobody verifies presence.", "Festival Mode verifies a badge; Happn a crossed path; Whova a login. We verify the door."],
                 ["The organizer gets us into the room for free.", "Room-level liquidity is the hard cold start, and a QR code on a screen solves it one night at a time."],
-                ["Groups are the retention loop the event can't be.", "The event is temporary; the group persists."],
+                ["Crews are the retention loop the event can't be.", "The event is temporary; the crew persists."],
                 ["Moderation is the product, not compliance.", "Yik Yak died of harassment, not of context. The difference here is a GPS-verified human behind every pseudonym and peer ratings that go to moderation rather than a leaderboard."],
               ].map(([t, b], i) => (
                 <li key={t} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-paper-line pt-4 first:border-t-0 first:pt-0">

@@ -154,7 +154,7 @@ const rules = [
   "Check-in never turns you away.",
 ];
 
-function Coming({ label, title, children }: { label: string; title: string; children: string }) {
+function Feature({ label, title, children }: { label: string; title: string; children: string }) {
   return (
     <article className="rounded-2xl border border-night-line bg-night-surface p-6">
       <p className="ember-text font-mono text-xs font-bold uppercase tracking-[0.12em]">{label}</p>
@@ -180,12 +180,16 @@ export function RulesBand() {
           </ul>
         </div>
         <div className="grid content-start gap-4">
-          <Coming label="Coming" title="Groups">
-            Check in with your friends. Two groups both opt in and the app tells you where the other one is. Nobody approaches alone.
-          </Coming>
-          <Coming label="Coming soon" title="Hotspots">
-            Go Live at a venue for 20, 45 or 60 minutes and see who else has. Nobody is visible who hasn&apos;t chosen to be.
-          </Coming>
+          <Feature label="In the app" title="Crews and Blends">
+            Go out as a crew of friends. When two crews, or a crew and one person, like each other at the same event, a Blend opens: a room just for
+            them, until it closes. Nobody approaches alone.
+          </Feature>
+          <Feature label="In the app" title="Go Live">
+            No event on? Go Live at a venue for 20, 45 or 60 minutes and see who else has. Nobody is visible who hasn&apos;t chosen to be.
+          </Feature>
+          <Feature label="Coming" title="Regulars">
+            Venues will reward the people who keep coming back. It switches on venue by venue, when the venue turns it on.
+          </Feature>
         </div>
       </div>
     </section>

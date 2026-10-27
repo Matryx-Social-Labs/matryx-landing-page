@@ -33,6 +33,8 @@ jobs:
 
       - name: Pitch-host redirects stay on the company site
         run: npm run check:redirects
+      - name: Pitch rail active section never steps back
+        run: npm run check:rail
 
       - name: Build (same as Vercel)
         # Catches Next.js prerender / type errors before Vercel does. Lint is

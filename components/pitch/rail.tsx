@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 
+import { activeSectionFor } from "@/lib/active-section";
+
+/** Where a section becomes current: 35% down the viewport. */
+const ACTIVE_LINE = 0.35;
+
 /**
  * The pitch chrome from the paper-ember shell: an ember progress bar that
  * fills with scroll, and a sticky mono index (01–13) that highlights the
@@ -13,28 +18,29 @@ export function PitchRail({ sections }: { sections: { id: string; number: string
   const [active, setActive] = useState(sections[0]?.id);
 
   useEffect(() => {
-    const onScroll = () => {
+    const els = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => el !== null);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
       const height = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(height > 0 ? Math.min(1, Math.max(0, window.scrollY / height)) : 0);
+      // A fixed line, not IntersectionObserver ratios: ratios are relative to
+      // each section's own height and only arrive for sections that changed,
+      // so neighbours took turns being "most visible" and the number flickered.
+      const id = els[activeSectionFor(els.map((el) => el.getBoundingClientRect().top), window.innerHeight * ACTIVE_LINE)]?.id;
+      if (id) setActive((current) => (current === id ? current : id));
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) setActive(visible.target.id);
-      },
-      { rootMargin: "-20% 0px -55% 0px", threshold: [0, 0.12, 0.28, 0.5] },
-    );
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
   }, [sections]);
 
   return (
