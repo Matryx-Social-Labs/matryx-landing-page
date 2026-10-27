@@ -19,10 +19,10 @@ export const screens = {
   },
   roster: {
     live: { step: "match", from: 0, to: 0.2 },
-    label: "Inside an event room: everyone here under a made-up name, with what you share. Never a face.",
+    label: "Inside an event room: everyone here under a made-up name, with what you share, their photos blurred.",
   },
   bothSaidYes: {
     live: { step: "match", from: 0.5, to: 1 },
-    label: "A Blend'n chat that has just opened: You both said yes, and then both show who they are.",
+    label: "A Blend'n chat that has just opened: You both said yes, and then both photos go sharp.",
   },
 } as const satisfies Record<string, SiteScreen>;

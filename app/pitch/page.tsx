@@ -227,7 +227,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               label="One night with Blend'n, in three steps"
               steps={[
                 { title: "Check in, then the room", body: "GPS at the door; pseudonymous chat, moderated before delivery.", screen: screens.room },
-                { title: "The roster", body: "Cards name shared interests — never a face or a %.", screen: screens.roster },
+                { title: "The roster", body: "Cards name shared interests; photos stay blurred, never a %.", screen: screens.roster },
                 { title: "Both say yes", body: "Conversation opens, identity exchanged.", screen: screens.bothSaidYes },
               ]}
             />
