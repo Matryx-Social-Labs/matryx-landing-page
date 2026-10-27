@@ -235,7 +235,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               <h3 className="font-bold">The same night, from the other side: the organizer&apos;s live tab</h3>
               <p className="mt-2 text-sm leading-6 text-ink-2">Headcount, room mood and alerts on dashboard.blendn.app while the event runs.</p>
             </div>
-            <p className={`${mono} text-ink-2`}>Real screens from closed testing; events, pseudonyms and counts are test data.</p>
+            <p className={`${mono} text-ink-2`}>An interactive preview of the app, with invented events, venues and people.</p>
           </Section>
 
           {/* 05 Market */}

@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { phoneShell } from "./phone-frame";
+import { ScreenLayer } from "./screen-layer";
+import type { SiteScreen } from "./screens";
 
 /**
  * "Paper by day, ember by night", as a stage. The company speaks on paper; the
@@ -35,7 +36,6 @@ const STAGE_GRID =
 const PHONE_SHADOW = "shadow-[0_50px_120px_-30px_rgb(0_0_0/80%)]";
 const PHONE_W = "w-full max-w-[250px] lg:max-w-[260px] xl:max-w-[300px]";
 
-type Screen = { src: string; alt: string };
 
 export function SplitStage({
   id,
@@ -51,7 +51,7 @@ export function SplitStage({
   nightBar?: ReactNode;
   day: ReactNode;
   night: ReactNode;
-  screens: readonly Screen[];
+  screens: readonly SiteScreen[];
   seam?: boolean;
 }) {
   const root = useRef<HTMLElement>(null);
@@ -177,18 +177,7 @@ export function SplitStage({
   };
 
   const next = () => setShown((i) => (i + 1) % screens.length);
-  const phoneScreens = screens.map((s, i) => (
-    <Image
-      key={s.src}
-      src={s.src}
-      alt={s.alt}
-      aria-hidden={i !== shown}
-      fill
-      sizes="(min-width: 1280px) 300px, 260px"
-      preload={i === 0}
-      className={`story-screen object-cover object-top ${i === shown ? "is-active" : ""}`}
-    />
-  ));
+  const phoneScreens = screens.map((s, i) => <ScreenLayer key={s.label} screen={s} active={i === shown} />);
 
   return (
     <section
@@ -218,8 +207,10 @@ export function SplitStage({
                   {phoneScreens}
                 </button>
               ) : (
-                // One screen: nothing to cycle, so no button, and its alt is read.
-                <div className={`${phoneShell} ${PHONE_SHADOW}`}>{phoneScreens}</div>
+                // One screen: nothing to cycle, so no button; its label is read.
+                <div role="img" aria-label={screens[0].label} className={`${phoneShell} ${PHONE_SHADOW}`}>
+                  {phoneScreens}
+                </div>
               )}
             </div>
           </div>

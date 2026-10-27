@@ -1,23 +1,28 @@
-// Real Blend'n screens: iOS captures from the test-build drives
-// (~/blendn-redesign-drive rc7 and rc9), resized to 640 px. Event names,
-// pseudonyms and counts are test data, which the page says wherever they show.
+// Blend'n's screens, live: the app rebuilt in components/live-phone, with its
+// own tokens, words and motion (synced from the app's source by
+// scripts/sync-live-phone.mjs) and invented events, venues and people, so no
+// test account, real event or real brand ever shows.
+import type { StepId } from "@/components/live-phone/LivePhone";
+
+/** Which step of the live phone a screen shows, and the part of it (0–1) it plays. */
+export type LiveSpec = { step: StepId; from: number; to: number };
+export type SiteScreen = { live: LiveSpec; label: string };
+
 export const screens = {
   pulse: {
-    // ~/blendn-design-export/plans/landing/screens/map-hero/ios-map-hero-1-events-lit-mgroad.png,
-    // cut above the tab bar and padded to 9:19.5 (the Me tab shows a placeholder icon).
-    src: "/screens/pulse-lit.jpg",
-    alt: "Blend'n's Pulse: a 3D map of Bengaluru around Ashok Nagar with the buildings where events are on lit up, above the Events tab: 2 live now, 4 on tonight.",
+    live: { step: "find", from: 0, to: 1 },
+    label: "Blend'n's Pulse: a live 3D map of central Bengaluru, the buildings where something is on lit up, and the event card for one of them.",
   },
   room: {
-    src: "/screens/room.jpg",
-    alt: "An event room in Blend'n: people chatting under pseudonyms like Cosmic Panda and Quiet Otter.",
+    live: { step: "room", from: 0, to: 1 },
+    label: "An event room in Blend'n: people talking under made-up names, and a message held back by moderation.",
   },
   roster: {
-    src: "/screens/roster.jpg",
-    alt: "Inside an event room: the number of people here now, a note that you're anonymous, and Meet next cards showing only pseudonyms.",
+    live: { step: "match", from: 0, to: 0.2 },
+    label: "Inside an event room: everyone here under a made-up name, with what you share. Never a face.",
   },
   bothSaidYes: {
-    src: "/screens/both-said-yes.jpg",
-    alt: "A Blend'n conversation that has just opened: You both said yes, with a Say hi button.",
+    live: { step: "match", from: 0.5, to: 1 },
+    label: "A Blend'n chat that has just opened: You both said yes, and then both show who they are.",
   },
-} as const;
+} as const satisfies Record<string, SiteScreen>;

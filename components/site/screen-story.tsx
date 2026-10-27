@@ -1,13 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PhoneFrame, phoneShell } from "./phone-frame";
+import { ScreenLayer } from "./screen-layer";
+import type { SiteScreen } from "./screens";
 
 export type StoryStep = {
   title: string;
   body: ReactNode;
-  screen: { src: string; alt: string };
+  screen: SiteScreen;
   /** Extra interactive content under the step number (the pseudonym shuffle). */
   extra?: ReactNode;
 };
@@ -105,7 +106,7 @@ export function ScreenStory({ steps, label, tone = "night" }: { steps: StoryStep
             data-step={i}
             className="w-[72%] max-w-[280px] shrink-0 snap-center lg:flex lg:min-h-[50vh] lg:w-auto lg:max-w-none lg:items-center"
           >
-            <PhoneFrame {...step.screen} sizes="280px" className="max-w-[280px] lg:hidden" />
+            <PhoneFrame screen={step.screen} playing={active === i} className="max-w-[280px] lg:hidden" />
             <div
               className={`mt-5 border-l-2 pl-5 lg:mt-0 lg:max-w-[46ch] lg:pl-8 ${active === i ? "border-ember" : t.rail}`}
               aria-current={active === i ? "step" : undefined}
@@ -141,15 +142,7 @@ export function ScreenStory({ steps, label, tone = "night" }: { steps: StoryStep
         <div className="sticky top-[calc(50vh-19rem)]">
           <div className={`${phoneShell} max-w-[280px] shadow-[0_30px_80px_-30px_rgb(0_0_0/60%)]`}>
             {steps.map((step, i) => (
-              <Image
-                key={step.title}
-                src={step.screen.src}
-                alt={step.screen.alt}
-                aria-hidden={active !== i}
-                fill
-                sizes="280px"
-                className={`story-screen object-cover object-top ${active === i ? "is-active" : ""}`}
-              />
+              <ScreenLayer key={step.title} screen={step.screen} active={active === i} />
             ))}
           </div>
         </div>

@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowUpRight, Shuffle } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BLENDN_URL } from "@/lib/site";
 import { phoneShell } from "./phone-frame";
-import { screens } from "./screens";
+import { ScreenLayer } from "./screen-layer";
+import { screens, type SiteScreen } from "./screens";
 
 // Same shape as the app's room names: adjective + animal.
 const ADJECTIVES = ["Cosmic", "Neon", "Quiet", "Velvet", "Electric", "Lucky", "Midnight", "Amber", "Brisk", "Golden"];
@@ -39,7 +39,7 @@ export function Flagship() {
     }, 200);
   };
 
-  const steps: { title: string; body: ReactNode; screen: { src: string; alt: string } }[] = [
+  const steps: { title: string; body: ReactNode; screen: SiteScreen }[] = [
     {
       title: "Check in. Be somebody else for the night.",
       body: (
@@ -50,7 +50,7 @@ export function Flagship() {
       ),
       screen: screens.room,
     },
-    { title: "See what you share, not who they are.", body: "“You both picked Techno and Board games.” Never a face, never a percentage.", screen: screens.roster },
+    { title: "See what you share, not who they are.", body: "“Both into jazz.” What you share, never a face, never a percentage.", screen: screens.roster },
     { title: "Both say yes, then talk.", body: "A like returned, or a request accepted, is the only thing that opens a conversation.", screen: screens.bothSaidYes },
   ];
 
@@ -122,23 +122,15 @@ export function Flagship() {
           <a href={BLENDN_URL} className="btn btn-ember">
             Get Blend&apos;n at blendn.app <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
           </a>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">Real screens, test data</p>
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">Interactive preview of the app, invented data</p>
         </div>
       </div>
 
       <div className="relative order-1 flex items-center justify-center overflow-hidden bg-night px-5 py-16 lg:order-2 lg:py-24">
         <div className="absolute h-[640px] w-[640px] rounded-full bg-[radial-gradient(closest-side,rgb(255_144_109/22%),rgb(255_109_141/8%)_55%,transparent_75%)]" aria-hidden="true" />
-        <div className={`${phoneShell} relative max-w-[250px] shadow-[0_50px_120px_-30px_rgb(0_0_0/80%)] lg:max-w-[300px]`}>
+        <div role="img" aria-label={steps[active].screen.label} className={`${phoneShell} relative max-w-[250px] shadow-[0_50px_120px_-30px_rgb(0_0_0/80%)] lg:max-w-[300px]`}>
           {steps.map((step, i) => (
-            <Image
-              key={step.screen.src}
-              src={step.screen.src}
-              alt={step.screen.alt}
-              aria-hidden={i !== active}
-              fill
-              sizes="(min-width: 1024px) 300px, 250px"
-              className={`story-screen object-cover object-top ${i === active ? "is-active" : ""}`}
-            />
+            <ScreenLayer key={step.screen.label} screen={step.screen} active={i === active} />
           ))}
         </div>
       </div>
