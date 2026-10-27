@@ -3,8 +3,10 @@
 // pseudonyms and counts are test data, which the page says wherever they show.
 export const screens = {
   pulse: {
-    src: "/screens/pulse.jpg",
-    alt: "Blend'n's Pulse: a map of Bengaluru above featured events, including Bengaluru Design Festival 2026.",
+    // ~/blendn-design-export/plans/landing/screens/map-hero/ios-map-hero-1-events-lit-mgroad.png,
+    // cut above the tab bar and padded to 9:19.5 (the Me tab shows a placeholder icon).
+    src: "/screens/pulse-lit.jpg",
+    alt: "Blend'n's Pulse: a 3D map of Bengaluru around Ashok Nagar with the buildings where events are on lit up, above the Events tab: 2 live now, 4 on tonight.",
   },
   places: {
     src: "/screens/places.jpg",
