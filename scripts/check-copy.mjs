@@ -14,6 +14,8 @@ const BANNED = {
   "a like or a yes, not a wave": /liked each other|You both said yes|It(?:['’]|&apos;|&#x27;|&#39;)s mutual/i,
   // A check-in count, not a licence; US spelling, as on organizers.blendn.app.
   "licensed capacity or utilisation": /licensed capacity|utilisation/i,
+  // The app is free (DECISIONS gate 5): revenue is analytics and sponsors.
+  "revenue from attendees": /Revenue comes from\s+attendees/i,
 };
 
 const routes = Object.values(JSON.parse(readFileSync(".next/app-path-routes-manifest.json", "utf8")));
@@ -32,5 +34,7 @@ for (const page of [".next/server/app/index.html", "public/llms.txt"]) {
   assert.ok(!/waitlist/i.test(readFileSync(page, "utf8")), `${page} still mentions the waitlist`);
 }
 assert.match(readFileSync("public/llms.txt", "utf8"), /checked automatically as they are sent/);
-assert.match(readFileSync("components/live-phone/app-source/copy.ts", "utf8"), /"mutual": "You both waved"/);
+// copy.ts is hand-edited until the full re-sync (SOURCE.json); a sync run must not revert it.
+const copy = readFileSync("components/live-phone/app-source/copy.ts", "utf8");
+for (const re of [/"mutual":\s*"You both waved"/, /OPENER_TITLE = "You both waved"/, /\$\{name\} both waved\. Say something — they’re on the same screen\./]) assert.match(copy, re);
 console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page");
