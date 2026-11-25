@@ -8,19 +8,15 @@ const faqs: [string, string][] = [
   ],
   [
     "What is Blend'n?",
-    "Blend'n is a mobile app for iPhone and Android, made by Matrix Social Labs. It shows you events and places in your city and lets you meet the people at the event you're at: you check in with GPS, stay a pseudonym in the room, and a conversation opens only when you both say yes.",
-  ],
-  [
-    "Is Blend'n a dating app?",
-    "No. Blend'n is not a dating app and not a ticketing app. It is a way to meet the people at an event you're already at, for friendship, networking or more, without the risk of being turned down.",
+    "Blend'n is a mobile app made by Matrix Social Labs. It shows you events and places in your city and lets you meet the people at the event you're at: you check in with GPS, stay a pseudonym in the room, and a conversation opens only when you both say yes.",
   ],
   [
     "Where can I get Blend'n?",
-    "Blend'n launches in India and Canada on iPhone and Android, and is in testing in Bengaluru now. Early access and downloads are at www.blendn.app.",
+    "Blend'n is in beta on iPhone through TestFlight, with Android coming soon. It launches in India and Canada, starting in Bengaluru. See www.blendn.app.",
   ],
   [
     "Is Blend'n free?",
-    "Yes, Blend'n is free to download and use. Blend'n+ is an optional paid tier, bought inside the app, and is part of the launch.",
+    "Yes. Blend'n is free to download and use.",
   ],
   [
     "How do organizers and venues use Blend'n?",

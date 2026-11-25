@@ -9,7 +9,6 @@ import {
   OrganizersSection,
   SiteFooter,
   TeamSection,
-  WaitlistSection,
   WhereWeAre,
 } from "@/components/site/sections";
 
@@ -30,7 +29,7 @@ export default function Home() {
         <OrganizersSection />
         <SectionDivider />
         <WhereWeAre />
-        <WaitlistSection />
+        <SectionDivider />
         <TeamSection />
         <SectionDivider />
         <FaqSection />

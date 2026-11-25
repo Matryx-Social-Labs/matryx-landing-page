@@ -271,12 +271,11 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
           <Section id="model" number="06" title="Free to use. Paid for depth." kicker="India prices, before 18% GST; Canada pricing not yet set">
             <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
               Running an event on Blend&apos;n is free, and so is using it: the QR code on the screen is how we get into the room, and room-level liquidity is
-              the hard cold start. Money comes from four places, all of them built.
+              the hard cold start. Money comes from three places, all of them built.
             </p>
             <Table
               head={["Who pays", "For what", "How"]}
               rows={[
-                ["Attendees", "Blend'n+, an optional subscription, and the Night Pass, a one-off. Blend'n itself stays free.", "In the app, through the App Store and Google Play, priced in-app"],
                 ["Organizers", "An Event Pass (₹499) for one event's deeper analytics, or Analytics (₹1,999/month or ₹19,990/year) for every event: who came back, RSVP pacing, events side by side.", "The dashboard, billed through Razorpay"],
                 ["Venues", "Venue Pro (₹2,999/month or ₹29,990/year per venue): venue insights, and regulars offers once the venue switches them on.", "The dashboard, billed through Razorpay"],
                 ["Sponsors", "Placements in the app, priced by the reach they delivered, in four bands.", "Set per band by us for now; no list price yet"],
@@ -333,10 +332,10 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["Peer ratings routed to moderation, never displayed; harassment never averaged", <Built key="s" />],
                 ["Photo checks on every profile photo; age gating; date of birth write-only", <Built key="s" />],
                 ["Crews of 2–12 friends; crew-to-crew and crew-to-person Blends, each a room of its own, with a crew reveal scoped to that Blend", <Built key="s" />],
-                ["Go Live — visible at a venue for 20, 45 or 60 minutes, then gone; staying longer is Blend'n+", <Built key="s" />],
+                ["Go Live — visible at a venue for 20, 45 or 60 minutes, then gone", <Built key="s" />],
                 ["The board — going alone, looking for somebody to go with — and DMs behind message requests", <Built key="s" />],
                 ["Events, places and the map in one Pulse; 18+ only", <Built key="s" />],
-                ["Blend'n+ and the Night Pass in the app; Event Pass, Analytics and Venue Pro in the dashboard through Razorpay", <Built key="s" />],
+                ["Event Pass, Analytics and Venue Pro in the dashboard through Razorpay", <Built key="s" />],
                 ["Regulars offers — a venue rewards the people who keep coming back, once the venue switches it on", <Next_ key="s" />],
               ]}
             />

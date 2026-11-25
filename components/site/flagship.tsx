@@ -74,7 +74,7 @@ export function Flagship() {
           Walk over. They already said yes.
         </h2>
         <p className="mt-6 max-w-[52ch] text-lg leading-8 text-ink-2">
-          Blend&apos;n is our app for iPhone and Android. It shows you what&apos;s on in your city, then lets you meet the people at the event you&apos;re
+          Blend&apos;n is our app. It shows you what&apos;s on in your city, then lets you meet the people at the event you&apos;re
           actually at. It isn&apos;t a skills problem. It&apos;s a permission problem.
         </p>
 
