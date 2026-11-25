@@ -16,7 +16,7 @@ const iconLink = "inline-flex rounded-full border border-paper-line p-2 text-ink
 export function AboutSection() {
   const pillars: [string, string][] = [
     ["Real world first", "Every product has to end with people in the same place, not more time on a screen."],
-    ["Mutual by design", "Pseudonymous until both people say yes, and moderated before anything is delivered."],
+    ["Mutual by design", "Pseudonymous until both people say yes, and every message checked as it is sent."],
     ["Built for cities", "Made in Bengaluru, launching in India and Canada, for the way people actually go out."],
   ];
   return (
@@ -91,7 +91,7 @@ export function OrganizersSection() {
             <article className={card}>
               <h3 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Everyone in the building.</h3>
               <p className="mt-3 leading-7 text-ink-2">
-                Live occupancy against your licensed capacity, across every event running at once, from GPS check-ins rather than bookings.
+                Live occupancy against your venue&apos;s capacity, across every event running at once, from GPS check-ins rather than bookings.
               </p>
             </article>
           </div>
@@ -118,7 +118,7 @@ export function OrganizersSection() {
             <a className="font-bold text-ink underline underline-offset-4" href="https://dashboard.blendn.app/claim">
               Claim it
             </a>{" "}
-            and see utilisation, ratings and returning organizers.
+            and see utilization, ratings and returning organizers.
           </p>
         </div>
       </div>
@@ -138,7 +138,7 @@ export function WhereWeAre() {
         </p>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {[
-            ["Built", ["Events, places and the map", "GPS check-in and the room", "Pseudonyms and reveal", "Crews and Blends", "Go Live", "DMs, requests and the board", "Moderation before delivery", "Organizer and venue dashboard"]],
+            ["Built", ["Events, places and the map", "GPS check-in and the room", "Pseudonyms and reveal", "Crews and Blends", "Go Live", "DMs, requests and the board", "Message moderation", "Organizer and venue dashboard"]],
             ["In testing", ["The full night, end to end, with real hosts in Bengaluru"]],
             ["Next", ["Launch in India and Canada"]],
           ].map(([title, items]) => (

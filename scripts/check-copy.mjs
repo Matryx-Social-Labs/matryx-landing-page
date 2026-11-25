@@ -1,22 +1,40 @@
-// The waitlist is gone and Blend'n+ is not sold (seo/07, SCRUM-1257). Reads the
-// source and the build, so run it after `npm run build`. Run: npm run check:copy
+// The waitlist is gone, Blend'n+ is not sold (seo/07, SCRUM-1257), and the copy says
+// what the product does (seo/97, SCRUM-1355). Reads the source and the build, so run
+// it after `npm run build`. Run: npm run check:copy
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const PLUS = /Blend['’]n\+/;
-
-const files = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => join(d.parentPath, d.name));
-const withPlus = ["app", "components", "public"].flatMap(files).filter((f) => PLUS.test(readFileSync(f, "utf8")));
-assert.deepEqual(withPlus, [], `Blend'n+ is still in: ${withPlus.join(", ")}`);
+// JSX text writes the apostrophe as &apos; (lint) and the build emits &#x27;.
+const BANNED = {
+  "Blend'n+": /Blend(?:['’]|&apos;|&#x27;|&#39;)n\+/,
+  // Messages are checked as they are sent, not held until checked (admin lib/moderation).
+  "moderation before delivery": /before (anything is )?deliver|moderation before delivery/i,
+  // The mutual step is a wave (client lib/matchOpener.ts, components/ds/MomentMatch.tsx).
+  "a like or a yes, not a wave": /liked each other|You both said yes|It(?:['’]|&apos;|&#x27;|&#39;)s mutual/i,
+  // A check-in count, not a licence; US spelling, as on organizers.blendn.app.
+  "licensed capacity or utilisation": /licensed capacity|utilisation/i,
+  // The app is free (DECISIONS gate 5): revenue is analytics and sponsors.
+  "revenue from attendees": /Revenue comes from\s+attendees/i,
+};
 
 const routes = Object.values(JSON.parse(readFileSync(".next/app-path-routes-manifest.json", "utf8")));
 assert.ok(routes.includes("/api/contact"), "no build output: run npm run build first");
 assert.ok(!routes.includes("/api/waitlist"), "/api/waitlist is still in the build");
 
+const files = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => join(d.parentPath, d.name));
+const scanned = [...["app", "components", "lib", "public"].flatMap(files), ".next/server/app/index.html"];
+const found = scanned.flatMap((f) => {
+  const text = readFileSync(f, "utf8");
+  return Object.entries(BANNED).filter(([, re]) => re.test(text)).map(([what]) => `${f}: ${what}`);
+});
+assert.deepEqual(found, [], `banned copy:\n${found.join("\n")}`);
+
 for (const page of [".next/server/app/index.html", "public/llms.txt"]) {
-  const text = readFileSync(page, "utf8");
-  assert.ok(!/waitlist/i.test(text), `${page} still mentions the waitlist`);
-  assert.ok(!PLUS.test(text), `${page} still mentions Blend'n+`);
+  assert.ok(!/waitlist/i.test(readFileSync(page, "utf8")), `${page} still mentions the waitlist`);
 }
-console.log("ok: no waitlist route or section, no Blend'n+ in app, components, public or the built home page");
+assert.match(readFileSync("public/llms.txt", "utf8"), /checked automatically as they are sent/);
+// copy.ts is hand-edited until the full re-sync (SOURCE.json); a sync run must not revert it.
+const copy = readFileSync("components/live-phone/app-source/copy.ts", "utf8");
+for (const re of [/"mutual":\s*"You both waved"/, /OPENER_TITLE = "You both waved"/, /\$\{name\} both waved\. Say something — they’re on the same screen\./]) assert.match(copy, re);
+console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page");

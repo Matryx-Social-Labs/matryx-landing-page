@@ -226,7 +226,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               tone="paper"
               label="One night with Blend'n, in three steps"
               steps={[
-                { title: "Check in, then the room", body: "GPS at the door; pseudonymous chat, moderated before delivery.", screen: screens.room },
+                { title: "Check in, then the room", body: "GPS at the door; pseudonymous chat, checked as it is sent.", screen: screens.room },
                 { title: "The roster", body: "Cards name shared interests — never a face or a %.", screen: screens.roster },
                 { title: "Both say yes", body: "Conversation opens, identity exchanged.", screen: screens.bothSaidYes },
               ]}
@@ -250,7 +250,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               ]}
             />
             <p className="max-w-[64ch] text-lg leading-8 text-ink-2">
-              Every event in a Tier-1 city is a room that needs what we do, and the organizer gets us in for free. Revenue comes from attendees who want more, from
+              Every event in a Tier-1 city is a room that needs what we do, and the organizer gets us in for free. Revenue comes from
               the analytics organizers and venues cannot get anywhere else, and from sponsors who want to be in the room.
             </p>
             <div className="grid gap-4 md:grid-cols-3">
@@ -322,13 +322,13 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               head={["", "Status"]}
               rows={[
                 ["Geo-verified check-in — geofence with extent, buffer and accuracy; never refuses", <Built key="s" />],
-                ["Pseudonymous room, per event; moderation before delivery (keyword, spam, OpenAI)", <Built key="s" />],
+                ["Pseudonymous room, per event; messages checked as they are sent (keyword, spam, OpenAI)", <Built key="s" />],
                 ["Identity gate — real name and face only on mutual like, accepted request, or opt-in reveal; enforced in one place", <Built key="s" />],
                 ["Roster ranking on structured interests (IDF-weighted), intent, work field, co-attendance; no score ever shown", <Built key="s" />],
                 ["Live sentiment from the room's own chat, classified within a minute", <Built key="s" />],
                 ["Seven live alerts with an owner and acknowledge/resolve; critical ones push to the phone", <Built key="s" />],
                 ["Connection metrics — did anyone meet anyone — suppressed below eight attendees", <Built key="s" />],
-                ["Building occupancy across concurrent events against licensed capacity", <Built key="s" />],
+                ["Building occupancy across concurrent events against the venue's capacity", <Built key="s" />],
                 ["Peer ratings routed to moderation, never displayed; harassment never averaged", <Built key="s" />],
                 ["Photo checks on every profile photo; age gating; date of birth write-only", <Built key="s" />],
                 ["Crews of 2–12 friends; crew-to-crew and crew-to-person Blends, each a room of its own, with a crew reveal scoped to that Blend", <Built key="s" />],

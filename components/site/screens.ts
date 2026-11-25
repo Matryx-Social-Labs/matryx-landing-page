@@ -23,6 +23,6 @@ export const screens = {
   },
   bothSaidYes: {
     live: { step: "match", from: 0.5, to: 1 },
-    label: "A Blend'n chat that has just opened: You both said yes, and then both show who they are.",
+    label: "A Blend'n chat that has just opened: you both waved, and then both show who they are.",
   },
 } as const satisfies Record<string, SiteScreen>;
