@@ -12,9 +12,8 @@ const BANNED = {
   "moderation before delivery": /before (anything is )?deliver|moderation before delivery/i,
   // The mutual step is a wave (client lib/matchOpener.ts, components/ds/MomentMatch.tsx).
   "a like or a yes, not a wave": /liked each other|You both said yes|It(?:['’]|&apos;|&#x27;|&#39;)s mutual/i,
-  // A check-in count, not a licence; US spelling.
-  "licensed capacity": /licensed capacity/i,
-  utilisation: /utilisation/i,
+  // A check-in count, not a licence; US spelling, as on organizers.blendn.app.
+  "licensed capacity or utilisation": /licensed capacity|utilisation/i,
 };
 
 const routes = Object.values(JSON.parse(readFileSync(".next/app-path-routes-manifest.json", "utf8")));
