@@ -29,6 +29,7 @@ export default function Home() {
         <OrganizersSection />
         <SectionDivider />
         <WhereWeAre />
+        <SectionDivider />
         <TeamSection />
         <SectionDivider />
         <FaqSection />
