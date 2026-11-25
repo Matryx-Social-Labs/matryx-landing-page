@@ -15,9 +15,9 @@ async function post(url: string, body: Record<string, unknown>): Promise<{ ok: b
   }
 }
 
-function Message({ status, error, success, night }: { status: Status; error?: string; success: string; night?: boolean }) {
+function Message({ status, error, success }: { status: Status; error?: string; success: string }) {
   if (status !== "success" && status !== "error") return null;
-  const tone = status === "success" ? (night ? "text-night-text" : "text-ink") : night ? "text-[#ff8a8a]" : "text-[#b42318]";
+  const tone = status === "success" ? "text-ink" : "text-[#b42318]";
   return (
     <p className={`text-sm font-bold ${tone}`} role="status">
       {status === "success" ? success : error ?? "Something went wrong. Please try again."}
@@ -25,58 +25,7 @@ function Message({ status, error, success, night }: { status: Status; error?: st
   );
 }
 
-const nightInput = "rounded-xl border border-night-line bg-night px-4 py-3 text-night-text";
 const paperInput = "rounded-xl border border-paper-line bg-paper px-4 py-3 text-ink";
-
-export function WaitlistForm() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState<string>();
-
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    setStatus("submitting");
-    const result = await post("/api/waitlist", {
-      email: data.get("email"),
-      city: data.get("city"),
-      platform: data.get("platform"),
-    });
-    setError(result.error);
-    setStatus(result.ok ? "success" : "error");
-    if (result.ok) form.reset();
-  }
-
-  return (
-    <form onSubmit={onSubmit} className="rounded-2xl border border-night-line bg-night-surface p-6">
-      <div className="grid gap-5">
-        <label className="grid gap-2 text-sm font-bold text-night-text" htmlFor="waitlist-email">
-          Email
-          <input id="waitlist-email" name="email" type="email" required autoComplete="email" className={nightInput} />
-        </label>
-        <label className="grid gap-2 text-sm font-bold text-night-text" htmlFor="waitlist-city">
-          City
-          <input id="waitlist-city" name="city" defaultValue="Bengaluru" required maxLength={80} className={nightInput} />
-        </label>
-        <fieldset className="grid gap-2 text-sm font-bold text-night-text">
-          <legend className="mb-2">Phone</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {["iPhone", "Android"].map((p, i) => (
-              <label key={p} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-night-line bg-night px-4 py-3 has-[:checked]:border-night-text">
-                <input type="radio" name="platform" value={p} defaultChecked={i === 0} className="accent-[#ff906d]" />
-                {p}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button type="submit" disabled={status === "submitting"} className="btn ember-gradient text-night disabled:opacity-60">
-          {status === "submitting" ? "Joining…" : "Put me on the list"}
-        </button>
-        <Message status={status} error={error} success="You're on it. We'll write once." night />
-      </div>
-    </form>
-  );
-}
 
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -124,6 +73,13 @@ export function ContactForm() {
         <button type="submit" disabled={status === "submitting"} className="btn btn-ember disabled:opacity-60">
           {status === "submitting" ? "Sending…" : "Send"}
         </button>
+        <p className="text-sm leading-6 text-ink-2">
+          We use your email only to reply to you. Privacy:{" "}
+          <a className="font-bold text-ink underline underline-offset-4" href="https://www.blendn.app/privacy">
+            www.blendn.app/privacy
+          </a>
+          .
+        </p>
         <Message status={status} error={error} success="Thank you — we'll be in touch." />
       </div>
     </form>

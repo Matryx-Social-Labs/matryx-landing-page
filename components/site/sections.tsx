@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Mail } from "lucide-react";
 import { InstagramIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
 import { BLENDN_URL, PITCH_URL } from "@/lib/site";
-import { ContactForm, WaitlistForm } from "./forms";
+import { ContactForm } from "./forms";
 import { Reveal } from "./reveal";
 
 function Label({ children, night = false }: { children: React.ReactNode; night?: boolean }) {
@@ -16,7 +16,7 @@ const iconLink = "inline-flex rounded-full border border-paper-line p-2 text-ink
 export function AboutSection() {
   const pillars: [string, string][] = [
     ["Real world first", "Every product has to end with people in the same place, not more time on a screen."],
-    ["Safe by design", "Pseudonymous until both people say yes, and moderated before anything is delivered."],
+    ["Mutual by design", "Pseudonymous until both people say yes, and moderated before anything is delivered."],
     ["Built for cities", "Made in Bengaluru, launching in India and Canada, for the way people actually go out."],
   ];
   return (
@@ -99,7 +99,7 @@ export function OrganizersSection() {
         <div className={`mt-10 ${card}`}>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">
             {[
-              "GPS-verified attendance",
+              "GPS check-in",
               "Live crowd mood, read from the room's own chat",
               "Alerts when the queue backs up, the mood slides or capacity nears",
               "Announcements to the room",
@@ -132,7 +132,7 @@ export function WhereWeAre() {
       <div className="mx-auto max-w-[1120px]">
         <h2 className={`${h2} text-ink`}>Where we are, honestly.</h2>
         <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">
-          Blend&apos;n is in closed testing on iPhone and Android, starting in Bengaluru. The check-in, the room, the roster, mutual matching, crews and Go Live are
+          Blend&apos;n is in beta on iPhone through TestFlight, with Android coming soon, starting in Bengaluru. The check-in, the room, the roster, mutual waves, crews and Go Live are
           built and running on real devices; the organizer dashboard is live for the first hosts. There are no user numbers on this page because there
           aren&apos;t any worth showing yet — when there are, they&apos;ll be real.
         </p>
@@ -140,7 +140,7 @@ export function WhereWeAre() {
           {[
             ["Built", ["Events, places and the map", "GPS check-in and the room", "Pseudonyms and reveal", "Crews and Blends", "Go Live", "DMs, requests and the board", "Moderation before delivery", "Organizer and venue dashboard"]],
             ["In testing", ["The full night, end to end, with real hosts in Bengaluru"]],
-            ["Next", ["Regulars offers at venues", "Launch in India and Canada"]],
+            ["Next", ["Launch in India and Canada"]],
           ].map(([title, items]) => (
             <article key={title as string} className={card}>
               <h3 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink">{title}</h3>
@@ -152,21 +152,7 @@ export function WhereWeAre() {
             </article>
           ))}
         </div>
-        <p className="mt-8 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink">Launch follows closed testing.</p>
-      </div>
-    </section>
-  );
-}
-
-export function WaitlistSection() {
-  return (
-    <section id="waitlist" className="bg-night px-5 py-16 text-night-text sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[0.52fr_0.48fr]">
-        <div>
-          <h2 className={`${h2} text-night-text`}>Be first in your city.</h2>
-          <p className="mt-7 max-w-[64ch] text-lg leading-8 text-night-text-2">We&apos;ll email you once, when Blend&apos;n opens in your city. Nothing else.</p>
-        </div>
-        <WaitlistForm />
+        <p className="mt-8 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink">Launch follows the beta.</p>
       </div>
     </section>
   );

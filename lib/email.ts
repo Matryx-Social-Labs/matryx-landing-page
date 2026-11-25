@@ -66,7 +66,7 @@ export type EmailSpec = {
   subject: string;
   /** Hidden first line shown in inbox previews. */
   preheader?: string;
-  /** Small mono line above the heading, e.g. "Waitlist" or "Contact form". */
+  /** Small mono line above the heading, e.g. "Contact form". */
   kicker?: string;
   /** Paragraphs, already plain text — escaped here. */
   paragraphs?: string[];

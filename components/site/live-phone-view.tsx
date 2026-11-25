@@ -26,7 +26,6 @@ export default function LivePhoneView({ live, playing, near }: { live: LiveSpec;
     checkin: useMotionValue(live.to),
     room: useMotionValue(live.to),
     match: useMotionValue(live.to),
-    plus: useMotionValue(live.to),
   };
   const screen = useMotionValue(0);
 

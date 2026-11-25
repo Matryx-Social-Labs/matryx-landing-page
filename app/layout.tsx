@@ -117,7 +117,7 @@ const structuredData = {
       name: "Blend'n",
       alternateName: "Blendn",
       url: BLENDN_URL,
-      description: "Blend'n shows you what's on in your city and lets you meet the people at the event you're at: GPS check-in, a pseudonym in the room, and a conversation only when you both say yes. Free to use, with an optional paid tier, Blend'n+, bought in the app.",
+      description: "Blend'n shows you what's on in your city and lets you meet the people at the event you're at: GPS check-in, a pseudonym in the room, and a conversation only when you both say yes. Free to use.",
       applicationCategory: "SocialNetworkingApplication",
       operatingSystem: "iOS, Android",
       publisher: { "@id": ORG_ID },

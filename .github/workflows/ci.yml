@@ -42,6 +42,9 @@ jobs:
         # errors that do not affect the build.
         run: npm run build
 
+      - name: No waitlist, no Blend'n+ (reads the build)
+        run: npm run check:copy
+
   deploy:
     # Vercel Hobby blocks the GitHub integration on private org repos, so we
     # deploy via the Vercel CLI from CI instead — the same flow as prism and
