@@ -119,7 +119,7 @@ const structuredData = {
       url: BLENDN_URL,
       description: "Blend'n shows you what's on in your city and lets you meet the people at the event you're at: GPS check-in, a pseudonym in the room, and a conversation only when you both say yes. Free to use.",
       applicationCategory: "SocialNetworkingApplication",
-      operatingSystem: "iOS, Android",
+      operatingSystem: "iOS",
       publisher: { "@id": ORG_ID },
       creator: { "@id": ORG_ID },
       sameAs: ["https://www.instagram.com/blendn.social/"],
