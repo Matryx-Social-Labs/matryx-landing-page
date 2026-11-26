@@ -37,4 +37,16 @@ assert.match(readFileSync("public/llms.txt", "utf8"), /checked automatically as 
 // copy.ts is hand-edited until the full re-sync (SOURCE.json); a sync run must not revert it.
 const copy = readFileSync("components/live-phone/app-source/copy.ts", "utf8");
 for (const re of [/"mutual":\s*"You both waved"/, /OPENER_TITLE = "You both waved"/, /\$\{name\} both waved\. Say something — they’re on the same screen\./]) assert.match(copy, re);
-console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page");
+// seo/16a (SCRUM-1350): one entity graph across the three sites. The company node here is
+// the only one anywhere with legalName; Blend'n is iOS until Android ships (FACTS fact 12).
+const COMPANY = "https://www.matrixsociallabs.com/#organization";
+const APP = "https://www.blendn.app/#app";
+const nodes = [];
+const walk = (v) => (Array.isArray(v) ? v.forEach(walk) : v && typeof v === "object" && (nodes.push(v), Object.values(v).forEach(walk)));
+const home = readFileSync(".next/server/app/index.html", "utf8");
+for (const [, json] of home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) walk(JSON.parse(json));
+const ids = [...new Set(nodes.map((n) => n["@id"]).filter(Boolean))].sort();
+assert.deepEqual(ids, [APP, COMPANY, "https://www.matrixsociallabs.com/#website"], "JSON-LD @ids");
+assert.deepEqual(nodes.filter((n) => "legalName" in n).map((n) => n["@id"]), [COMPANY], "legalName only on the company node");
+assert.deepEqual(nodes.filter((n) => "operatingSystem" in n).map((n) => [n["@id"], n.operatingSystem]), [[APP, "iOS"]], "operatingSystem");
+console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page; the home JSON-LD uses the agreed @ids, one legalName, iOS");
