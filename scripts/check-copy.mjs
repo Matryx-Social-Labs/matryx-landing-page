@@ -42,7 +42,10 @@ for (const re of [/"mutual":\s*"You both waved"/, /OPENER_TITLE = "You both wave
 const COMPANY = "https://www.matrixsociallabs.com/#organization";
 const APP = "https://www.blendn.app/#app";
 const nodes = [];
-const walk = (v) => (Array.isArray(v) ? v.forEach(walk) : v && typeof v === "object" && (nodes.push(v), Object.values(v).forEach(walk)));
+const walk = (v) => {
+  if (Array.isArray(v)) v.forEach(walk);
+  else if (v && typeof v === "object") nodes.push(v), Object.values(v).forEach(walk);
+};
 const home = readFileSync(".next/server/app/index.html", "utf8");
 for (const [, json] of home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) walk(JSON.parse(json));
 const ids = [...new Set(nodes.map((n) => n["@id"]).filter(Boolean))].sort();
