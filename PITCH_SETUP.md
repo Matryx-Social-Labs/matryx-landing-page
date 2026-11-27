@@ -9,7 +9,7 @@ The investor pitch page has been created at `/pitch` route. This guide explains 
 - **Canonical**: `https://pitch.matrixsociallabs.com/`. `proxy.ts` renders the page at `/` on that host, folds `/pitch` back to `/`, and sends every other page path to `https://www.matrixsociallabs.com`.
 - **Old URL**: `https://matrixsociallabs.com/pitch` and `https://www.matrixsociallabs.com/pitch` 308 to the subdomain.
 - **Local and preview**: `http://localhost:3000/pitch` (and `/pitch` on any `*.vercel.app` URL) still serve the page. To exercise the subdomain rules locally: `curl -H 'Host: pitch.matrixsociallabs.com' localhost:3000/`.
-- **Gate**: set `PITCH_PASSWORD` on the Vercel project (Production). Unset means the page is public. The unlock cookie is host-only, set on the subdomain.
+- **Gate**: set `PITCH_PASSWORD` on the Vercel project (Production). Unset locks the page on production (no password opens it); previews and local stay public. The unlock cookie is host-only, set on the subdomain.
 - The page is `noindex` (meta tag and an `X-Robots-Tag` header on the pitch host) and is not in the sitemap.
 
 ## 🚀 Setting Up Subdomain on Vercel

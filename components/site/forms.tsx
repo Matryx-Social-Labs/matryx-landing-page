@@ -40,6 +40,7 @@ export function ContactForm() {
       name: data.get("name"),
       email: data.get("email"),
       message: data.get("message"),
+      contact_ref: data.get("contact_ref"),
     });
     setError(result.error);
     setStatus(result.ok ? "success" : "error");
@@ -70,6 +71,11 @@ export function ContactForm() {
             className={paperInput}
           />
         </label>
+        {/* Honeypot: off-screen, not display:none, so bots fill it and people never meet it. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+          <label htmlFor="contact-ref">Leave this empty</label>
+          <input id="contact-ref" name="contact_ref" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </div>
         <button type="submit" disabled={status === "submitting"} className="btn btn-ember disabled:opacity-60">
           {status === "submitting" ? "Sending…" : "Send"}
         </button>
