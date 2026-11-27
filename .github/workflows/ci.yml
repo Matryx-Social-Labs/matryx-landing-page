@@ -52,7 +52,7 @@ jobs:
       - name: No built page links the dead venue claim URL
         # dashboard.blendn.app/claim is a 404 (the dashboard only has the token
         # flow /claim/venue/[id]); venue owners go to organizers.blendn.app/venues.
-        run: "! grep -rlF 'dashboard.blendn.app/claim' .next/server/app"
+        run: "test -f .next/server/app/index.html && ! grep -rlF 'dashboard.blendn.app/claim' .next/server/app"
 
   deploy:
     # Vercel Hobby blocks the GitHub integration on private org repos, so we
