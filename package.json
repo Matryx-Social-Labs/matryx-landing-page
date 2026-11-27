@@ -12,7 +12,8 @@
     "check:redirects": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-redirects.mjs",
     "check:rail": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-rail.mjs",
     "sync:live-phone": "node scripts/sync-live-phone.mjs",
-    "check:copy": "node scripts/check-copy.mjs"
+    "check:copy": "node scripts/check-copy.mjs",
+    "check:gates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-gates.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

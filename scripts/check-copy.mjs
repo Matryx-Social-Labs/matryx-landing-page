@@ -11,7 +11,7 @@ const BANNED = {
   // Messages are checked as they are sent, not held until checked (admin lib/moderation).
   "moderation before delivery": /before (anything is )?deliver|moderation before delivery/i,
   // The mutual step is a wave (client lib/matchOpener.ts, components/ds/MomentMatch.tsx).
-  "a like or a yes, not a wave": /liked each other|You both said yes|It(?:['’]|&apos;|&#x27;|&#39;)s mutual/i,
+  "a like or a yes, not a wave": /liked each other|You both said yes|It(?:['’]|&apos;|&#x27;|&#39;)s mutual|A like returned|mutual like/i,
   // A check-in count, not a licence; US spelling, as on organizers.blendn.app.
   "licensed capacity or utilisation": /licensed capacity|utilisation/i,
   // The app is free (DECISIONS gate 5): revenue is analytics and sponsors.
