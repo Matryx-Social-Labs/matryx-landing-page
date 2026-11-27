@@ -1,12 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { pitchAccessNow } from "@/lib/pitch-gate";
 import { PITCH_HOST, PITCH_URL } from "@/lib/site";
 
 export const PITCH_COOKIE = "pitch-ok";
 
 // A courtesy gate, not security: the page holds the ask and the use of funds,
 // and a shared word keeps it off search and out of casual forwarding. If
-// PITCH_PASSWORD is unset the page is simply public.
+// PITCH_PASSWORD is unset, production is locked (no password opens it) and
+// previews and local are public (lib/pitch-gate.ts).
 //
 // The form posts here from whichever host showed it, so the redirect and the
 // cookie stay on that host: `/` on pitch.matrixsociallabs.com, `/pitch` on
@@ -21,7 +23,7 @@ export async function POST(request: NextRequest) {
 
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
-  const ok = expected.length > 0 && a.length === b.length && timingSafeEqual(a, b);
+  const ok = pitchAccessNow() === "gated" && a.length === b.length && timingSafeEqual(a, b);
 
   if (!ok) {
     url.searchParams.set("wrong", "1");

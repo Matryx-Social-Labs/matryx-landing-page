@@ -6,6 +6,7 @@ import { ScreenStory } from "@/components/site/screen-story";
 import { screens } from "@/components/site/screens";
 import { founders } from "@/components/site/sections";
 import { SplitStage } from "@/components/site/split-stage";
+import { pitchAccessNow } from "@/lib/pitch-gate";
 import { PITCH_URL, SITE_URL } from "@/lib/site";
 import { PitchGate } from "./gate";
 
@@ -159,10 +160,10 @@ function CoverCopy({ tone }: { tone: "day" | "night" }) {
 }
 
 export default async function PitchPage({ searchParams }: { searchParams: Promise<{ wrong?: string }> }) {
-  const gated = Boolean(process.env.PITCH_PASSWORD);
-  if (gated) {
+  const access = pitchAccessNow();
+  if (access !== "open") {
     const jar = await cookies();
-    if (jar.get("pitch-ok")?.value !== "1") {
+    if (access === "locked" || jar.get("pitch-ok")?.value !== "1") {
       const { wrong } = await searchParams;
       return <PitchGate wrong={wrong === "1"} />;
     }
@@ -213,7 +214,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["Mutual consent opens the conversation", "You never approach someone who hasn't already said yes. Rejection risk: zero."],
                 ["The room", "A chat about the thing you are both at, right now. A reason to speak at all."],
                 ["The board", "“Going alone, looking for somebody to go with.” Nobody walks in alone."],
-                ["Crews and Blends", "Friends go as a crew. Two crews — or a crew and one person — like each other at the same event and a Blend opens: a room for both, until it closes. Nobody approaches alone, nobody is rejected alone."],
+                ["Crews and Blends", "Friends go as a crew. Two crews — or a crew and one person — wave at each other at the same event and a Blend opens: a room for both, until it closes. Nobody approaches alone, nobody is rejected alone."],
                 ["Go Live", "No event on? Be visible at a venue for 20, 45 or 60 minutes, then you're gone."],
               ]}
             />
@@ -323,7 +324,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
               rows={[
                 ["Geo-verified check-in — geofence with extent, buffer and accuracy; never refuses", <Built key="s" />],
                 ["Pseudonymous room, per event; messages checked as they are sent (keyword, spam, OpenAI)", <Built key="s" />],
-                ["Identity gate — real name and face only on mutual like, accepted request, or opt-in reveal; enforced in one place", <Built key="s" />],
+                ["Identity gate — real name and face only on mutual wave, accepted request, or opt-in reveal; enforced in one place", <Built key="s" />],
                 ["Roster ranking on structured interests (IDF-weighted), intent, work field, co-attendance; no score ever shown", <Built key="s" />],
                 ["Live sentiment from the room's own chat, classified within a minute", <Built key="s" />],
                 ["Seven live alerts with an owner and acknowledge/resolve; critical ones push to the phone", <Built key="s" />],
@@ -386,7 +387,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 <p className={`${mono} text-ink-2`}>Checkable in the repos</p>
                 <ul className="mt-3 grid gap-2 text-sm leading-6">
                   <li>API at release 0.75, a changelog entry per release, 1,100+ automated tests</li>
-                  <li>App at iOS build 106 / Android build 13 on both stores&apos; testing tracks</li>
+                  <li>App at iOS build 106 on TestFlight; Android in closed testing</li>
                   <li>Four production sites; a tester guide; a written testing playbook</li>
                   <li>The whole thing runs on a few thousand rupees a month of infrastructure</li>
                 </ul>

@@ -51,7 +51,7 @@ export function Flagship() {
       screen: screens.room,
     },
     { title: "See what you share, not who they are.", body: "“Both into jazz.” What you share, never a face, never a percentage.", screen: screens.roster },
-    { title: "Both say yes, then talk.", body: "A like returned, or a request accepted, is the only thing that opens a conversation.", screen: screens.bothSaidYes },
+    { title: "Both say yes, then talk.", body: "A wave returned, or a request accepted, is the only thing that opens a conversation.", screen: screens.bothSaidYes },
   ];
 
   const select = (i: number) => {
@@ -173,7 +173,7 @@ export function RulesBand() {
         </div>
         <div className="grid content-start gap-4">
           <Feature label="In the app" title="Crews and Blends">
-            Go out as a crew of friends. When two crews, or a crew and one person, like each other at the same event, a Blend opens: a room just for
+            Go out as a crew of friends. When two crews, or a crew and one person, wave at each other at the same event, a Blend opens: a room just for
             them, until it closes. Nobody approaches alone.
           </Feature>
           <Feature label="In the app" title="Go Live">

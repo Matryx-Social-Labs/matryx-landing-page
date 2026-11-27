@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { FROM, INBOX, renderEmail } from "@/lib/email";
+import { isHoneypotFilled } from "@/lib/honeypot";
 
 // Simple in-memory rate limiting (for production, use Redis or similar)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
@@ -21,6 +22,7 @@ function checkRateLimit(ip: string): boolean {
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().replace(/[<>]/g, "").slice(0, max) : "");
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SENT = { success: true, message: "Your message has been sent successfully! We'll get back to you soon." };
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,6 +32,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
+    // A bot gets the same answer as a person, so it has nothing to tune against.
+    if (isHoneypotFilled(body)) {
+      console.warn("contact: honeypot filled, nothing sent");
+      return NextResponse.json(SENT, { status: 200 });
+    }
     const name = clean(body.name, 100);
     const email = clean(body.email, 254).toLowerCase();
     const message = clean(body.message, 5000);
@@ -93,7 +100,7 @@ export async function POST(request: NextRequest) {
     const acked = await resend.emails.send({ from: FROM, to: email, replyTo: INBOX, subject: ack.subject, html: ack.html, text: ack.text });
     if (acked.error) console.error("Resend ack error:", acked.error);
 
-    return NextResponse.json({ success: true, message: "Your message has been sent successfully! We'll get back to you soon." }, { status: 200 });
+    return NextResponse.json(SENT, { status: 200 });
   } catch (error) {
     console.error("Contact form error:", error);
     return NextResponse.json({ error: "An unexpected error occurred. Please try again later." }, { status: 500 });
