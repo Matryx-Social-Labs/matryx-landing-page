@@ -18,7 +18,7 @@ Blend'n (also written Blendn) is a mobile app. It shows you events and places in
 - A pseudonym by default ("Cosmic Panda") until you choose to reveal yourself.
 - A conversation opens only when both people have said yes.
 - A chat room scoped to the event; messages are checked automatically as they are sent.
-- Crews: friends go out together, and two crews who like each other at the same event get a room of their own (a Blend).
+- Crews: friends go out together, and two crews who wave at each other at the same event get a room of their own (a Blend).
 - Go Live: be visible at a venue for a time you choose, then you're gone.
 - Strictly 18+.
 

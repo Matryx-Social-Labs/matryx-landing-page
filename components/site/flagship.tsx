@@ -173,7 +173,7 @@ export function RulesBand() {
         </div>
         <div className="grid content-start gap-4">
           <Feature label="In the app" title="Crews and Blends">
-            Go out as a crew of friends. When two crews, or a crew and one person, like each other at the same event, a Blend opens: a room just for
+            Go out as a crew of friends. When two crews, or a crew and one person, wave at each other at the same event, a Blend opens: a room just for
             them, until it closes. Nobody approaches alone.
           </Feature>
           <Feature label="In the app" title="Go Live">

@@ -214,7 +214,7 @@ export default async function PitchPage({ searchParams }: { searchParams: Promis
                 ["Mutual consent opens the conversation", "You never approach someone who hasn't already said yes. Rejection risk: zero."],
                 ["The room", "A chat about the thing you are both at, right now. A reason to speak at all."],
                 ["The board", "“Going alone, looking for somebody to go with.” Nobody walks in alone."],
-                ["Crews and Blends", "Friends go as a crew. Two crews — or a crew and one person — like each other at the same event and a Blend opens: a room for both, until it closes. Nobody approaches alone, nobody is rejected alone."],
+                ["Crews and Blends", "Friends go as a crew. Two crews — or a crew and one person — wave at each other at the same event and a Blend opens: a room for both, until it closes. Nobody approaches alone, nobody is rejected alone."],
                 ["Go Live", "No event on? Be visible at a venue for 20, 45 or 60 minutes, then you're gone."],
               ]}
             />
