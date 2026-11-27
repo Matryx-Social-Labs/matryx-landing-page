@@ -115,7 +115,7 @@ export function OrganizersSection() {
           <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">Running your events is free. Deeper analytics and Venue Pro are paid plans in the dashboard.</p>
           <p className="mt-5 text-sm text-ink-2">
             Own a venue?{" "}
-            <a className="font-bold text-ink underline underline-offset-4" href="https://dashboard.blendn.app/claim">
+            <a className="font-bold text-ink underline underline-offset-4" href="https://organizers.blendn.app/venues">
               Claim it
             </a>{" "}
             and see utilization, ratings and returning organizers.
