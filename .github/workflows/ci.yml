@@ -37,6 +37,8 @@ jobs:
         run: npm run check:redirects
       - name: Pitch rail active section never steps back
         run: npm run check:rail
+      - name: Pitch gate fails closed on production; contact honeypot
+        run: npm run check:gates
 
       - name: Build (same as Vercel)
         # Catches Next.js prerender / type errors before Vercel does. Lint is
