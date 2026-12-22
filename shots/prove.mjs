@@ -220,6 +220,46 @@ if (part === "sections") {
     if (width > 1700) await wide.screenshot({ path: `${out}/home-${width}.jpg`, fullPage: true, type: "jpeg", quality: 80 });
     await wide.close();
   }
+
+  // The menu, then a link in it: the keyboard goes on from the section, not from the menu's button.
+  const phone = await open(`${SITE}/`, WIDTHS[0], still);
+  await phone.getByRole("button", { name: "Open menu" }).click();
+  await phone.locator("dialog a[href='#team']").focus();
+  await phone.keyboard.press("Enter");
+  await phone.waitForTimeout(400);
+  await phone.keyboard.press("Tab");
+  const next = await phone.evaluate(() => ({ inTeam: Boolean(document.activeElement.closest("#team")), at: document.activeElement.outerHTML.slice(0, 120), top: Math.round(document.querySelector("#team").getBoundingClientRect().top) }));
+  check(next.inTeam, `after Menu, Team, the next stop is in the team section (its top at ${next.top} px): ${next.at}`);
+
+  // Text at twice its size with the window as it is, text spacing (WCAG 1.4.12), and forced colours.
+  const overlaps = (pg) => pg.evaluate(() => {
+    const box = (el) => el.getBoundingClientRect();
+    const credit = box(document.querySelector("[data-map] .wrap > p"));
+    return [...document.querySelectorAll("[data-map] h1, [data-map] .wrap > div p, [data-map] .wrap > div a")].filter((el) => { const b = box(el); return b.left < credit.right && b.right > credit.left && b.top < credit.bottom && b.bottom > credit.top; }).map((el) => el.textContent.trim().slice(0, 40));
+  });
+  const past = (pg) => pg.evaluate(() => [document.documentElement.scrollWidth - document.documentElement.clientWidth, [...document.querySelectorAll("header *, main *, footer *")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1 && !el.closest("[aria-hidden=true], [data-map] picture, .window, dialog") && el.checkVisibility()).slice(0, 5).map((el) => `${el.tagName.toLowerCase()} ${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().right)}`)]);
+  for (const [name, size, css] of [
+    ["text-200-1440", [1440, 900], "html { font-size: 200% !important }"],
+    ["text-200-1024", [1024, 768], "html { font-size: 200% !important }"],
+    ["spacing-320", [320, 640], "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-bottom: 2em !important }"],
+  ]) {
+    const pg = await open(`${SITE}/`, size, still);
+    await pg.addStyleTag({ content: css });
+    await walk(pg);
+    await pg.evaluate(() => scrollTo(0, 0));
+    const [over, what] = await past(pg);
+    check(over <= 0 && !what.length, `${name}: ${over} px past the side ${what.join(" | ")}`);
+    const on = await overlaps(pg);
+    check(!on.length, `${name}: the map's credit stands on ${on.join(" | ") || "nothing"}`);
+    await pg.screenshot({ path: `${out}/${name}.jpg`, fullPage: true, type: "jpeg", quality: 80 });
+    await pg.close();
+  }
+  for (const colorScheme of ["light", "dark"]) {
+    const forced = await open(`${SITE}/`, WIDTHS[0], { ...still, forcedColors: "active", colorScheme });
+    await walk(forced);
+    await forced.screenshot({ path: `${out}/forced-${colorScheme}-390.jpg`, fullPage: true, type: "jpeg", quality: 80 });
+    await forced.close();
+  }
 }
 
 if (part === "pictures") {
