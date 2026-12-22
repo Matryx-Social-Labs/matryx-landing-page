@@ -115,6 +115,11 @@ jobs:
         # time — RESEND_API_KEY is read at request time in app/api/contact.
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
 
+      # Merging isn't shipping: the last step looks for this on the live site.
+      # GITHUB_SHA, not HEAD: the re-authoring step above gave HEAD a new sha.
+      - name: Stamp the commit
+        run: echo "$GITHUB_SHA" > public/version.txt
+
       - name: Build with Vercel
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
@@ -124,3 +129,13 @@ jobs:
           echo "Deployed to $url"
           echo "### :rocket: Deployed" >> "$GITHUB_STEP_SUMMARY"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: www.matrixsociallabs.com serves this commit
+        run: |
+          for _ in $(seq 30); do
+            live=$(curl -fsS "https://www.matrixsociallabs.com/version.txt?t=$(date +%s)" || true)
+            [ "$live" = "$GITHUB_SHA" ] && exit 0
+            sleep 10
+          done
+          echo "::error::www.matrixsociallabs.com/version.txt is not $GITHUB_SHA"
+          exit 1
