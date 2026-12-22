@@ -56,17 +56,17 @@ const HOST_TOOLS = [
 
 export function OrganizersSection() {
   return (
-    <section id="organizers" className="wrap py-section">
-      <SectionHeader title="Free. Put a QR code on your screen.">
+    <section id="organizers" className="wrap scroll-mt-12 pb-section">
+      <SectionHeader title="See how many guests connected.">
         <p>
-          <strong>For organizers &amp; venues.</strong> Your attendees came to meet people. Blend’n is how they do it — and how you find out whether they
-          did.
+          <strong>For organizers &amp; venues.</strong> Your guests came to meet people. Blend’n gives them a room to do it in, and shows you how many
+          connections were made. Running your events is free.
         </p>
-        <div className="flex flex-wrap gap-3">
-          <a href="https://dashboard.blendn.app/apply" className="btn btn-ember max-sm:w-full">
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <a href="https://dashboard.blendn.app/apply" className="btn btn-ember">
             List your event
           </a>
-          <a href="https://organizers.blendn.app" className="btn btn-outline text-ink max-sm:w-full">
+          <a href="https://organizers.blendn.app" className="btn btn-outline text-ink">
             How it works for organizers
           </a>
         </div>
@@ -74,14 +74,15 @@ export function OrganizersSection() {
       <div className="mt-18">
         <WindowPair>
           <WindowCard lit={2} title="Connections made.">
-            How many people actually met someone new at your event. Nobody else can measure it.
+            The number of pairs where both guests wanted to talk. It shows once eight people have checked in, so it never points at one person.
           </WindowCard>
           <WindowCard lit={1} title="Everyone in the building.">
-            Live occupancy against your venue’s capacity, across every event running at once, from GPS check-ins rather than bookings.
+            How many people are inside against your venue’s capacity, across every event running at once. It counts check-ins, so a booking that never
+            turned up isn’t in it.
           </WindowCard>
         </WindowPair>
       </div>
-      <ul role="list" className="mt-8 gap-x-12 lg:grid lg:grid-cols-2">
+      <ul role="list" className="two-cols mt-8 gap-y-0">
         {HOST_TOOLS.map((item) => (
           <li key={item} className="border-t border-rule py-3">
             {item}
@@ -89,14 +90,19 @@ export function OrganizersSection() {
         ))}
       </ul>
       <p className="mt-8 text-h3">In the room, your guests go by nicknames.</p>
-      <div className="mt-4 grid max-w-[38rem] gap-4 text-quiet">
-        <p>Running your events is free. Deeper analytics and Venue Pro are paid plans in the dashboard.</p>
+      <div className="two-cols mt-4 gap-y-4 text-quiet">
         <p>
           Own a venue?{" "}
           <a className="link text-ink" href="https://organizers.blendn.app/venues">
             Claim it
           </a>{" "}
-          and see utilization, ratings and returning organizers.
+          and see turn-up, ratings and returning organizers.
+        </p>
+        <p>
+          A person reads every application. For organizers and venues in India. Hosting somewhere else?{" "}
+          <a className="link text-ink" href="#contact">
+            Write to us.
+          </a>
         </p>
       </div>
     </section>
