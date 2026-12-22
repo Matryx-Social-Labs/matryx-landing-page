@@ -262,8 +262,9 @@ jobs:
           serve after 3001 & two=$!
           (
             npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 lighthouse@13.9.1 > tools.log 2>&1
-            sudo node shots/node_modules/playwright/cli.js install-deps chromium >> tools.log 2>&1
-            node shots/node_modules/playwright/cli.js install --only-shell chromium >> tools.log 2>&1
+            # A download that hangs is tried again.
+            for try in 1 2 3; do sudo timeout 90 node shots/node_modules/playwright/cli.js install-deps chromium >> tools.log 2>&1 && break; done
+            for try in 1 2 3; do timeout 60 node shots/node_modules/playwright/cli.js install --only-shell chromium >> tools.log 2>&1 && break; done
           ) & three=$!
           nohup python3 -m http.server 8123 --bind 127.0.0.1 --directory boards > /dev/null 2>&1 &
           for job in $one $two $three; do wait $job || { tail -n 40 *.log; exit 1; }; done

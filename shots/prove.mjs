@@ -369,9 +369,9 @@ if (part === "motion") {
 
   // The form: an error at its field, and one that is ours. No mail can leave: the runner has no key.
   const form = await open(`${SITE}/`, WIDTHS[0]);
-  await form.getByLabel("Name", { exact: true }).fill("Cosmic Panda");
-  await form.getByLabel("Email", { exact: true }).fill("panda@example");
-  await form.getByLabel("Message", { exact: true }).fill("A message that is long enough to send.");
+  await form.getByRole("textbox", { name: "Name", exact: true }).fill("Cosmic Panda");
+  await form.getByRole("textbox", { name: "Email", exact: true }).fill("panda@example");
+  await form.getByRole("textbox", { name: "Message", exact: true }).fill("A message that is long enough to send.");
   await form.getByRole("button", { name: "Send" }).click();
   await form.waitForTimeout(1200);
   const email = await form.evaluate(() => {
@@ -380,12 +380,12 @@ if (part === "motion") {
   });
   check(email[0] === "email" && email[1] === "true" && !!email[2], `a wrong email takes focus with its error: ${email.join(" | ")}`);
   await form.screenshot({ path: `${out}/form-field-390.png` });
-  await form.getByLabel("Email", { exact: true }).fill("panda@example.com");
+  await form.getByRole("textbox", { name: "Email", exact: true }).fill("panda@example.com");
   await form.getByRole("button", { name: "Send" }).click();
   await form.waitForTimeout(1200);
   const said = await form.locator("form [role=status]").textContent();
   check(said.startsWith("That didn’t send."), `what the page says when it cannot send: ${said}`);
-  check((await form.getByLabel("Message", { exact: true }).inputValue()) !== "", "the message is still there after an error");
+  check((await form.getByRole("textbox", { name: "Message", exact: true }).inputValue()) !== "", "the message is still there after an error");
   const box = await form.locator("form [role=status]").boundingBox();
   check(box.y >= 0 && box.y + box.height <= 844, `and it is on the screen (${Math.round(box.y)} to ${Math.round(box.y + box.height)} of 844 px)`);
   await form.screenshot({ path: `${out}/form-failed-390.png` });
