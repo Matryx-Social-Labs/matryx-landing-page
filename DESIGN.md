@@ -132,6 +132,6 @@ Use the official exports only, unchanged: `msl-mark-ink.svg` on paper, `msl-mark
 They keep the look they had, and use these on purpose until they are rebuilt. Nothing new does.
 
 - **Fraunces** (`font-display`) and **JetBrains Mono** (`font-mono`), neither preloaded.
-- **The split stage** (`split-stage.tsx`): paper and night meet at a cut, 56% across, and the headline changes colour where it crosses. The home page's first screen also still uses it, in Manrope, until the map hero takes its place. Under reduced motion the stage stands in its final state, and neither the cut, the seam nor the phone moves.
+- **The split stage** (`split-stage.tsx`): paper and night meet at a cut, 56% across, and the headline changes colour where it crosses. Under reduced motion the stage stands in its final state, and neither the cut, the seam nor the phone moves.
 - **The screen story** (`screen-story.tsx`) and the live phone.
 - `paper-line`, `night-line`, `night-surface` and the coral to pink gradient (`ember-gradient`).

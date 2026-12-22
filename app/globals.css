@@ -382,7 +382,7 @@
 }
 
 /* ------------------------------------------------------------------------
-   Pages not rebuilt yet, and the home page's first screen until its section is.
+   Pages not rebuilt yet.
    ------------------------------------------------------------------------ */
 
 @utility ember-gradient {
@@ -450,19 +450,13 @@
 @media (max-width: 1023px) {
   .stage-timeline {
     --cut-lines: 2;
-    --cut-y: calc(var(--bar, 80px) + 40px + var(--cut-lines) * var(--cut-line, 0.9 * clamp(3.25rem, 8.4vw, 8rem)));
+    --cut-y: calc(120px + var(--cut-lines) * 0.9 * clamp(3.25rem, 8.4vw, 8rem));
   }
   .night-enter { transform: translateY(var(--cut-y)); }
   .night-enter-counter { transform: translateY(calc(-1 * var(--cut-y))); }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
   .stage-timeline { --cut-lines: 1; }
-}
-
-/* The home page's stage has no bar in it, and its headline is text-h1. */
-.stage-home {
-  --bar: 0px;
-  --cut-line: 1.02 * clamp(2.5rem, 1.35rem + 4.2vw, 5rem);
 }
 
 /* The heartbeat seam. pathLength=1 lets one dash draw each segment. */

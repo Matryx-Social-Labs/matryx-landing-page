@@ -5,13 +5,11 @@ import { Hero } from "@/components/site/hero";
 import { SiteNav } from "@/components/site/nav";
 import { AboutSection, ContactSection, ManifestoSection, OrganizersSection, TeamSection, WhereWeAre } from "@/components/site/sections";
 
-// The company speaks on paper, Blend’n lives at night, and the two meet at a hard edge.
+// Night first: the city, then the app. The paper half opens on the company.
 export default function Home() {
   return (
     <>
       <SiteNav />
-      {/* The bar's ground, until the first screen is the map. */}
-      <div className="h-20 bg-night" />
       <main id="main" className="text-body text-pretty">
         <Hero />
         <AboutSection />
