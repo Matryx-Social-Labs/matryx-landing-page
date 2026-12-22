@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ContactForm, ContactFormView, Field } from "@/components/site/forms";
+import { ContactFormView, Field } from "@/components/site/forms";
 import { SiteFooter } from "@/components/site/footer";
 import { MapHero } from "@/components/site/map-hero";
 import { SiteNav } from "@/components/site/nav";
@@ -274,9 +274,11 @@ export default function DesignPage() {
             <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <div>
                 <h2 className="text-h2">Form</h2>
-                <p className="mt-6 text-lede text-quiet">The live form, then the states it passes through.</p>
+                <p className="mt-6 text-lede text-quiet">The form at rest, then the states it passes through. Nothing is sent from this page.</p>
               </div>
-              <ContactForm />
+              <FormState name="At rest">
+                <ContactFormView state={{ status: "idle" }} />
+              </FormState>
             </div>
             {/* Pictures of the states: inert, so none of them can be sent. */}
             <div className="grid gap-12 lg:grid-cols-2">

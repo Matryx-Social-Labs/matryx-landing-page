@@ -3,8 +3,9 @@
 Derived from what ships: `app/globals.css` (the tokens), `components/site/` (the parts),
 the brand exports in `brand/exports/` and `brand/email-signature/`. Every part in every
 state is on one page, `/design` (no page links to it and search engines are told to leave
-it out). What a machine can hold of this file is held by `npm run check:design`, on every
-pull request. If this file and the code disagree, fix whichever one is wrong.
+it out). It shows the form’s parts and sends nothing. What a machine can hold of this file is
+held by `npm run check:design`, on every pull request. If this file and the code disagree, fix
+whichever one is wrong.
 
 **The idea: lit windows.** The city at night is the picture, and only the windows where
 something is on are lit. The company speaks on paper, by day.
