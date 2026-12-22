@@ -250,6 +250,8 @@ if (part === "sections") {
     await pg.evaluate(() => scrollTo(0, 0));
     const [over, what] = await past(pg);
     check(over <= 0 && !what.length, `${name}: ${over} px past the side ${what.join(" | ")}`);
+    const edge = await pg.evaluate(() => Math.min(...[...document.querySelectorAll("#blendn li h3")].map((el) => el.getBoundingClientRect().left)));
+    check(edge >= 16, `${name}: the words under the windows start ${Math.round(edge)} px from the edge`);
     const on = await overlaps(pg);
     check(!on.length, `${name}: the map's credit stands on ${on.join(" | ") || "nothing"}`);
     await pg.screenshot({ path: `${out}/${name}.jpg`, fullPage: true, type: "jpeg", quality: 80 });
