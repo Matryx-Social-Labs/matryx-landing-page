@@ -85,10 +85,10 @@ All in `components/site/`.
 
 ### The map
 
-The hero's map is a still (`public/map/`, 960, 1920 and 2880 px, AVIF with one WebP), never live tiles. It shows central Bengaluru with two invented events, drawn once by the map code of the live phone.
+The hero's map is a still (`public/map/`, AVIF with one WebP), never live tiles: a square of 960, 1920 and 2880 px, and for a screen under 1024 px the part of it that shows there, 900 and 1536 px. The page preloads the one it will use, because the map is the largest thing on the first screen. It shows central Bengaluru with two invented events, drawn once by the map code of the live phone.
 
 - **Credit.** The data is OpenStreetMap's (ODbL), through OpenFreeMap and the OpenMapTiles schema. `MapHero` draws the credit itself: "The events on the map are invented. Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors", all three names linked, 15 px. The footer repeats it.
-- **Draw it again** only when the scene changes, once for each size, by hand on a CI runner. Never on a schedule, and never in the deploy.
+- **Draw it again** only when the scene changes, once for each size, by hand on a CI runner. The smaller files are cut from that drawing, not drawn again. Never on a schedule, and never in the deploy.
 
 ### The app's screens
 

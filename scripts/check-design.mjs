@@ -127,10 +127,16 @@ check(!/href="\/design/.test(pages[HOME]), `${HOME}: links to the component page
 const sitemap = read(".next/server/app/sitemap.xml.body");
 check(sitemap.includes("<urlset") && !sitemap.includes("/design"), "the sitemap is not built, or lists the component page");
 
-// The hero map: our own still, three sizes, with its credit (ODbL, OpenFreeMap, OpenMapTiles).
+// The hero map: our own still, in the sizes a screen needs, asked for early, with its credit (ODbL, OpenFreeMap, OpenMapTiles).
 const map = pages[PARTS].match(/<section\b[^>]*data-map[\s\S]*?<\/section>/)?.[0] ?? "";
 check(map, `${PARTS}: no map frame`);
-for (const width of [960, 1920, 2880]) check(new RegExp(`/map/[\\w-]+-${width}\\.avif ${width}w`).test(map), `${PARTS}: the map has no ${width} px file`);
+for (const width of [900, 1536, 960, 1920, 2880]) check(new RegExp(`/map/[\\w-]+-${width}\\.avif ${width}w`).test(map), `${PARTS}: the map has no ${width} px file`);
+const attribute = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1];
+const early = [...pages[PARTS].matchAll(/<link\b[^>]*as="image"[^>]*>/g)].map((m) => m[0]);
+for (const [source] of map.matchAll(/<source\b[^>]*>/g)) {
+  const same = early.find((link) => attribute(link, "imagesrcset") === attribute(source, "srcset") && attribute(link, "imagesizes") === attribute(source, "sizes") && attribute(link, "media") === attribute(source, "media"));
+  check(same && /fetchpriority="high"/i.test(same), `${PARTS}: the map's files for ${attribute(source, "media")} are not preloaded, or not with the same sizes`);
+}
 for (const [, file] of map.matchAll(/(\/map\/[\w.-]+)/g)) check(existsSync(`public${file}`), `public${file}: not there`);
 for (const credit of ["https://openfreemap.org", "https://www.openmaptiles.org/", "https://www.openstreetmap.org/copyright"]) check(map.includes(`href="${credit}"`), `${PARTS}: the map does not credit ${credit}`);
 

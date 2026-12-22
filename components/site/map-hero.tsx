@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 
+// The map is the largest thing on the first screen, so the page asks for it before
+// anything else, and a small screen asks only for the part it shows (84% by 64% of the square).
 const MAP = "/map/bengaluru";
+const FILES = [
+  { media: "(width < 64rem)", srcSet: `${MAP}-phone-900.avif 900w, ${MAP}-phone-1536.avif 1536w`, sizes: "max(100vw, 31.5rem)" },
+  { media: "(width >= 64rem)", srcSet: `${MAP}-960.avif 960w, ${MAP}-1920.avif 1920w, ${MAP}-2880.avif 2880w`, sizes: "60rem" },
+];
 
 /** Who made the map's data. It stands wherever the map does, and all three names are links (ODbL, OpenFreeMap, OpenMapTiles). */
 export function MapCredit() {
@@ -30,23 +37,21 @@ export function MapCredit() {
  * without it.
  */
 export function MapHero({ label, children }: { label: string; children: ReactNode }) {
+  for (const { media, srcSet, sizes } of FILES) preload(`${MAP}-960.avif`, { as: "image", type: "image/avif", media, imageSrcSet: srcSet, imageSizes: sizes, fetchPriority: "high" });
   return (
     <section data-map aria-label={label} className="relative grid overflow-clip bg-night text-night-text lg:min-h-[clamp(42rem,100svh,58rem)] lg:items-end">
       <div className="relative h-[max(24rem,62.5vw)] overflow-clip lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[min(56vw,60rem)]">
         <picture>
-          <source
-            type="image/avif"
-            srcSet={`${MAP}-960.avif 960w, ${MAP}-1920.avif 1920w, ${MAP}-2880.avif 2880w`}
-            sizes="(min-width: 64rem) 60rem, max(119vw, 37.75rem)"
-          />
-          {/* On a phone the map is wider than the screen, so the two lit events stay readable. */}
+          {FILES.map((file) => (
+            <source key={file.media} type="image/avif" {...file} />
+          ))}
           <img
             src={`${MAP}-960.webp`}
             alt="A map of central Bengaluru at night. The buildings where something is on are lit. The events are invented."
             width={960}
             height={960}
             fetchPriority="high"
-            className="absolute top-[53%] left-1/2 w-[max(119%,37.75rem)] max-w-none -translate-1/2 lg:inset-0 lg:h-full lg:w-full lg:translate-none lg:object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         </picture>
         <div className="dusk" />
