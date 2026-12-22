@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteNav } from "@/components/site/nav";
 
@@ -13,15 +14,15 @@ export default function NotFound() {
           <h1 className="text-balance text-h1">This page isn’t here.</h1>
           <p className="text-lede text-quiet">The link may be old, or the page may have moved.</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:w-full">
-            <a href="/" className="btn btn-ember max-sm:w-full">
+            <Link href="/" className="btn btn-ember max-sm:w-full">
               Go to the home page
-            </a>
-            <a href="/#blendn" className="btn btn-outline max-sm:w-full">
+            </Link>
+            <Link href="/#blendn" className="btn btn-outline max-sm:w-full">
               See Blend’n
-            </a>
-            <a href="/#contact" className="btn btn-outline max-sm:w-full">
+            </Link>
+            <Link href="/#contact" className="btn btn-outline max-sm:w-full">
               Write to us
-            </a>
+            </Link>
           </div>
         </div>
       </main>
