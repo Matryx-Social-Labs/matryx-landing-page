@@ -158,3 +158,14 @@ ${spec.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacit
 
   return { subject: spec.subject, html, text };
 }
+
+/** What we send back to everyone who writes to us: the same words each time. */
+export const acknowledgement = () =>
+  renderEmail({
+    subject: "Thanks, we got your message.",
+    kicker: "Matrix Social Labs",
+    preheader: "We read every message ourselves and will write back soon.",
+    paragraphs: ["Thanks for writing to us. One of the three of us reads every message and we’ll reply from this address, usually within a couple of days."],
+    cta: { label: "See what we’re building", href: `${SITE}/#blendn` },
+    footnote: "If you need to add anything, just reply to this email.",
+  });
