@@ -4,7 +4,7 @@
  * ±120 pt on `pop` and meet, three hearts arc across, their face bumps to 1.08
  * and settles on `snap`), then the DM with the reveal bar (ds/RevealBar) and the
  * opener (lib/matchOpener), then both shown: the bar goes, the faces become
- * people (invented monograms), "You see each other".
+ * people (invented initials), "You see each other".
  *
  * Scroll-scrubbed; every move is one of the app's springs read as a curve
  * (`springCurve`), so it keeps the app's feel and reverses with the scroll.
@@ -15,15 +15,15 @@ import { useState } from 'react'
 
 import { MATCH, OPENER_TITLE, openerBody } from './app-source/copy'
 import { COLOR, font, GRADIENT, ICON, span, springCurve } from './ds'
-import { Creature, Monogram } from './parts'
+import { Creature, Initial } from './parts'
 
 const pop = springCurve('pop')
 const snap = springCurve('snap')
 const settle = springCurve('settle')
 
-/** Invented people: a pseudonym each (the app's words), and the name and initial they reveal. */
-const YOU = { pseudonym: 'Golden Lynx', name: 'You', initial: 'A', palette: 6 }
-const THEM = { pseudonym: 'Velvet Heron', name: 'Mira', initial: 'M', palette: 3 }
+/** Invented people: a pseudonym each (the app's words), and the name they reveal; of yours only the initial shows. */
+const YOU = { pseudonym: 'Golden Lynx', name: 'A' }
+const THEM = { pseudonym: 'Velvet Heron', name: 'Mira' }
 const ROOM = ['Cosmic Panda', 'Velvet Heron', 'Amber Fox', 'Silent Otter', 'Lunar Owl', 'Swift Koala']
 const REASONS = ['Here 40 min', 'Both into jazz', 'Both into vinyl', 'Here 1 hr', 'Both into comedy', 'Here 20 min']
 const LIKED = 1
@@ -139,7 +139,7 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
               <Creature pseudonym={THEM.pseudonym} size={36} />
             </motion.span>
             <motion.span style={{ opacity: revealed }}>
-              <Monogram initial={THEM.initial} palette={THEM.palette} size={36} />
+              <Initial name={THEM.name} size={36} />
             </motion.span>
           </span>
           <span className="lp-dm-who">
@@ -186,8 +186,8 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
           <span className="lp-opener-faces">
             {shown ? (
               <>
-                <Monogram initial={YOU.initial} palette={YOU.palette} size={40} ring={COLOR.surface} />
-                <Monogram initial={THEM.initial} palette={THEM.palette} size={40} ring={COLOR.surface} />
+                <Initial name={YOU.name} size={40} ring={COLOR.surface} />
+                <Initial name={THEM.name} size={40} ring={COLOR.surface} />
               </>
             ) : (
               <>

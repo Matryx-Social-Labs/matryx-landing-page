@@ -160,7 +160,7 @@ export function RoomScreen({ progress, reduced, onSend }: { progress: MotionValu
 
       <div className="lp-glass lp-room-bar" aria-hidden="true">
         <ChevronLeft size={ICON.nav} strokeWidth={ICON.stroke} color={COLOR.textPrimary} />
-        <span className="lp-room-thumb" style={{ background: plate(ROOM.plate) }} />
+        <span className="lp-room-thumb" style={{ background: plate(ROOM.plate, ROOM.cover) }} />
         <span className="lp-room-title" style={font('bodyStrong', COLOR.textPrimary)}>
           {ROOM.title}
         </span>
