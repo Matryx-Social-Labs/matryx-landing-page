@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
-import { FROM, INBOX, renderEmail } from "@/lib/email";
+import { FROM, INBOX, acknowledgement, renderEmail } from "@/lib/email";
 import { isHoneypotFilled } from "@/lib/honeypot";
 
 // Simple in-memory rate limiting (for production, use Redis or similar)
@@ -26,12 +26,16 @@ const SENT = { success: true, message: "Your message has been sent successfully!
 
 export async function POST(request: NextRequest) {
   try {
+    if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+      return NextResponse.json({ error: "The contact route takes JSON only." }, { status: 415 });
+    }
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || request.headers.get("x-real-ip") || "unknown";
     if (!checkRateLimit(ip)) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (body === null) return NextResponse.json({ error: "The body is not a JSON object." }, { status: 400 });
     // A bot gets the same answer as a person, so it has nothing to tune against.
     if (isHoneypotFilled(body)) {
       console.warn("contact: honeypot filled, nothing sent");
@@ -85,18 +89,7 @@ export async function POST(request: NextRequest) {
 
     // The acknowledgement is best-effort: the message is already in the inbox,
     // so a failure here is logged, not surfaced.
-    const ack = renderEmail({
-      subject: `Thanks, ${name.split(" ")[0]} — we got your message.`,
-      kicker: "Matrix Social Labs",
-      preheader: "We read every message ourselves and will write back soon.",
-      paragraphs: [
-        "Thanks for writing to us. One of the three of us reads every message and we’ll reply from this address, usually within a couple of days.",
-        "For reference, here’s what you sent:",
-      ],
-      rows: [["Your message", message]],
-      cta: { label: "See what we’re building", href: "https://www.matrixsociallabs.com/#blendn" },
-      footnote: "If you need to add anything, just reply to this email.",
-    });
+    const ack = acknowledgement();
     const acked = await resend.emails.send({ from: FROM, to: email, replyTo: INBOX, subject: ack.subject, html: ack.html, text: ack.text });
     if (acked.error) console.error("Resend ack error:", acked.error);
 

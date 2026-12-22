@@ -39,6 +39,8 @@ jobs:
         run: npm run check:rail
       - name: Pitch gate fails closed on production; contact honeypot
         run: npm run check:gates
+      - name: The acknowledgement mail no longer repeats the message; the contact route takes JSON only
+        run: npm run check:contact
 
       - name: Build (same as Vercel)
         # Catches Next.js prerender / type errors before Vercel does. Lint is

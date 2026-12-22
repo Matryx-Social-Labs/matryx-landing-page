@@ -14,7 +14,8 @@
     "sync:live-phone": "node scripts/sync-live-phone.mjs",
     "check:copy": "node scripts/check-copy.mjs",
     "check:design": "node scripts/check-design.mjs",
-    "check:gates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-gates.mjs"
+    "check:gates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-gates.mjs",
+    "check:contact": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contact.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
