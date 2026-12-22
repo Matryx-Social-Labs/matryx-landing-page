@@ -37,6 +37,19 @@ async function scrollThrough() {
   };
 }
 
+// A board must be drawn in its own fonts. Loads every face that a board, or a page framed in it, declares, and lists the ones that fail.
+async function missingFonts(page) {
+  const perFrame = await Promise.all(
+    page.frames().map((frame) =>
+      frame.evaluate(async () => {
+        await Promise.all([...document.fonts].map((font) => font.load().catch(() => {})));
+        return [...document.fonts].filter((font) => font.status !== "loaded").map((font) => font.family);
+      }),
+    ),
+  );
+  return [...new Set(perFrame.flat())];
+}
+
 // Runs in the page. A section is an outermost section, article, header or footer.
 // A page whose <main> holds fewer than two of them is a document: <main> is one section.
 function markSections() {
@@ -90,6 +103,8 @@ async function shootPage(browser, url, { width, height, dpr }) {
     const status = (await page.goto(url, { timeout: 45_000 })).status();
     if (status >= 400 && !url.endsWith(NOT_FOUND)) throw new Error(`HTTP ${status}`);
     const seen = await page.evaluate(scrollThrough);
+    const missing = url.startsWith(BOARDS) ? await missingFonts(page) : [];
+    if (missing.length) throw new Error(`fonts not loaded: ${missing.join(", ")}`);
     const fullRect = await page.evaluate(markSections);
     await page.waitForTimeout(SETTLE_MS);
 

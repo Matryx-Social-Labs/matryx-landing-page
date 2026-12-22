@@ -2,27 +2,27 @@
 # Left out (they need a token or an id): www.blendn.app/f/:token, /e/:id, /event/:id,
 # /v/:id, /c/:token, /api/og/*; organizers.blendn.app/apply is a redirect to the dashboard.
 https://www.matrixsociallabs.com/
-https://www.blendn.app/
-https://www.blendn.app/privacy
-https://www.blendn.app/community-guidelines
-https://www.blendn.app/delete-account
-https://www.blendn.app/terms
-https://www.blendn.app/help
-https://www.blendn.app/safety
-https://www.blendn.app/no-such-page
-https://organizers.blendn.app/
-https://organizers.blendn.app/venues
-https://organizers.blendn.app/guides
-https://organizers.blendn.app/guides/compared-to-event-management-software
-https://organizers.blendn.app/guides/verify-event-attendance-without-scanners
-https://organizers.blendn.app/guides/post-event-survey-response-rates
-https://organizers.blendn.app/guides/event-geofencing-circle-or-polygon
-https://organizers.blendn.app/guides/when-a-room-is-over-capacity
-https://organizers.blendn.app/docs
-https://organizers.blendn.app/docs/what-blendn-does
-https://organizers.blendn.app/docs/applying-for-access
-https://organizers.blendn.app/docs/setting-up-your-first-event
-https://organizers.blendn.app/docs/adding-your-team
-https://organizers.blendn.app/docs/during-the-event
-https://organizers.blendn.app/docs/after-the-event
-https://organizers.blendn.app/no-such-page
+# https://www.blendn.app/
+# https://www.blendn.app/privacy
+# https://www.blendn.app/community-guidelines
+# https://www.blendn.app/delete-account
+# https://www.blendn.app/terms
+# https://www.blendn.app/help
+# https://www.blendn.app/safety
+# https://www.blendn.app/no-such-page
+# https://organizers.blendn.app/
+# https://organizers.blendn.app/venues
+# https://organizers.blendn.app/guides
+# https://organizers.blendn.app/guides/compared-to-event-management-software
+# https://organizers.blendn.app/guides/verify-event-attendance-without-scanners
+# https://organizers.blendn.app/guides/post-event-survey-response-rates
+# https://organizers.blendn.app/guides/event-geofencing-circle-or-polygon
+# https://organizers.blendn.app/guides/when-a-room-is-over-capacity
+# https://organizers.blendn.app/docs
+# https://organizers.blendn.app/docs/what-blendn-does
+# https://organizers.blendn.app/docs/applying-for-access
+# https://organizers.blendn.app/docs/setting-up-your-first-event
+# https://organizers.blendn.app/docs/adding-your-team
+# https://organizers.blendn.app/docs/during-the-event
+# https://organizers.blendn.app/docs/after-the-event
+# https://organizers.blendn.app/no-such-page

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board, direction 1: Day into night</title>
+<meta name="description" content="Design board for a company home page.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f1e8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M16%2082%20V20%20L34%2050%20H41%20L46%2030%20L52%2074%20L57%2050%20H66%20L84%2020%20V82%22%20fill%3D%22none%22%20stroke%3D%22%23E4572E%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<style>
+@font-face{font-family:Fraunces;src:url(fonts/fraunces-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+
+:root{
+  --paper:#f6f1e8;--paper-2:#ede6da;--ink:#14110e;--ink-2:#5c544b;--edge:#766b5f;--rule:rgb(20 17 14/.24);
+  --field:#fffdf9;--night:#0f0e0e;--night-2:#1c1a1a;--night-surface:#272525;--on-night:#fff;--on-night-2:#aeaaaa;--night-edge:#8a8585;--night-rule:rgb(255 255 255/.26);
+  --ember:#e4572e;--ember-deep:#b23e1c;--ember-lit:#ff906d;
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;--s7:3rem;--s8:4.5rem;--s9:clamp(4.5rem,9vw,8rem);
+  --gut:clamp(1.25rem,5vw,4rem);--wrap:75rem;--left:max(var(--gut),calc((100vw - var(--wrap))/2));
+  --t-body:1.0625rem;--t-lede:clamp(1.125rem,1rem + .4vw,1.25rem);--t-small:.9375rem;--t-legal:.875rem;
+  --ease:cubic-bezier(.16,1,.3,1);--quick:160ms;--calm:320ms;
+  --text:Manrope,system-ui,sans-serif;--map:url(img/poster-map.webp);
+  accent-color:var(--ember);color-scheme:light
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--s6)}
+body{margin:0;min-width:320px;background:var(--paper);color:var(--ink);font:500 var(--t-body)/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0;border:0}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+ul,ol{list-style:none}
+img,svg{display:block}
+img{max-width:100%;height:auto}
+strong{font-weight:700}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.25em}
+a:hover{text-decoration-thickness:2px}
+::selection{background:var(--ember);color:var(--ink)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:2px}
+input,textarea{caret-color:var(--ember-deep)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(100% - 2*var(--gut),var(--wrap));margin-inline:auto}
+.sec{padding-block:var(--s9)}
+.night{background:var(--night);color:var(--on-night)}
+.lede{font-size:var(--t-lede);line-height:1.6;color:var(--ink-2);max-width:38rem}
+.lede strong{color:var(--ink)}
+.night .lede{color:var(--on-night-2)}
+.night .lede strong{color:var(--on-night)}
+.cap,.status{font-size:var(--t-small);color:var(--ink-2)}
+.night .cap,.night .status{color:var(--on-night-2)}
+.skip{position:absolute;left:var(--gut);top:-6rem;z-index:20;padding:.75rem 1.25rem;background:var(--ink);color:var(--paper);font-weight:700}
+.skip:focus{top:var(--s3)}
+
+/* buttons: one solid, one lined, one quiet */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.25rem;padding:.75rem 1.5rem;border:1px solid transparent;border-radius:var(--r-btn);font-family:inherit;font-weight:700;font-size:1rem;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;transition:background-color var(--quick),transform var(--quick) var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn--main{background:var(--ember);color:var(--ink)}
+.btn--main:hover{background:var(--ember-lit)}
+.btn--main:focus-visible{outline-color:var(--ink)}
+.night .btn--main:focus-visible{outline-color:var(--on-night)}
+.btn--line{border-color:var(--edge)}
+.btn--line:hover{background:var(--paper-2)}
+.night .btn--line{border-color:var(--night-edge)}
+.btn--small{min-height:2.75rem;padding:.5rem 1.125rem;font-size:var(--t-small)}
+.quiet{display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5)}
+.ico{flex:none}
+@media(max-width:39.99rem){.hero .acts{gap:var(--s3)}.hero .btn{flex:1 1 100%}}
+
+/* bar */
+.bar{position:absolute;inset:0 0 auto;z-index:10}
+.bar__in{display:flex;align-items:center;gap:var(--s5);height:5rem}
+.brand{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;color:inherit;text-decoration:none}
+.brand__name{font-size:.875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.bar__nav,.bar__cta{display:none}
+.bar__nav a{display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem;font-size:var(--t-small);font-weight:700;text-decoration:none;white-space:nowrap}
+.bar__nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.near,.far{display:flex;gap:1.375rem}
+.menu{margin-left:auto}
+.menu summary{display:grid;place-items:center;width:3rem;height:3rem;margin-right:-.75rem;cursor:pointer;list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.menu:not([open]) :is(.menu__x,.menu__close),.menu[open] :is(.menu__bars,.menu__open){display:none}
+.menu nav{position:absolute;inset:5rem 0 auto;display:grid;gap:var(--s5);padding:var(--s5) var(--gut) var(--s6);background:var(--night);color:var(--on-night)}
+.menu li a{display:flex;align-items:center;gap:.5rem;min-height:3.25rem;border-bottom:1px solid var(--night-rule);font-size:1.25rem;font-weight:700;text-decoration:none}
+@media(max-width:23.99rem){.brand__name{font-size:.75rem;letter-spacing:.05em}.bar__in{gap:var(--s3)}}
+@media(min-width:64rem){.bar__nav{display:flex;flex:1;gap:1.375rem}.bar__cta{display:inline-flex}.menu{display:none}}
+@media(min-width:64rem) and (max-width:79.99rem){.brand__name{display:none}}
+
+.co{font-weight:700;font-size:1rem;line-height:1.4}
+
+/* the pulse */
+.pulse{display:flex;align-items:center;height:60px;color:var(--ink)}
+.pulse i{height:2px;background:currentColor;flex:1}
+.pulse svg{width:160px;height:60px;flex:none;overflow:visible}
+.pulse path{fill:none;stroke:var(--ember);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+
+/* the phone: 402 x 874 points, drawn at any width */
+.phone{width:var(--w);aspect-ratio:9/19.5;flex:none;position:relative;overflow:hidden;border:calc(var(--w)*.024) solid var(--night-surface);border-radius:calc(var(--w)*.15);background:#0d0c0c;color:#fff;box-shadow:0 0 0 1px rgb(255 255 255/.16);container-type:inline-size;font-family:var(--text)}
+.scr{--u:calc(100cqw/402);position:absolute;inset:0;font-size:calc(16*var(--u));line-height:1.35;font-weight:500}
+.scr::before{content:"";position:absolute;z-index:2;top:calc(12*var(--u));left:50%;width:calc(118*var(--u));height:calc(34*var(--u));margin-left:calc(-59*var(--u));border-radius:99px;background:#000}
+.scr small{display:block;font-size:calc(15*var(--u));color:#b3aead}
+.scr strong{display:block;font-weight:700;font-size:calc(34*var(--u));line-height:1.1;letter-spacing:-.02em}
+.scr--map{background:var(--map) 50% 30%/cover}
+.sheet{position:absolute;inset:auto calc(12*var(--u)) calc(20*var(--u));display:grid;gap:calc(4*var(--u));padding:calc(20*var(--u));border-radius:calc(28*var(--u));background:#242121}
+.sheet b{font-size:calc(20*var(--u))}
+.scr .live{color:#ff906d;font-weight:700}
+.scr--in{background:linear-gradient(rgb(13 12 12/.5),rgb(13 12 12/.72)),var(--map) 50% 30%/cover}
+.pass{position:absolute;inset:auto calc(12*var(--u)) calc(20*var(--u));display:grid;gap:calc(12*var(--u));padding:calc(28*var(--u)) calc(24*var(--u)) calc(24*var(--u));border-radius:calc(32*var(--u));background:linear-gradient(90deg,#ff906d,#ff6d8d);color:#14110e}
+.pass small{color:#14110e;font-weight:700}
+.pass strong{font-size:calc(52*var(--u))}
+.who{display:flex;align-items:center;gap:calc(10*var(--u));margin-top:calc(40*var(--u));padding:calc(10*var(--u));border-radius:99px;background:#0d0c0c;color:#fff;font-weight:700}
+.scr--room{padding:calc(76*var(--u)) calc(20*var(--u)) 0}
+.faces{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--u));margin-top:calc(24*var(--u))}
+.face{display:grid;justify-items:center;gap:calc(4*var(--u));padding:calc(22*var(--u)) calc(6*var(--u)) calc(18*var(--u));border-radius:calc(24*var(--u));background:#242121;text-align:center}
+.face .disc{margin-bottom:calc(8*var(--u))}
+.scr--wave{display:grid;align-content:center;justify-items:center;gap:calc(14*var(--u));text-align:center}
+.pair{display:flex;margin-bottom:calc(14*var(--u))}
+.pair .disc+.disc{margin-left:calc(-14*var(--u))}
+.scr em{margin-top:calc(16*var(--u));padding:calc(15*var(--u)) calc(56*var(--u));border-radius:99px;background:linear-gradient(90deg,#ff906d,#ff6d8d);color:#14110e;font-style:normal;font-weight:700}
+.disc{display:grid;place-items:center;width:calc(72*var(--u));height:calc(72*var(--u));border-radius:50%;background:linear-gradient(135deg,var(--h));color:#fff;font-weight:700;font-size:calc(24*var(--u))}
+.disc--s{width:calc(40*var(--u));height:calc(40*var(--u));font-size:calc(14*var(--u))}
+.disc--l{width:calc(124*var(--u));height:calc(124*var(--u));font-size:calc(40*var(--u));box-shadow:0 0 0 calc(5*var(--u)) #0d0c0c}
+.disc--p{width:2.75rem;height:2.75rem;font-size:.9375rem}
+.crop{display:flex;justify-content:center;overflow:hidden}
+.crop--start{align-items:flex-start}.crop--end{align-items:flex-end}.crop--mid{align-items:center}
+
+/* a portrait: --cut source pixels wide from --x, --y, in a 4 by 5 frame, so the three heads match */
+.portrait{position:relative;overflow:hidden;width:100%;aspect-ratio:4/5}
+.portrait img{position:absolute;max-width:none;width:calc(100%*var(--iw)/var(--cut));left:calc(-100%*var(--x)/var(--cut));top:calc(-80%*var(--y)/var(--cut))}
+
+/* fields */
+.form{display:grid;gap:var(--s5)}
+.field{display:grid;gap:var(--s2)}
+.field label{font-weight:700;font-size:var(--t-small)}
+.field :is(input,textarea){width:100%;min-height:3.25rem;padding:.75rem 1rem;border:1px solid var(--edge);border-radius:var(--r-field);background:var(--field);color:var(--ink);font:500 1rem/1.5 var(--text);resize:vertical}
+.field :is(input,textarea):hover{border-color:var(--ink)}
+.field :is(input,textarea):focus-visible{outline-color:var(--ink);outline-offset:1px}
+.field ::placeholder{color:var(--ink-2);opacity:1}
+.form__foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4) var(--s5);font-size:var(--t-small);color:var(--ink-2)}
+.form__foot span{flex:1 1 16rem}
+.form__said:empty{display:none}
+.form__said{font-weight:700}
+@media(min-width:40rem){.form{grid-template-columns:1fr 1fr}.field--wide,.form__foot,.form__said{grid-column:1/-1}}
+
+/* faq */
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:var(--s5);min-height:4rem;padding-block:var(--s3);font-weight:700;font-size:1.125rem;line-height:1.35;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{flex:none}
+.faq path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.faq [open] .faq__v{display:none}
+.faq details p{max-width:42rem;padding-bottom:var(--s5);color:var(--ink-2)}
+
+/* foot */
+.foot{background:var(--night);color:var(--on-night);padding-block:var(--s8) var(--s6)}
+.foot__top{display:grid;gap:var(--s7)}
+.foot__brand p{margin-top:var(--s4);max-width:22rem;color:var(--on-night-2)}
+.foot__nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:var(--s6) var(--s5)}
+.foot__nav h2{font:700 var(--t-body)/1.5 var(--text);letter-spacing:0}
+.foot__nav a{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--on-night-2);text-decoration:none}
+.foot__nav a:hover{color:var(--on-night);text-decoration:underline}
+.foot__legal{margin-top:var(--s7);max-width:62rem;font-size:var(--t-legal);line-height:1.6;color:var(--on-night-2)}
+.foot__legal+.foot__legal{margin-top:var(--s2)}
+@media(min-width:64rem){.foot__top{grid-template-columns:5fr 7fr}}
+html.reduced :is(*,*::before,*::after){animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Direction 1, Day into night, finished. The cut is the layout: it stands at 56%, twice. */
+:root{--display:Fraunces,Georgia,serif;--r-btn:999px;--r-field:.5rem;--cut:56%;--slow:760ms}
+h1,h2,.h1,.say{font-family:var(--display);font-weight:600;letter-spacing:-.02em}
+.h1{font-size:clamp(2.75rem,13.3vw,4.5rem);line-height:1.1;letter-spacing:-.025em}
+h2{font-size:clamp(2.25rem,1.4rem + 2.9vw,4rem);line-height:1.05}
+h3{font-size:1.25rem;line-height:1.35;font-weight:700}
+.two{display:grid;gap:var(--s6)}
+.stack>*+*{margin-top:var(--s5)}
+
+/* hero. On a phone the night starts under the headline's last line, which the markup names, so no letter is cut. */
+.hero{position:relative;isolation:isolate;padding-top:5rem;overflow:clip}
+.hero__text{display:grid;justify-items:start;gap:var(--s5);padding-block:var(--s6)}
+.last{display:block;color:var(--on-night)}
+.last::before{content:"";position:absolute;z-index:-1;left:0;margin-top:.11em;width:100%;height:200rem;background:var(--night)}
+.hero .lede{color:var(--on-night-2)}
+.hero .btn--line{border-color:var(--night-edge);color:var(--on-night)}
+.hero .btn--line:hover{background:var(--night-2)}
+.hero .btn:focus-visible{outline-color:var(--on-night)}
+.hero__night{display:none}
+.hero__stage{position:relative;padding-bottom:30px}
+.hero__stage .pulse{position:absolute;inset:auto 0 0;color:var(--on-night)}
+.hero__stage .pulse i:first-child{flex:0 0 0}
+.hero__stage .phone{--w:14rem;margin:0 auto}
+.hero__cap{padding:var(--s4) var(--gut) var(--s6);color:var(--on-night-2)}
+@media(max-width:63.99rem){.hero__stage .pulse svg{width:90px;height:34px}}
+@media(min-width:64rem){
+  .hero{--base:6.5rem;--pw:clamp(12.5rem,min(20.5vw,calc((100svh - 14rem)/2.17)),18.5rem);min-height:clamp(43rem,100svh,56rem)}
+  .far,.bar__cta:focus-visible{color:var(--on-night)}
+  .far{margin-left:auto}
+  .bar__cta:focus-visible{outline-color:var(--on-night);color:var(--ink)}
+  .last{display:inline;color:inherit}
+  .last::before{content:none}
+  .hero .lede{color:var(--ink-2)}
+  .hero .btn--line{border-color:var(--edge);color:var(--ink)}
+  .hero .btn--line:hover{background:var(--paper-2)}
+  .hero .btn:focus-visible{outline-color:var(--ink)}
+  .hero__text{padding-block:clamp(2rem,9svh,5.5rem) calc(var(--base) + 3rem)}
+  .hero__text>*{max-width:min(34rem,calc(56vw - var(--left) - 2.5rem))}
+  .hero .h1{font-size:min(8.4vw,7.5rem);line-height:.95;max-width:calc(100vw - 2*var(--left) - var(--pw) - 2.5rem)}
+  .hero__night{display:block;position:absolute;inset:0;padding-top:5rem;background:var(--night);color:var(--on-night);clip-path:inset(0 0 0 var(--cut));pointer-events:none}
+  .hero__night .co{visibility:hidden}
+  .hero__stage{position:static;padding:0}
+  .hero__stage .pulse{inset:auto 0 calc(var(--base) - 30px);color:var(--ink)}
+  .hero__stage .pulse i:first-child{flex:0 0 calc(var(--cut) - 80px)}
+  .hero__stage .pulse i:last-child{background:var(--on-night)}
+  .hero__stage .phone{--w:var(--pw);position:absolute;right:var(--left);bottom:var(--base)}
+  .hero__cap{position:absolute;right:var(--left);bottom:1.25rem;width:21rem;padding:0;text-align:right}
+}
+
+/* about: rows, no cards */
+.rows{border-top:1px solid var(--rule)}
+.rows li{display:grid;gap:var(--s2);padding-block:var(--s5);border-bottom:1px solid var(--rule)}
+.rows p{color:var(--ink-2)}
+.night .rows,.night .rows li{border-color:var(--night-rule)}
+.night .rows p{color:var(--on-night-2)}
+@media(min-width:64rem){.two{grid-template-columns:5fr 7fr;gap:var(--s7) var(--s8)}.rows li{grid-template-columns:4fr 6fr;gap:var(--s5);align-items:baseline}}
+.about .rows{margin-top:var(--s7)}
+
+/* dusk: the belief, half in day and half in night; night takes the page as it is read */
+.dusk{display:grid;min-height:min(78svh,44rem)}
+.dusk>div{grid-area:1/1;display:grid;align-items:center;padding-block:var(--s8)}
+.dusk__night{background:var(--night);color:var(--on-night);clip-path:inset(0 0 0 var(--cut))}
+.say{max-width:15em;margin-top:var(--s5);font-weight:500;font-size:clamp(2.375rem,1.2rem + 4.6vw,5rem);line-height:1.08;text-wrap:balance}
+
+/* the product */
+.app .lede{margin-top:var(--s5)}
+.steps{--w:18.5rem;margin-top:var(--s7);border-top:1px solid var(--night-rule)}
+.step{border-bottom:1px solid var(--night-rule);padding-block:var(--s5)}
+.step input{display:none}
+.step label{display:grid;gap:var(--s2)}
+.step label>b{font:600 1.75rem/1.2 var(--display);letter-spacing:-.01em}
+.step label>span{color:var(--on-night-2);max-width:32rem}
+.step label strong{color:var(--on-night)}
+.step .crop{height:19rem;margin-top:var(--s5);background:var(--night-2)}
+.get{display:grid;justify-items:start;gap:var(--s4);margin-top:var(--s6)}
+.app .cap{margin-top:var(--s5)}
+@media(min-width:64rem){
+  .app__grid{position:relative;min-height:calc(18.5rem*2.17);padding-right:calc(18.5rem + var(--s9))}
+  .step input{display:block;position:absolute;opacity:0;width:1px;height:1px}
+  .step{padding:0;position:static}
+  .step label{padding-block:var(--s5);cursor:pointer;position:relative}
+  .step label>b{color:var(--on-night-2);transition:color var(--calm)}
+  .step label:hover>b,.step input:checked+label>b{color:var(--on-night)}
+  .step input:checked+label::before{content:"";position:absolute;inset:-1px 0 auto;height:3px;background:var(--ember)}
+  .step input:focus-visible+label{outline:3px solid var(--on-night);outline-offset:-3px}
+  .step .crop{position:absolute;right:0;top:0;height:auto;margin:0;background:none;overflow:visible;visibility:hidden;opacity:0;transition:opacity var(--calm),visibility var(--calm)}
+  .step input:checked~.crop{visibility:visible;opacity:1}
+}
+
+/* rules */
+.night .rows h3{font-weight:500}
+.more{display:grid;gap:var(--s6);margin-top:var(--s8)}
+.more li{display:grid;gap:var(--s2);align-content:start}
+.more h3{font:600 1.75rem/1.2 var(--display)}
+.more p{color:var(--on-night-2)}
+.more .status{color:var(--ember-lit);font-weight:700}
+.rules ol li{grid-template-columns:1fr}
+@media(min-width:48rem){.more{grid-template-columns:repeat(3,1fr);gap:var(--s7)}}
+
+/* organizers: one frame, divided by rules */
+.org__acts{margin-top:var(--s5)}
+.frame{margin-top:var(--s8);border-block:1px solid var(--ink)}
+.claim{padding-block:var(--s6)}
+.claim+.claim{border-top:1px solid var(--rule)}
+.claim h3{font:600 clamp(1.75rem,1.2rem + 1.4vw,2.5rem)/1.1 var(--display);letter-spacing:-.015em}
+.claim p{margin-top:var(--s3);color:var(--ink-2);max-width:32rem}
+.does{display:grid;gap:var(--s3) var(--s6);padding-block:var(--s6);border-top:1px solid var(--rule)}
+.does li{display:grid;grid-template-columns:.5rem 1fr;gap:.875rem}
+.does li::before{content:"";width:.5rem;height:.5rem;margin-top:.6em;background:var(--ember)}
+.ends{display:grid;gap:var(--s4) var(--s7);margin-top:var(--s6);color:var(--ink-2)}
+.ends strong{color:var(--ink);font-size:1.25rem}
+@media(min-width:64rem){.claims{display:grid;grid-template-columns:1fr 1fr}.claim{padding:var(--s7) var(--s7) var(--s7) 0}.claim+.claim{border-top:0;border-left:1px solid var(--rule);padding:var(--s7) 0 var(--s7) var(--s7)}.does{grid-template-columns:1fr 1fr}.ends{grid-template-columns:1fr 1fr}.ends strong{grid-column:1/-1}}
+
+/* where we are: unequal things, unequal shapes */
+.stand{display:grid;gap:var(--s6);margin-top:var(--s7)}
+.stand h3{padding-top:var(--s4);border-top:1px solid var(--ink)}
+.stand li{padding-block:.375rem;color:var(--ink-2)}
+.stand .now h3{border-top:4px solid var(--ember);padding-top:calc(var(--s4) - 3px)}
+.stand .now li{color:var(--ink);font-weight:700}
+.end{margin-top:var(--s6);font-weight:700}
+@media(min-width:64rem){.stand{grid-template-columns:6fr 3fr 3fr}.stand .built ul{columns:2;column-gap:var(--s5)}.stand .built li{break-inside:avoid}}
+@media(min-width:40rem) and (max-width:63.99rem){.stand{grid-template-columns:1fr 1fr}.stand .built{grid-column:1/-1}}
+
+/* founders */
+.people{display:grid;gap:var(--s7) var(--s5);margin-top:var(--s7)}
+.portrait{border-radius:.25rem}
+.person h3{margin-top:var(--s4);font:600 1.75rem/1.2 var(--display)}
+.role{font-weight:700;font-size:var(--t-small)}
+.person__what{margin-top:var(--s2);color:var(--ink-2)}
+.person__what a{color:var(--ink)}
+@media(min-width:40rem){.people{grid-template-columns:repeat(3,1fr)}}
+
+.faqs{padding-top:0}
+.talk{background:var(--paper-2)}
+.talk .quiet{margin-top:var(--s4)}
+.talk .lede{margin-top:var(--s5)}
+
+/* motion: the cut settles, the phone lands, the beat is drawn. All of it is already there at 0 ms. */
+@media(prefers-reduced-motion:no-preference){
+  .hero__stage .phone{animation:land var(--slow) var(--ease) both}
+  .hero__stage .pulse path{animation:beat 620ms 380ms linear both}
+  @keyframes land{from{transform:translateY(-1.75rem)}}
+  @keyframes beat{from{stroke-dashoffset:1}}
+  @media(min-width:64rem){.hero__night{animation:settle var(--slow) var(--ease) both}@keyframes settle{from{clip-path:inset(0 0 0 63%)}}}
+  @supports(animation-timeline:view()){
+    .dusk__night{animation:nightfall linear both;animation-timeline:view();animation-range:cover 30% cover 58%}
+    @keyframes nightfall{from{clip-path:inset(0 0 0 56%)}to{clip-path:inset(0)}}
+  }
+}
+
+</style>
+</head>
+<body id="top">
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap bar__in">
+  <a class="brand" href="#top" aria-label="Matrix Social Labs home"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><path d="M16 82 V20 L34 50 H41 L46 30 L52 74 L57 50 H66 L84 20 V82" fill="none" stroke="#14110E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand__name">Matrix Social Labs</span></a>
+  <nav class="bar__nav" aria-label="Main"><ul role="list" class="near"><li><a href="#about">Company</a></li><li><a href="#blendn">Blend'n</a></li><li><a href="#organizers">Organizers</a></li><li><a href="#team">Team</a></li></ul><ul role="list" class="far"><li><a href="#contact">Contact</a></li><li><a href="https://www.matrixsociallabs.com">Investors <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li></ul></nav>
+  <a class="btn btn--main btn--small bar__cta" href="https://www.blendn.app">Get Blend'n <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <details class="menu"><summary><span class="vh menu__open">Open menu</span><span class="vh menu__close">Close menu</span>
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="menu__bars" d="M4 8h16M4 16h16"/><path class="menu__x" d="M6 6l12 12M18 6 6 18"/></svg></summary>
+    <nav aria-label="Phone menu"><ul role="list"><li><a href="#about">Company</a></li><li><a href="#blendn">Blend'n</a></li><li><a href="#organizers">Organizers</a></li><li><a href="#team">Team</a></li><li><a href="#contact">Contact</a></li><li><a href="https://www.matrixsociallabs.com">Investors <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li></ul><a class="btn btn--main" href="https://www.blendn.app">Get Blend'n <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav></details>
+</div></header>
+<main id="main">
+<section class="hero" aria-label="Introduction">
+  <div class="wrap hero__text"><p class="co" data-line>Matrix Social Labs · Bengaluru</p><h1 class="h1" data-h>It only counts if you're both <span class="last">there.</span></h1><p class="lede" data-p>Our app, Blend'n, opens a chat with the people at your event once you've checked in. It's in beta on iPhone, Bengaluru first.</p><div class="acts"><a class="btn btn--main" href="#blendn">See how Blend'n works</a><a class="btn btn--line" href="#contact">Talk to us</a></div></div>
+  <div class="hero__night" aria-hidden="true"><div class="wrap hero__text"><p class="co" data-line>Matrix Social Labs · Bengaluru</p><p class="h1" data-h>It only counts if you're both <span class="last">there.</span></p></div></div>
+  <div class="hero__stage"><div class="phone" role="img" aria-label="Blend'n's map of central Bengaluru, with the buildings where something is on lit up and a card for one event. The events are invented."><div class="scr scr--map"><div class="sheet"><b>Terrace Sessions: Live Jazz</b><small>Lantern Yard, Lavelle Road</small><small class="live">Live now · till 11:30 PM</small></div></div></div><div class="pulse" aria-hidden="true"><i></i><svg viewBox="812 0 160 60"><path pathLength="1" d="M812 30 H846 L856 22 L866 30 L878 30 L890 3 L904 57 L916 30 L928 30 L938 24 L948 30 H972"/></svg><i></i></div></div>
+  <p class="cap hero__cap">A preview of the app. The events and people are invented.</p>
+</section>
+<section class="sec about" id="about"><div class="wrap">
+  <div class="two"><h2>What is Matrix Social Labs?</h2><div class="lede stack"><p>Matrix Social Labs is a company in Bengaluru, India. We build products that help people find what's on, and then meet the people who are there. Our legal name is Matryx Social Labs Private Limited.</p>
+<p><strong>Our mission is more real-world connection.</strong> Cities are full of events, and it's still hard to walk over to somebody and say hello. Right now we're three founders with one product, Blend'n.</p></div></div>
+  <ul role="list" class="rows"><li><h3>You have to be there</h3><p>An event's room opens to you when you check in at the event. That's how we keep the app about the evening.</p></li><li><h3>It takes two</h3><p>A private chat opens when a wave comes back or a request is accepted. Messages are checked automatically.</p></li><li><h3>Bengaluru first</h3><p>Made in Bengaluru, and starting here. Canada comes next.</p></li></ul>
+</div></section>
+<section class="dusk" data-moment aria-label="What we believe">
+  <div class="dusk__day"><div class="wrap"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><path d="M16 82 V20 L34 50 H41 L46 30 L52 74 L57 50 H66 L84 20 V82" fill="none" stroke="#E4572E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="say">Every product we build has to end with people in the same place.</p></div></div><div class="dusk__night" aria-hidden="true"><div class="wrap"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><path d="M16 82 V20 L34 50 H41 L46 30 L52 74 L57 50 H66 L84 20 V82" fill="none" stroke="#E4572E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="say">Every product we build has to end with people in the same place.</p></div></div>
+</section>
+<section class="sec night app" id="blendn"><div class="wrap">
+  <div class="app__grid">
+    <h2>Talk to the room you walked&nbsp;into.</h2><p class="lede">Blend'n is our app. It shows you what's on in your city, and who else is at the event once you check in. Walking up to a stranger is the hard part, so you can wave first.</p>
+    <fieldset class="steps"><legend class="vh">Three steps. Choose one to see its screen.</legend><ol role="list">
+    <li class="step"><input type="radio" name="step" id="s0" checked><label for="s0"><b>Check in. You get a nickname.</b><span>Check in at the event and its room opens to you. The room knows you as <strong>Cosmic Panda</strong> until you choose to show more.</span></label><div class="crop crop--end"><div class="phone" role="img" aria-label="Checked in to an invented event, under the nickname Cosmic Panda."><div class="scr scr--in"><div class="pass"><small>Terrace Sessions: Live Jazz</small><strong>You're in.</strong><span class="who"><b class="disc disc--s" style="--h:#3e5c76,#4a7391">CP</b>You · Cosmic Panda</span></div></div></div></div></li>
+    <li class="step"><input type="radio" name="step" id="s1"><label for="s1"><b>See what you have in common.</b><span>“1 shared · Jazz.” People in the room see the interests you share. Your name stays off the card until you choose to show it.</span></label><div class="crop crop--start"><div class="phone" role="img" aria-label="The people in an event room, each under a nickname, with the interests you share. The people are invented."><div class="scr scr--room"><strong>Everyone here</strong><div class="faces"><span class="face"><b class="disc " style="--h:#7a4a55,#9a5a68">VH</b><b>Velvet Heron</b><small>1 shared · Jazz</small></span><span class="face"><b class="disc " style="--h:#2f6b5e,#3a7d6b">SO</b><b>Silent Otter</b><small>Here 40 min</small></span><span class="face"><b class="disc " style="--h:#7a5a2f,#8a6a35">AF</b><b>Amber Fox</b><small>1 shared · Vinyl</small></span><span class="face"><b class="disc " style="--h:#5b4b8a,#775ca3">LO</b><b>Lunar Owl</b><small>Here 1 hr</small></span></div></div></div></div></li>
+    <li class="step"><input type="radio" name="step" id="s2"><label for="s2"><b>You both wave, then talk.</b><span>When a wave comes back, a private chat opens for the two of you. You keep your nicknames until you both tap Swap names.</span></label><div class="crop crop--mid"><div class="phone" role="img" aria-label="Two people who have just waved at each other in Blend'n, still under nicknames. The people are invented."><div class="scr scr--wave"><div class="pair"><b class="disc disc--l" style="--h:#3e5c76,#4a7391">CP</b><b class="disc disc--l" style="--h:#7a4a55,#9a5a68">VH</b></div><strong>You both waved</strong><small>1 shared · Jazz</small><em>Say hi</em></div></div></div></li>
+    </ol></fieldset>
+    <p class="cap">A preview of the app. The events and people are invented.</p><div class="get"><p class="status">In beta on iPhone, Bengaluru first. Android is coming.</p><a class="btn btn--main" href="https://www.blendn.app">Get Blend'n at blendn.app <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+  </div>
+</div></section>
+<section class="sec night rules" style="padding-top:0"><div class="wrap">
+  <div class="two"><h2>Every room runs on the same five rules.</h2><ol role="list" class="rows"><li><h3>You check in at the event to get into its room.</h3></li><li><h3>The room sees a nickname, until you choose to show more.</h3></li><li><h3>A private chat opens only when both people want it.</h3></li><li><h3>The people you rate never see your rating.</h3></li><li><h3>You have to be 18 or over. We ask for your date of birth and refuse anyone younger.</h3></li></ol></div>
+  <ul role="list" class="more"><li><h3>Crews</h3><p class="status">In the app</p><p>Go out as a crew of friends. When your crew and another wave at each other at the same event, a Mix opens: one room for both, for the night.</p></li><li><h3>Go Live</h3><p class="status">In the app</p><p>No event on? Go Live at a venue for 20, 45 or 60 minutes and see who else has. Nobody is visible who hasn't chosen to be.</p></li><li><h3>Regulars</h3><p class="status">Coming</p><p>A way for venues to thank the people who keep coming back. It isn't switched on anywhere yet.</p></li></ul>
+</div></section>
+<section class="sec org" id="organizers"><div class="wrap">
+  <div class="two"><h2>See how many guests connected.</h2><div><p class="lede"><strong>For organizers &amp; venues.</strong> Your guests came to meet people. Blend'n gives them a room to do it in, and shows you how many connections were made. Running your events is free.</p><div class="org__acts"><div class="acts"><a class="btn btn--main" href="https://dashboard.blendn.app/apply">List your event</a><a class="btn btn--line" href="https://organizers.blendn.app">How it works for organizers</a></div></div></div></div>
+  <div class="frame"><div class="claims"><div class="claim"><h3>Connections made.</h3><p>The number of pairs where both guests wanted to talk. It shows once eight people have checked in, so it never points at one person.</p></div><div class="claim"><h3>Everyone in the building.</h3><p>How many people are inside against your venue's capacity, across every event running at once. It counts check-ins, so a booking that never turned up isn't in it.</p></div></div>
+  <ul role="list" class="does"><li>GPS check-in</li><li>Live crowd mood, read from the room's own chat</li><li>Alerts when the queue backs up, the mood slides or capacity nears</li><li>Announcements to the room</li><li>Post-event feedback, ratings and export</li></ul></div>
+  <div class="ends"><strong>In the room, your guests go by nicknames.</strong><p>Own a venue? <a href="https://organizers.blendn.app/venues">Claim it</a> and see turn-up, ratings and returning organizers.</p><p>A person reads every application. For organizers and venues in India. Hosting somewhere else? <a href="#contact">Write to us.</a></p></div>
+</div></section>
+<section class="sec" style="padding-top:0" aria-labelledby="where"><div class="wrap">
+  <div class="two"><h2 id="where">What works today, and what's next.</h2><p class="lede">Blend'n is in beta on iPhone, Bengaluru first, and Android is coming. The organizer dashboard is open to hosts who apply. There are no user numbers on this page because there aren't any worth showing yet. When there are, they'll be real.</p></div>
+  <div class="stand"><div class="built"><h3>Built</h3><ul role="list"><li>Events, places and the map</li><li>Check-in and the event room</li><li>A nickname in every room</li><li>Waves, message requests and private chats</li><li>Crews and Mixes</li><li>Go Live</li><li>Message checks, and blocking</li><li>The organizer and venue dashboard</li></ul></div><div class="now"><h3>In testing</h3><ul role="list"><li>The iPhone beta, starting in Bengaluru</li></ul></div><div><h3>Next</h3><ul role="list"><li>Android</li><li>Launch in Bengaluru</li><li>Canada after that</li></ul></div></div>
+  <p class="end">Launch follows the beta.</p>
+</div></section>
+<section class="sec" id="team" style="padding-top:0"><div class="wrap"><h2>Built end to end by three founders.</h2><ul role="list" class="people"><li class="person">
+  <div class="portrait" style="--iw:750;--x:147;--y:209;--cut:455"><img src="img/sagar.jpeg" alt="" width="750" height="1000"></div>
+  <div class="person__who"><h3 id="p0">Sagar Kishore</h3><p class="role">Founder &amp; CEO</p></div>
+  <div class="person__what"><p>Product, UX, community psychology, the founder narrative.</p><a class="quiet" href="https://www.linkedin.com/in/sagarkishore/" id="in0" aria-labelledby="in0 p0">LinkedIn <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></li><li class="person">
+  <div class="portrait" style="--iw:861;--x:70;--y:0;--cut:714"><img src="img/hemanth.jpeg" alt="" width="861" height="1000"></div>
+  <div class="person__who"><h3 id="p1">Hemanth Ramesh</h3><p class="role">Co-founder &amp; CTO</p></div>
+  <div class="person__what"><p>Architecture, data systems, real-time infrastructure.</p><a class="quiet" href="https://www.linkedin.com/in/hemanthr04/" id="in1" aria-labelledby="in1 p1">LinkedIn <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></li><li class="person">
+  <div class="portrait" style="--iw:1000;--x:263;--y:134;--cut:561"><img src="img/likhith.jpeg" alt="" width="1000" height="836"></div>
+  <div class="person__who"><h3 id="p2">Likhith Gowda</h3><p class="role">Co-founder &amp; COO</p></div>
+  <div class="person__what"><p>Brand, storytelling, growth, partnerships.</p><a class="quiet" href="https://www.linkedin.com/in/likhith-gowda-hc/" id="in2" aria-labelledby="in2 p2">LinkedIn <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></li></ul></div></section>
+<section class="sec faqs" id="faq"><div class="wrap two"><h2>The short answers.</h2><div class="faq"><details open><summary>What is Matrix Social Labs?<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14"/><path class="faq__v" d="M12 5v14"/></svg></summary><p>Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find what's on and meet the people who are there. Its legal name is Matryx Social Labs Private Limited, and its flagship product is Blend'n.</p></details><details><summary>What is Blend'n?<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14"/><path class="faq__v" d="M12 5v14"/></svg></summary><p>Blend'n is an app for meeting people at events, starting in Bengaluru. It shows you events and places in your city, you check in when you get there, and you talk to the room under a nickname. A private chat opens only when both people want it. It's for adults 18 and over.</p></details><details><summary>Where can I get Blend'n?<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14"/><path class="faq__v" d="M12 5v14"/></svg></summary><p>Blend'n is in beta on iPhone through TestFlight, Apple's app for testing new apps, and Android is coming. We're starting in Bengaluru, and Canada comes next. See <a href="https://www.blendn.app">www.blendn.app</a>.</p></details><details><summary>Is Blend'n free?<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14"/><path class="faq__v" d="M12 5v14"/></svg></summary><p>Yes. Blend'n is free.</p></details><details><summary>How do organizers and venues use Blend'n?<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14"/><path class="faq__v" d="M12 5v14"/></svg></summary><p>Apply at <a href="https://dashboard.blendn.app/apply">dashboard.blendn.app/apply</a>; a person reads every application. Then you list your events, run the room and watch check-ins live. Running an event is free. Venue owners can claim their venue there too. The details for both are at <a href="https://organizers.blendn.app">organizers.blendn.app</a>.</p></details><details><summary>Who founded Matrix Social Labs?<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14"/><path class="faq__v" d="M12 5v14"/></svg></summary><p>Sagar Kishore (Founder &amp; CEO), Hemanth Ramesh (Co-founder &amp; CTO) and Likhith Gowda (Co-founder &amp; COO) founded Matrix Social Labs in Bengaluru in 2025.</p></details></div></div></section>
+<section class="sec talk" id="contact"><div class="wrap two"><div><h2>Talk to us.</h2><p class="lede">If you run events, own a venue, want to partner, or write about how people meet, we'd like to hear from you.</p><a class="quiet" href="mailto:contact@matrixsociallabs.com">contact@matrixsociallabs.com</a></div><form class="form" data-form>
+  <p class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></p>
+  <p class="field"><label for="f-mail">Email</label><input id="f-mail" name="email" type="email" autocomplete="email" required></p>
+  <p class="field field--wide"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" placeholder="Tell us about your event, your venue, or the idea." required></textarea></p>
+  <p class="form__foot"><button class="btn btn--main" type="submit">Send</button><span>We use your email only to reply to you. Privacy: <a href="https://www.blendn.app/privacy">www.blendn.app/privacy</a>.</span></p>
+  <p class="form__said" role="status"></p></form></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="foot__top"><div class="foot__brand"><a class="brand" href="#top" aria-label="Matrix Social Labs home"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><path d="M16 82 V20 L34 50 H41 L46 30 L52 74 L57 50 H66 L84 20 V82" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand__name">Matrix Social Labs</span></a><p>A Bengaluru company building social discovery for the real world.</p></div>
+  <nav aria-label="Footer" class="foot__nav"><div><h2>Company</h2><ul role="list"><li><a href="#about">About</a></li><li><a href="#team">Team</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li><li><a href="https://www.matrixsociallabs.com">Investors</a></li></ul></div><div><h2>Blend'n</h2><ul role="list"><li><a href="https://www.blendn.app">blendn.app</a></li><li><a href="https://organizers.blendn.app">For organizers</a></li><li><a href="https://dashboard.blendn.app">Organizer dashboard</a></li></ul></div><div><h2>Legal</h2><ul role="list"><li><a href="https://www.blendn.app/privacy">Privacy</a></li><li><a href="https://www.blendn.app/terms">Terms</a></li><li><a href="https://www.blendn.app/community-guidelines">Community guidelines</a></li></ul></div></nav></div>
+  <p class="foot__legal">© 2026 Matryx Social Labs Private Limited · CIN U62099KA2025PTC211108 · Registered office: No 12, 11th Cross, near Kittur Rani Chennamma Road, Bendre Nagar, Banashankari 2nd Stage, Bangalore South, Bengaluru, Karnataka 560070, India · Brand name: Matrix Social Labs</p>
+  <p class="foot__legal">Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors</p>
+</div></footer>
+<script>
+if(new URLSearchParams(location.search).get("hero")==="long"){const w={"line":"Matryx Social Labs Private Limited · Bengaluru, Karnataka, India","h":"We make Blend'n, an app for meeting people <span class=\"last\">at events.</span>","p":"Check in at an event and its room opens. You can talk to the other people there under a nickname. It's in beta on iPhone, Bengaluru first."};for(const[k,v]of Object.entries(w))document.querySelectorAll("[data-"+k+"]").forEach(e=>e.innerHTML=v)}
+document.querySelector("[data-form]").addEventListener("submit",e=>{e.preventDefault();e.target.querySelector("[role=status]").textContent="This is a design board, so nothing was sent."});
+(()=>{const[kind,at]=(new URLSearchParams(location.search).get("still")||"").split(":");if(!kind)return;
+if(kind==="reduced")document.documentElement.classList.add("reduced");
+const hold=()=>document.getAnimations().filter(a=>a.timeline===document.timeline).forEach(a=>{if(kind==="hero"){a.pause();a.currentTime=+at}else a.finish()});
+const park=()=>{hold();if(kind!=="scroll")return;const m=document.querySelector("[data-moment]").getBoundingClientRect();scrollTo({top:m.top+scrollY-innerHeight+at*(innerHeight+m.height),behavior:"instant"})};
+park();document.fonts.ready.then(park);addEventListener("load",park)})();
+</script>
+</body>
+</html>
