@@ -11,12 +11,13 @@ const count = (text, re) => [...text.matchAll(re)].length;
 
 const HOME = ".next/server/app/index.html";
 const PARTS = ".next/server/app/design.html"; // the component page
-const pages = Object.fromEntries([HOME, PARTS].map((path) => [path, read(path)]));
+const LOST = ".next/server/app/_not-found.html";
+const pages = Object.fromEntries([HOME, PARTS, LOST].map((path) => [path, read(path)]));
 for (const [path, html] of Object.entries(pages)) check(html, `${path}: not built`);
 
 // Parts that pages not rebuilt yet still draw with: they keep their faces and their own width.
 const SHARED = new Set(["split-stage.tsx", "screen-story.tsx"]);
-const sources = [...["components/site", "components/ui", "app/design", "app/api/contact"].flatMap(files), "lib/email.ts", "app/layout.tsx", "app/page.tsx"].filter((path) => /\.tsx?$/.test(path));
+const sources = [...["components/site", "components/ui", "app/design", "app/api/contact"].flatMap(files), "lib/email.ts", "app/layout.tsx", "app/page.tsx", "app/not-found.tsx"].filter((path) => /\.tsx?$/.test(path));
 const code = (path) => read(path).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
 
 /* ---- Apostrophes: ’ (U+2019), never ', in anything a person or a machine reads ---- */
@@ -124,12 +125,14 @@ for (const [path, html] of Object.entries(pages)) {
 }
 check(/<meta name="robots" content="[^"]*noindex/.test(pages[PARTS]), `${PARTS}: can be indexed`);
 check(!/href="\/design/.test(pages[HOME]), `${HOME}: links to the component page`);
+check(/<title>Page not found · Matrix Social Labs<\/title>/.test(pages[LOST]), `${LOST}: does not say in its title that the page was not found`);
 const sitemap = read(".next/server/app/sitemap.xml.body");
 check(sitemap.includes("<urlset") && !sitemap.includes("/design"), "the sitemap is not built, or lists the component page");
 
 // The hero map: our own still, in the sizes a screen needs, asked for early, with its credit (ODbL, OpenFreeMap, OpenMapTiles).
 const attribute = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1];
-for (const [path, html] of Object.entries(pages)) {
+for (const path of [HOME, PARTS]) {
+  const html = pages[path];
   const map = html.match(/<section\b[^>]*data-map[\s\S]*?<\/section>/)?.[0] ?? "";
   check(map, `${path}: no map frame`);
   for (const width of [900, 1536, 960, 1920, 2880]) check(new RegExp(`/map/[\\w-]+-${width}\\.avif ${width}w`).test(map), `${path}: the map has no ${width} px file`);
