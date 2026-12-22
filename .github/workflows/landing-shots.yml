@@ -5,7 +5,9 @@ name: Landing shots
 # A push takes the shots. A push whose last commit message has [lighthouse] in it
 # measures instead (git commit --allow-empty is enough). One with [map] in it draws
 # the home page's map still, and nothing else: only when the scene has changed. One
-# with [screens] in it draws the phone screens the page shows as pictures.
+# with [screens] in it draws the phone screens the page shows as pictures. One with
+# [prove] in it builds main and the branch in BRANCH and proves the branch on the
+# runner's own localhost.
 on:
   push:
     branches: [landing-lane/shots]
@@ -16,7 +18,7 @@ permissions:
 
 jobs:
   shots:
-    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') && !contains(github.event.head_commit.message, '[prove') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -163,3 +165,140 @@ jobs:
           path: out-screens
           if-no-files-found: error
           retention-days: 7
+
+  prove:
+    if: ${{ contains(github.event.head_commit.message, '[prove') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # hosts-before is main, where the check is expected to fail.
+        part: [hosts-before, hosts, pictures, motion, older]
+    name: prove (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BRANCH: feat/lit-windows
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+          path: before
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.BRANCH }}
+          path: after
+
+      - name: Build and serve main and the branch, and install the tools
+        shell: bash
+        run: |
+          serve() (
+            cd "$1"
+            npm ci --no-audit --no-fund > ../$1.log 2>&1
+            npm run build >> ../$1.log 2>&1
+            nohup npx next start -H 127.0.0.1 -p "$2" >> ../$1.log 2>&1 &
+          )
+          serve before 3000 & one=$!
+          serve after 3001 & two=$!
+          (
+            npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 lighthouse@13.9.1 > tools.log 2>&1
+            sudo node shots/node_modules/playwright/cli.js install-deps chromium >> tools.log 2>&1
+            node shots/node_modules/playwright/cli.js install --only-shell chromium >> tools.log 2>&1
+          ) & three=$!
+          nohup python3 -m http.server 8123 --bind 127.0.0.1 --directory boards > /dev/null 2>&1 &
+          for job in $one $two $three; do wait $job || { tail -n 40 *.log; exit 1; }; done
+          for port in 3000 3001 8123; do curl -sS -o /dev/null -w "$port %{http_code}\n" --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:$port/; done
+          git -C after log --oneline -1
+
+      - name: Prove it
+        env:
+          PART: ${{ matrix.part }}
+          ROUTES: after/.next/app-path-routes-manifest.json
+        run: |
+          case "$PART" in
+            hosts-before) SITE=http://127.0.0.1:3000 PATHS="/" node shots/prove.mjs hosts ;;
+            hosts) PATHS="/ /design" node shots/prove.mjs hosts ;;
+            *) node shots/prove.mjs "$PART" ;;
+          esac
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: prove-${{ matrix.part }}
+          path: out-*
+          if-no-files-found: ignore
+          retention-days: 7
+
+  prove-lighthouse:
+    if: ${{ contains(github.event.head_commit.message, '[prove') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      BRANCH: feat/lit-windows
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+          path: before
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.BRANCH }}
+          path: after
+      - name: Build and serve main and the branch
+        shell: bash
+        run: |
+          mkdir tools reports
+          serve() (
+            cd "$1"
+            npm ci --no-audit --no-fund > ../$1.log 2>&1
+            npm run build >> ../$1.log 2>&1
+            nohup npx next start -H 127.0.0.1 -p "$2" >> ../$1.log 2>&1 &
+          )
+          serve before 3000 & one=$!
+          serve after 3001 & two=$!
+          npm install --prefix tools --no-save --no-package-lock --ignore-scripts lighthouse@13.9.1 > tools.log 2>&1 & three=$!
+          for job in $one $two $three; do wait $job || { tail -n 40 *.log; exit 1; }; done
+          for port in 3000 3001; do curl -sS -o /dev/null -w "$port %{http_code}\n" --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:$port/; done
+
+      - name: Measure, one run after another, the two builds in turn
+        # One at a time, so that no run shares the processor with another.
+        shell: bash
+        run: |
+          echo "image $ImageVersion, $(google-chrome --version), lighthouse $(tools/node_modules/.bin/lighthouse --version)"
+          measure() {
+            report="reports/$1-$3.json"
+            tools/node_modules/.bin/lighthouse "$2" --quiet --chrome-flags=--headless=new --output=json --output-path="$report"
+            jq -r --arg name "$1" --arg run "$3" '
+              def score: .score * 100 | round;
+              [$name, $run, (.categories.performance | score), (.audits["largest-contentful-paint"].numericValue | round),
+               (.audits["cumulative-layout-shift"].numericValue * 1000 | round / 1000), (.audits["total-blocking-time"].numericValue | round),
+               (.categories.accessibility | score), (.categories.seo | score), (.categories["best-practices"] | score),
+               (.audits["total-byte-weight"].numericValue / 1024 | round), .environment.benchmarkIndex] | @tsv' "$report" | tee -a reports/runs.tsv
+          }
+          echo 'page run performance lcp_ms cls tbt_ms accessibility seo best_practices kib cpu_benchmark' | tr ' ' '\t'
+          for run in 1 2 3; do
+            measure home-before http://127.0.0.1:3000/ $run
+            measure home-after http://127.0.0.1:3001/ $run
+            measure design http://127.0.0.1:3001/design $run
+          done
+          echo 'Median of three'
+          jq -rRs '[split("\n")[] | select(. != "") | split("\t")] | group_by(.[0])[] | [.[0][0], "median"] + (transpose[2:] | map(map(tonumber) | sort | .[1])) | @tsv' reports/runs.tsv | tee reports/medians.tsv
+          echo 'What did not pass, run 2'
+          for name in home-before home-after design; do
+            jq -r --arg name "$name" '.categories as $c | .audits as $a | [$c | to_entries[] | .key as $k | .value.auditRefs[] | select(.weight > 0) | .id | select($a[.].score != null and $a[.].score < 0.9) | "\($name) \($k) \(.)"] | unique[]' "reports/$name-2.json"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: prove-lighthouse
+          path: reports
+          retention-days: 30

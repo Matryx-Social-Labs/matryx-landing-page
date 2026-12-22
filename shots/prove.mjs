@@ -1,0 +1,299 @@
+// The proof for the design system's pull request. The built site is served on the
+// runner's own localhost, never on a public address. One part a call:
+//   node shots/prove.mjs hosts|pictures|motion|older
+// SITE is the build to look at, BEFORE the one it is compared with (older), BOARD the board.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chromium } from "playwright";
+
+const SITE = process.env.SITE ?? "http://127.0.0.1:3001";
+const BEFORE = process.env.BEFORE ?? "http://127.0.0.1:3000";
+const BOARD = "http://127.0.0.1:8123/matryx-3-lit-windows.html";
+const WIDTHS = [[390, 844], [768, 1024], [1440, 900]];
+const part = process.argv[2];
+const out = `out-${part}`;
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+const problems = [];
+const check = (ok, what) => {
+  console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
+  if (!ok) problems.push(what);
+};
+const open = async (url, [width, height], options = {}) => {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, ...options });
+  const page = await context.newPage();
+  await page.goto(url, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+};
+// Every screen of the page once, so that what loads or changes on the way has done so.
+const walk = async (page) => {
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  const step = page.viewportSize().height;
+  for (let y = 0; y < height; y += step) {
+    await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(150);
+  }
+  await page.waitForTimeout(400);
+};
+
+if (part === "hosts") {
+  // The page may ask its own host and nobody else: on load, after a full scroll, and after a press.
+  const ALLOWED = new Set([new URL(SITE).host]);
+  for (const path of (process.env.PATHS ?? "/").split(" ")) {
+    for (const size of [WIDTHS[0], WIDTHS[2]]) {
+      const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+      const page = await context.newPage();
+      const asked = new Map();
+      const fonts = new Set();
+      page.on("request", (request) => {
+        const url = new URL(request.url());
+        if (["data:", "blob:"].includes(url.protocol)) return;
+        asked.set(url.host, (asked.get(url.host) ?? 0) + 1);
+        if (request.resourceType() === "font") fonts.add(url.pathname.split("/").pop());
+      });
+      const seen = (when) => {
+        const outside = [...asked.keys()].filter((host) => !ALLOWED.has(host));
+        check(outside.length === 0, `${path} at ${size[0]}, ${when}: outside hosts ${outside.length ? outside.join(", ") : "none"}`);
+      };
+      await page.goto(SITE + path, { waitUntil: "networkidle" });
+      seen("on load");
+      await walk(page);
+      for (const tab of await page.locator('[role="tab"]').all()) await tab.click();
+      await page.waitForTimeout(2500);
+      seen("after a full scroll and a press on every tab");
+      console.log(`     ${[...asked].map(([host, n]) => `${host} ${n}`).join(", ")}; fonts fetched: ${fonts.size}`);
+      await context.close();
+    }
+  }
+}
+
+if (part === "pictures") {
+  // The same part on the board and in the build, side by side.
+  const PARTS = [
+    ["panes", ".panes", ".wall"],
+    ["cards", ".duo", 'ul:has(> li.bg-window-2)'],
+    ["status", ".stand", 'section:has(> h2:text-is("Status windows")) > div'],
+    ["form", ".talk .form", "form >> nth=0"],
+    ["footer", ".foot", "footer"],
+  ];
+  const still = { reducedMotion: "reduce" };
+  await Promise.all(
+    WIDTHS.map(async (size) => {
+      const [width] = size;
+      const [board, build, home] = await Promise.all([open(BOARD, size, still), open(`${SITE}/design`, size, still), open(`${SITE}/`, size, still)]);
+      const shots = [["hero", await board.screenshot(), await build.screenshot()]];
+      await Promise.all([walk(board), walk(build), walk(home)]);
+      for (const [name, left, right] of PARTS) shots.push([name, await board.locator(left).first().screenshot(), await build.locator(right).first().screenshot()]);
+      for (const [name, page] of [["design", build], ["home", home]]) {
+        await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+        await page.screenshot({ path: `${out}/${name}-${width}.png`, fullPage: true });
+      }
+      for (const [name, left, right] of shots) {
+        const sheet = await browser.newPage({ viewport: { width: width * 2 + 60, height: 400 } });
+        const img = (buffer) => `<img src="data:image/png;base64,${buffer.toString("base64")}">`;
+        await sheet.setContent(`<style>body{margin:0;padding:20px;display:grid;grid-template-columns:auto auto;gap:8px 20px;justify-content:start;background:#fff;font:16px sans-serif}img{display:block}</style><b>Board</b><b>Build</b>${img(left)}${img(right)}`);
+        await sheet.screenshot({ path: `${out}/beside-${name}-${width}.png`, fullPage: true });
+        await sheet.close();
+      }
+      // Nothing runs past the side of the screen, at this width and at 320.
+      for (const [name, page] of [["design", build], ["home", home]]) {
+        for (const w of width === 390 ? [390, 320] : [width]) {
+          await page.setViewportSize({ width: w, height: size[1] });
+          const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          check(over <= 0, `${name} at ${w}: runs ${over} px past the side`);
+        }
+      }
+    }),
+  );
+
+  // What a hand and a keyboard do to the parts.
+  const page = await open(`${SITE}/design`, WIDTHS[2], still);
+  const actions = page.locator("#actions");
+  await actions.scrollIntoViewIfNeeded();
+  const state = async (name, act, locator) => {
+    await act();
+    await page.waitForTimeout(250);
+    const box = await locator.boundingBox();
+    await page.screenshot({ path: `${out}/state-${name}.png`, clip: { x: box.x - 16, y: box.y - 16, width: box.width + 32, height: box.height + 32 } });
+  };
+  for (const [ground, nth] of [["paper", 0], ["night", 2], ["window", 3]]) {
+    for (const [kind, label] of [["main", "Get Blend’n"], ["lined", "How it works for organizers"]]) {
+      const button = actions.getByRole("link", { name: label }).nth(kind === "main" ? nth * 2 : nth);
+      await button.scrollIntoViewIfNeeded();
+      await state(`${kind}-${ground}-hover`, () => button.hover(), button);
+      await state(`${kind}-${ground}-pressed`, () => page.mouse.down(), button);
+      await page.mouse.move(2, 2);
+      await page.mouse.up();
+      await state(`${kind}-${ground}-focus`, async () => {
+        await page.keyboard.press("Shift");
+        await button.focus();
+      }, button);
+    }
+  }
+}
+
+if (part === "motion") {
+  const strip = async (name, frames, width) => {
+    const sheet = await browser.newPage({ viewport: { width: (width + 12) * frames.length + 12, height: 200 } });
+    await sheet.setContent(`<style>body{margin:0;padding:12px;display:flex;gap:12px;background:#fff;font:14px sans-serif}img{display:block;width:${width}px}</style>${frames.map(([label, shot]) => `<div>${label}<img src="data:image/png;base64,${shot.toString("base64")}"></div>`).join("")}`);
+    await sheet.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+    await sheet.close();
+  };
+  for (const size of [WIDTHS[0], WIDTHS[2]]) {
+    const page = await open(`${SITE}/design`, size);
+    const shown = size[0] === 390 ? 260 : 480;
+    const frames = [];
+    for (const at of [0, 200, 320, 450, 700, 1220]) {
+      const found = await page.evaluate((time) => {
+        const spread = document.querySelector(".dusk").getAnimations({ subtree: false });
+        // Finished animations with no forwards fill leave getAnimations(): start it again.
+        const all = spread.length ? spread : (window.__spread ?? []);
+        window.__spread = all;
+        all.forEach((a) => { a.pause(); a.currentTime = time; });
+        return all.length;
+      }, at).catch(() => 0);
+      if (!found) {
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.evaluate((time) => {
+          window.__spread = document.querySelector(".dusk").getAnimations();
+          window.__spread.forEach((a) => { a.pause(); a.currentTime = time; });
+        }, at);
+        await page.waitForLoadState("load");
+      }
+      await page.waitForTimeout(80);
+      frames.push([`${at} ms`, await page.screenshot()]);
+    }
+    await strip(`spread-${size[0]}`, frames, shown);
+    const wall = [];
+    for (const share of [0.2, 0.32, 0.4, 0.48, 0.56]) {
+      await page.evaluate((s) => {
+        const box = document.querySelector(".wall").getBoundingClientRect();
+        scrollTo({ top: box.top + scrollY - innerHeight + s * (innerHeight + box.height), behavior: "instant" });
+      }, share);
+      await page.waitForTimeout(200);
+      wall.push([`${Math.round(share * 100)}% through`, await page.screenshot()]);
+    }
+    await strip(`windows-${size[0]}`, wall, shown);
+
+    // Reduced motion: lit from the first frame, and the same picture a second later.
+    const calm = await open(`${SITE}/design`, size, { reducedMotion: "reduce" });
+    const first = await calm.screenshot();
+    await calm.waitForTimeout(1300);
+    const later = await calm.screenshot();
+    check(first.equals(later), `reduced motion at ${size[0]}: the first frame and the frame 1.3 s later are the same picture`);
+    await calm.locator(".wall").scrollIntoViewIfNeeded();
+    await calm.evaluate(() => {
+      const box = document.querySelector(".wall").getBoundingClientRect();
+      scrollTo({ top: box.top + scrollY - innerHeight * 0.75, behavior: "instant" });
+    });
+    await calm.waitForTimeout(300);
+    await strip(`reduced-${size[0]}`, [["reduced, on load", first], ["reduced, the panes just in view", await calm.screenshot()]], shown);
+    for (const path of ["/", "/design"]) {
+      await calm.goto(SITE + path, { waitUntil: "load" });
+      await walk(calm);
+      const running = await calm.evaluate(() => document.getAnimations().flatMap((a) => a.effect.getKeyframes().some((k) => "transform" in k || "left" in k) ? [a.animationName ?? a.transitionProperty] : []));
+      check(running.length === 0, `reduced motion at ${size[0]}, ${path}: movements running: ${running.join(", ") || "none"}`);
+    }
+
+    // Weight of the motion: layout shift and long tasks over the load and one scroll.
+    for (const path of ["/", "/design"]) {
+      const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+      const timed = await context.newPage();
+      await timed.addInitScript(() => {
+        window.__cls = 0;
+        window.__long = [];
+        new PerformanceObserver((list) => list.getEntries().forEach((e) => (window.__cls += e.hadRecentInput ? 0 : e.value))).observe({ type: "layout-shift", buffered: true });
+        new PerformanceObserver((list) => list.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: "longtask", buffered: true });
+      });
+      await timed.goto(SITE + path, { waitUntil: "load" });
+      await timed.waitForTimeout(1500);
+      const loaded = await timed.evaluate(() => performance.now());
+      await walk(timed);
+      const { cls, long } = await timed.evaluate(() => ({ cls: window.__cls, long: window.__long }));
+      check(cls < 0.001, `${path} at ${size[0]}: layout shift over load and scroll ${cls.toFixed(4)}`);
+      check(long.every(([start]) => start < loaded), `${path} at ${size[0]}: long tasks while scrolling: ${long.filter(([start]) => start >= loaded).map(([s, d]) => `${d} ms at ${s}`).join(", ") || "none"} (on load: ${long.filter(([start]) => start < loaded).map(([s, d]) => `${d} ms at ${s}`).join(", ") || "none"})`);
+      await context.close();
+    }
+  }
+
+  // The menu: a modal dialog that gives the keyboard back.
+  const phone = await open(`${SITE}/`, WIDTHS[0]);
+  await phone.keyboard.press("Tab");
+  check((await phone.evaluate(() => document.activeElement.textContent)) === "Skip to content", "the first stop is Skip to content");
+  await phone.screenshot({ path: `${out}/skip-390.png` });
+  const opener = phone.getByRole("button", { name: "Open menu" });
+  await opener.focus();
+  await phone.keyboard.press("Enter");
+  await phone.waitForTimeout(150);
+  await phone.screenshot({ path: `${out}/menu-390.png` });
+  check(await phone.evaluate(() => document.querySelector("dialog").matches(":modal")), "the menu is modal");
+  check((await phone.evaluate(() => getComputedStyle(document.documentElement).overflowY)) === "hidden", "the page behind the menu does not scroll");
+  for (let i = 0; i < 12; i += 1) await phone.keyboard.press("Tab");
+  check(await phone.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest("dialog")), "Tab stays inside the menu");
+  await phone.keyboard.press("Escape");
+  check(await opener.evaluate((el) => el === document.activeElement), "Escape closes it and focus is back on its button");
+  await opener.click();
+  await phone.locator("dialog").getByRole("link", { name: "Team" }).click();
+  await phone.waitForTimeout(1200);
+  const top = await phone.evaluate(() => document.querySelector("#team").getBoundingClientRect().top);
+  check(Math.abs(top) < 60 && !(await phone.evaluate(() => document.querySelector("dialog").open)), `a link closes the menu and goes to its section (${Math.round(top)} px from the top)`);
+  await opener.evaluate((el) => el.click());
+  await phone.setViewportSize({ width: 1100, height: 800 });
+  await phone.waitForTimeout(200);
+  check(!(await phone.evaluate(() => document.querySelector("dialog").open)), "a menu left open closes when the bar has room for the links");
+
+  // The form: an error at its field, and one that is ours. No mail can leave: the runner has no key.
+  const form = await open(`${SITE}/`, WIDTHS[0]);
+  await form.getByLabel("Name").fill("Cosmic Panda");
+  await form.getByLabel("Email").fill("panda@example");
+  await form.getByLabel("Message").fill("A message that is long enough to send.");
+  await form.getByRole("button", { name: "Send" }).click();
+  await form.waitForTimeout(1200);
+  const email = await form.evaluate(() => {
+    const el = document.activeElement;
+    return [el.name, el.getAttribute("aria-invalid"), document.getElementById(el.getAttribute("aria-describedby"))?.textContent];
+  });
+  check(email[0] === "email" && email[1] === "true" && !!email[2], `a wrong email takes focus with its error: ${email.join(" | ")}`);
+  await form.screenshot({ path: `${out}/form-field-390.png` });
+  await form.getByLabel("Email").fill("panda@example.com");
+  await form.getByRole("button", { name: "Send" }).click();
+  await form.waitForTimeout(1200);
+  const said = await form.locator("form [role=status]").textContent();
+  check(said.startsWith("That didn’t send."), `what the page says when it cannot send: ${said}`);
+  check((await form.getByLabel("Message").inputValue()) !== "", "the message is still there after an error");
+  await form.screenshot({ path: `${out}/form-failed-390.png` });
+}
+
+if (part === "older") {
+  // Pages not rebuilt in this pull request: the same elements, before and after. Numbers only, no pictures and no words.
+  const routes = Object.values(JSON.parse(readFileSync(process.env.ROUTES, "utf8"))).filter((r) => !r.startsWith("/api") && !r.startsWith("/_") && !/\.|image|icon/.test(r) && !["/", "/design"].includes(r));
+  const measure = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("body *")].filter((el) => !el.closest("svg, script, [inert]") && el.getBoundingClientRect().width).map((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const face = s.fontFamily.replace(/["_]/g, "").toLowerCase().match(/manrope|fraunces|jetbrains/g)?.at(-1);
+        return { what: `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 3).join(".")}`, face, size: s.fontSize, weight: s.fontWeight, colour: s.color, ground: s.backgroundColor, edge: `${s.borderTopWidth} ${s.borderTopColor}`, width: Math.round(r.width), height: Math.round(r.height) };
+      }),
+    );
+  for (const [i, route] of routes.entries()) {
+    for (const size of [WIDTHS[0], WIDTHS[2]]) {
+      const [before, after] = await Promise.all([BEFORE, SITE].map(async (base) => measure(await open(base + route, size, { reducedMotion: "reduce" }))));
+      console.log(`older page ${i + 1} at ${size[0]}: ${before.length} elements before, ${after.length} after`);
+      const changed = {};
+      before.forEach((b, n) => {
+        const a = after[n];
+        for (const key of a ? Object.keys(b) : []) if (a[key] !== b[key] && !(["width", "height"].includes(key) && Math.abs(a[key] - b[key]) < 3)) (changed[key] ??= []).push(`${b.what} ${b[key]} -> ${a[key]}`);
+      });
+      for (const [key, list] of Object.entries(changed)) console.log(`  ${key}: ${list.length}\n    ${list.slice(0, 12).join("\n    ")}`);
+    }
+  }
+}
+
+await browser.close();
+writeFileSync(`${out}/report.txt`, problems.length ? problems.join("\n") : "every check passed");
+if (problems.length) {
+  console.error(`\n${problems.length} failed:\n${problems.join("\n")}`);
+  process.exit(1);
+}
