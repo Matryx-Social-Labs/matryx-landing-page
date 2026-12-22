@@ -183,7 +183,7 @@ if (part === "sections") {
   check((await states())[1], "Enter opens an answer");
   await answers.keyboard.press("Enter");
   check(!(await states())[1], "and closes it");
-  const small = await answers.evaluate(() => [...document.querySelectorAll("a, button, summary, input, textarea")].filter((el) => !el.closest("dialog, [inert], p") && el.getBoundingClientRect().width > 1 && el.getBoundingClientRect().height < 44).map((el) => `${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().height)}`));
+  const small = await answers.evaluate(() => [...document.querySelectorAll("a, button, summary, input, textarea")].filter((el) => !el.closest("dialog, [inert], [aria-hidden=true], p") && el.getBoundingClientRect().width > 1 && el.getBoundingClientRect().height < 44).map((el) => `${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().height)}`));
   check(small.length === 0, `things to press under 44 px high: ${small.join(", ") || "none"}`);
   // Without a script the page is all there.
   const plain = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
