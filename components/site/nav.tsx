@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Equal, X } from "lucide-react";
 import { useEffect, useRef, type MouseEvent } from "react";
 import { BLENDN_URL, PITCH_URL } from "@/lib/site";
 import { Brand } from "./brand";
@@ -61,7 +61,7 @@ export function SiteNav() {
             </a>
           </div>
           <button type="button" aria-label="Open menu" aria-haspopup="dialog" className="-mr-3 ml-auto grid h-12 w-12 place-items-center lg:hidden" onClick={() => menu.current?.showModal()}>
-            <Menu aria-hidden="true" />
+            <Equal aria-hidden="true" className="h-7 w-7" />
           </button>
         </div>
       </header>

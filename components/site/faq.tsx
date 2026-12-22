@@ -38,7 +38,7 @@ const faqPage = {
 
 export function FaqSection() {
   return (
-    <section id="faq" className="wrap pb-section">
+    <section id="faq" className="wrap scroll-mt-12 pb-section">
       <SectionHeader title="The short answers." />
       <dl className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-2">
         {faqs.map(([q, a]) => (

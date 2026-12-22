@@ -123,10 +123,10 @@ export default function DesignPage() {
         <MapHero label="Map hero">
           <p className="font-bold">Matrix Social Labs · Bengaluru</p>
           <p className="text-balance text-h1">It only counts if you’re both there.</p>
-          <p className="max-w-[34rem] text-lede text-quiet">
+          <p className="max-w-[38rem] text-lede text-quiet lg:max-w-[34rem]">
             Our app, Blend’n, opens a chat with the people at your event once you’ve checked in. It’s in beta on iPhone, Bengaluru first.
           </p>
-          <div className="flex flex-wrap gap-3 max-sm:w-full">
+          <div className="flex flex-wrap gap-x-6 gap-y-3 max-sm:w-full">
             <a href="#panes" className="btn btn-ember max-sm:w-full">
               See how Blend’n works
             </a>
@@ -269,11 +269,14 @@ export default function DesignPage() {
         </div>
 
         <div id="form" className="bg-paper-2 py-section">
-          <div className="wrap grid gap-12">
-            <SectionHeader title="Form">
-              <p>The live form first, then the states it passes through.</p>
-            </SectionHeader>
-            <ContactForm />
+          <div className="wrap grid gap-18">
+            <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <div>
+                <h2 className="text-h2">Form</h2>
+                <p className="mt-6 text-lede text-quiet">The live form, then the states it passes through.</p>
+              </div>
+              <ContactForm />
+            </div>
             {/* Pictures of the states: inert, so none of them can be sent. */}
             <div inert className="grid gap-12 lg:grid-cols-2">
               <FormState name="Sending">

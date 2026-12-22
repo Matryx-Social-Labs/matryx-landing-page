@@ -83,6 +83,7 @@
   --radius-field: 0.75rem;
 
   --ease-lit: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spread: cubic-bezier(0.4, 0, 0.2, 1);
   --transition-duration-quick: 160ms;
   --transition-duration-calm: 320ms;
   --transition-duration-slow: 1100ms;
@@ -112,6 +113,7 @@
   }
 
   .bg-night,
+  .bg-night-2,
   .on-night {
     --quiet: var(--color-night-text-2);
     --control: var(--color-night-edge);
@@ -347,7 +349,7 @@
   }
 
   .dusk {
-    animation: spread var(--transition-duration-slow) 120ms var(--ease-lit) backwards;
+    animation: spread var(--transition-duration-slow) 120ms var(--ease-spread) backwards;
     will-change: transform; /* scales the finished picture, where a repaint at 43 times would be a long frame */
   }
 

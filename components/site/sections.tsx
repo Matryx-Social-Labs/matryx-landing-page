@@ -160,7 +160,7 @@ export const founders = [
 
 export function TeamSection() {
   return (
-    <section id="team" className="wrap pb-section">
+    <section id="team" className="wrap scroll-mt-12 pb-section">
       <h2 className="text-balance text-h2">Built end to end by three founders.</h2>
       <ul role="list" className="mt-12 grid gap-y-8 sm:grid-cols-3">
         {founders.map((f) => (

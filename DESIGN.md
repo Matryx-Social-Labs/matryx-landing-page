@@ -100,7 +100,7 @@ Motion is light coming on. There are two behaviours, and both are a dark cover t
 
 | Name | What happens | When |
 |---|---|---|
-| **Spread** (`dusk`) | Light spreads over the map from one building: 1100 ms after 120 ms, on `ease-lit` | Once, when the map loads |
+| **Spread** (`dusk`) | Light spreads over the map from one building: 1100 ms after 120 ms, on `ease-spread`, which starts gently so that the light is seen to travel | Once, when the map loads |
 | **Window on** (`window` in a `wall`) | A window comes on as it scrolls into view; on a wide screen three come on one after another | On scroll, by the scroll position |
 
 And two answers to a hand: a button's colour changes in 160 ms (`quick`) and it gives by 2% while it is pressed.

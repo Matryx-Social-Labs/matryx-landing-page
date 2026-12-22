@@ -46,7 +46,7 @@ export function MapHero({ label, children }: { label: string; children: ReactNod
             width={960}
             height={960}
             fetchPriority="high"
-            className="absolute top-[48%] left-1/2 w-[max(119%,37.75rem)] max-w-none -translate-1/2 lg:inset-0 lg:h-full lg:w-full lg:translate-none lg:object-cover"
+            className="absolute top-[53%] left-1/2 w-[max(119%,37.75rem)] max-w-none -translate-1/2 lg:inset-0 lg:h-full lg:w-full lg:translate-none lg:object-cover"
           />
         </picture>
         <div className="dusk" />
