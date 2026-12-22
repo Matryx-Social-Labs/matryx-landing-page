@@ -29,8 +29,8 @@ export function SiteFooter({ home = "" }: { home?: string }) {
             <p className="mt-4 max-w-[22rem] text-quiet">A Bengaluru company building social discovery for the real world.</p>
             <ul role="list" className="mt-6 flex flex-wrap gap-3">
               {SOCIAL.map(([href, label, Icon, handle]) => (
-                <li key={label}>
-                  <a href={href} aria-label={handle ? `${handle}, ${label}` : label} className={`link-icon ${handle ? "w-auto grid-flow-col gap-2 px-4 text-small" : ""}`}>
+                <li key={label} className="max-w-full">
+                  <a href={href} aria-label={handle ? `${handle}, ${label}` : label} className={`link-icon ${handle ? "h-auto min-h-11 w-auto grid-flow-col gap-2 px-4 text-small wrap-anywhere" : ""}`}>
                     <Icon className="h-4 w-4" />
                     {handle}
                   </a>
