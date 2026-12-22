@@ -19,7 +19,7 @@ const STEPS: [Pane, Pane, Pane] = [
     screen: stills.roster,
     crop: "top",
     title: "See what you have in common.",
-    body: "“1 shared · Jazz.” People in the room see the interests you share. Your name stays off the card until you choose to show it.",
+    body: "“Both into jazz.” People in the room see the interests you share. Your name stays off the card until you choose to show it.",
   },
   {
     screen: stills.waved,
