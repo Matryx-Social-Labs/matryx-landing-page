@@ -61,6 +61,7 @@ jobs:
 
       - name: Measure, one run after another
         # Lighthouse's defaults: mobile emulation, simulated throttling.
+        shell: bash # with pipefail
         run: |
           echo "image $ImageVersion, $(google-chrome --version), lighthouse $(tools/node_modules/.bin/lighthouse --version)"
           columns='url run time performance lcp_ms cls tbt_ms accessibility seo best_practices cpu_benchmark'
