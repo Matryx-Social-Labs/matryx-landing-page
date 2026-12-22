@@ -1,125 +1,137 @@
 # The Matrix design system
 
-Derived from what ships: `app/globals.css`, the brand exports in `brand/exports/`
-(and their source, `brand/exports/_source/sheet.html`), and `brand/email-signature/`.
-If this file and the code disagree, the code wins. Fix whichever one is wrong.
+Derived from what ships: `app/globals.css` (the tokens), `components/site/` (the parts),
+the brand exports in `brand/exports/` and `brand/email-signature/`. Every part in every
+state is on one page, `/design` (no page links to it and search engines are told to leave
+it out). What a machine can hold of this file is held by `npm run check:design`, on every
+pull request. If this file and the code disagree, fix whichever one is wrong.
 
-**The idea:** paper by day, ember by night. The company speaks on paper. Blend'n,
-the product, lives at night, in the app's own "Liquid Ember" palette.
+**The idea: lit windows.** The city at night is the picture, and only the windows where
+something is on are lit. The company speaks on paper, by day.
 
 ## Colour
 
 | Token | Value | Use |
 |---|---|---|
-| `paper` | `#F6F1E8` | Default background |
-| `paper-2` | `#EDE6DA` | Cards and tiles on paper; contact band |
-| `ink` | `#14110E` | Text on paper; text on ember buttons |
-| `ink-2` | `#5C544B` | Secondary text on paper (6.6:1 on paper, 6.0:1 on paper-2) |
-| `ember` | `#E4572E` | The accent: buttons, markers, display numerals |
-| `night` | `#0F0E0E` | Product sections, footer, pitch background |
-| `night-surface` | `#272525` | Cards on night |
-| `night-text` | `#FFFFFF` | Text on night |
-| `night-text-2` | `#AEAAAA` | Secondary text on night (8.4:1) |
-| `paper-line` / `night-line` | ink 12% / white 10% | Hairlines and borders |
-| `phone-inner` | `#141313` | Inside a phone frame |
-| Liquid Ember | `#FF906D → #FF6D8D` | Blend'n's accent. **Night only**: `ember-gradient`, `ember-text` |
+| `paper` | `#F6F1E8` | The company's ground |
+| `paper-2` | `#EDE6DA` | A second paper, for a band such as the contact form |
+| `field` | `#FFFDF9` | Inside a form field |
+| `ink` | `#14110E` | Words on paper, and on every lit window and solid button |
+| `ink-2` | `#5C544B` | Second text colour on paper |
+| `edge` | `#766B5F` | The edge of a control on paper (3:1 or more) |
+| `ember` | `#E4572E` | The solid button |
+| `ember-deep` | `#B23E1C` | An error, in words, on paper |
+| `night` | `#0F0E0E` | The ground for the city and the app, and the footer |
+| `night-2` | `#1C1A1A` | An unlit window on night |
+| `night-text` | `#FFFFFF` | Words on night |
+| `night-text-2` | `#AEAAAA` | Second text colour on night |
+| `night-edge` | `#8A8585` | The edge of a control on night |
+| `ember-lit` | `#FF906D` | The solid button while it is pointed at or pressed; a status word on night |
+| `window-1`, `window-2`, `window-3` | `#FFB27D`, `#FF906D`, `#E4572E` | Lit windows |
 
-Rules:
-
-- Paper and night are the only backgrounds. Ember is an accent, never a section background.
-- Contrast holds at WCAG 2.2 AA:
-  - **Ember buttons carry ink text** (5.1:1). Paper on ember is 3.3:1 and fails as button text.
-  - **Ember type on paper only at display size** (≥ 24 px; 3.3:1 on paper). On paper-2 it is 3.0:1, so ember numerals sit on paper.
-  - Small status words ("Built", "Yes") are ink with an ember square marker, never ember type.
-- No alpha-faded text (`text-ink-2/70` and similar). Use `ink-2`.
-- The mark never takes a gradient, never teal, and never sits on a photo without a solid plate.
+- **The ground decides.** `bg-paper`, `bg-night` and `bg-window-*` each set what goes with them: `strong` (words that stand out, the focus ring), `quiet` (the second text colour), `control` (edges), `rule` (lines) and `wash` (the fill under a pointer). A part asks for those and works on any ground. Use `on-night` where a part stands on a picture of the night.
+- **A lit window means something.** Something is on, or it works. Coral and amber may stand on paper as windows. They are never text on paper, and never the ground of a whole section.
+- **Contrast is WCAG 2.2 AA**, worked out from the values above by the check: 4.5:1 for text, 3:1 for the edge of a control.
+  - Words on ember and on every window are ink (5.1:1 or more). Paper on ember is 3.3:1 and fails.
+  - Never fade text with alpha. Use `text-quiet`.
+- Colour never says something alone: the words say it too.
 
 ## Type
 
-| Role | Face | Notes |
-|---|---|---|
-| Display (`font-display`) | **Fraunces**, variable, `opsz` axis | H1/H2 and big numerals. Semibold, tight leading (0.95–1.1) |
-| Body (`font-sans`) | **Manrope** 500 / 700 | Paragraphs, buttons, nav |
-| Label (`font-mono`) | **JetBrains Mono** 700 | Eyebrows, labels, captions: `text-xs uppercase tracking-[0.12em]` |
+**Manrope, in 500 and 700.** There is no second face: no serif for headings, no mono for labels.
 
-All three load through `next/font/google` with `display: swap` (`app/layout.tsx`).
-There are no other faces.
+| Class | Size | Use |
+|---|---|---|
+| `text-h1` | 40 to 80 px, 1.02 | The page's one H1 |
+| `text-say` | 36 to 76 px, 1.05 | The belief, once |
+| `text-h2` | 34 to 56 px, 1.08 | A section's heading |
+| `text-claim` | 28 to 44 px, 1.05 | A heading in a window card |
+| `text-h3` | 22 px, 1.3 | A heading inside a section |
+| `text-lede` | 18 to 20 px, 1.6 | The words beside a heading, 38rem wide at most |
+| `text-body` | 17 px, 1.6 | Everything else |
+| `text-small` | 15 px | Labels, status words, captions |
+| `text-legal` | 14 px | The footer's legal lines. The smallest size there is |
+
+- Sentence case. No capitals and tracking for labels; the brand name in the bar is the one exception.
+- Headings balance their lines (`text-balance`); running text avoids a last line of one word (`text-pretty`).
+- **The apostrophe is ’ (U+2019)**, in copy, metadata, structured data, alt text and `llms.txt`. So the name is **Blend’n**.
+- **The files are ours.** `app/fonts/` holds the Latin cuts of the variable fonts and their licences; `next/font/local` serves them from our own domain. Manrope, Fraunces and JetBrains Mono are under the SIL Open Font License 1.1. A page preloads one file. Do not add a font whose licence does not allow it to be redistributed: this repository is public.
 
 ## Shape and space
 
-- **Width:** content max `1120px` (pitch `1320px`). Gutters `px-5 sm:px-6 lg:px-8`. Sections `py-16 lg:py-24`.
-- **Radii:** cards `rounded-2xl`, inputs `rounded-xl`, buttons pill (`999px`), phone frames `40px`.
-- **Buttons:** two shapes only, `btn btn-ember` (primary) and `btn btn-outline` (secondary). No component library.
-- **Cards:** `rounded-2xl border border-paper-line bg-paper-2 p-6`. No card inside a card.
-- **Phone frame** (`components/site/phone-frame.tsx`): 9:19.5, night inner. It only ever holds a **real** Blend'n screen (`components/site/screens.ts`, captured from test-build drives). There are no composed or AI-generated UI mocks. Test data is captioned as test data.
+- **One content width: 75rem**, by `wrap`, which adds the gutters (20 to 64 px). Nothing sets a page width of its own. A part that runs edge to edge lines its words up with `pl-side`.
+- **Sections** have `py-section` (72 to 128 px). Inside, steps of 4, 8, 12, 16, 24, 32, 48 and 72 px.
+- **Two columns** are 5 parts to 7: the heading, then what it is about.
+- **Corners:** buttons are pills, fields are 12 px, windows and pictures are square and stand flush.
+- **Elevation:** none. Depth comes from light. The only shadow is under a phone.
+- **Lists of short things** are ruled rows (`border-t border-rule`), not cards. No card inside a card.
 
-## The split stage: day into night
+## The parts
 
-The home hero and the pitch cover share one composition (`components/site/split-stage.tsx`). The company speaks on paper, Blend'n lives at night, and a hard cut sits at **56%**. The headline crosses the cut, ink on one side and white on the other.
+All in `components/site/`.
 
-How it is drawn:
-- The night half is a window laid over the paper half.
-- Inside the window, a counter-translated copy of the day content is drawn in white, so the words are white wherever night is.
-- The copy is `inert` and `aria-hidden`, so assistive tech reads one heading.
-- Moving the cut is two opposite `translateX` transforms, never a gradient or text clip.
+| Part | File | Notes |
+|---|---|---|
+| Buttons and links | `globals.css` | `btn btn-ember` (one a view), `btn btn-outline`, `btn-small`; `link` in a sentence, `link-alone` on its own, `link-icon` for a picture. 44 px or more to press, except a link in a sentence. A busy button is `aria-disabled`, so the keyboard keeps its place |
+| Bar and menu | `nav.tsx` | On night, over the first screen. Below 1024 px the links are in a native modal `<dialog>`: focus stays inside, Escape closes it, focus goes back to its button |
+| Section header | `section-header.tsx` | The heading, and what follows beside it |
+| Map hero | `map-hero.tsx` | See below |
+| Panes | `windows.tsx` | Three windows on one wall, a cropped phone in each, words under them |
+| Window card, pair | `windows.tsx` | A claim in a lit window |
+| Status windows | `windows.tsx` | Lit when it works, half lit in testing, dark until it is next |
+| Phone frame | `phone-frame.tsx` | 9:19.5. It only ever holds a real Blend’n screen, never a mock-up, and its people and events are invented |
+| Field, form | `forms.tsx` | The label above, the error under the field and read with it. The field to correct takes focus |
+| Footer | `footer.tsx` | |
 
-The flagship section repeats the cut: steps on paper, the phone on night. Below 1024 px the cut turns horizontal, and the phone straddles a night band.
+### The map
 
-## The brand device: the pulse line
+The hero's map is a still (`public/map/`, 960, 1920 and 2880 px, AVIF with one WebP), never live tiles. It shows central Bengaluru with two invented events, drawn once by the map code of the live phone.
 
-A heartbeat trace (P wave, QRS, T wave).
+- **Credit.** The data is OpenStreetMap's (ODbL), through OpenFreeMap and the OpenMapTiles schema. `MapHero` draws the credit itself: "The events on the map are invented. Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors", all three names linked, 15 px. The footer repeats it.
+- **Draw it again** only when the scene changes, once for each size, by hand on a CI runner. Never on a schedule, and never in the deploy.
 
-- **In the split stage** it is the seam: a 3 px trace, ink across paper, an ember beat just past the cut beside the phone, then white across night. The phone stands on it.
-- **Below 1024 px** it runs along the horizontal cut.
-- **Between paper sections** it is a thin static divider (`components/site/pulse-line.tsx`).
-- A paper and night change is a hard edge.
+### The app's screens
+
+`public/screens/` holds six screens as pictures, 320, 640 and 960 px wide, drawn from the live phone in `components/live-phone`. **A page asks no other host for anything**: the live phone fetches fonts and map tiles from elsewhere, so a rebuilt page uses the pictures. Draw them again when the app's screens change.
 
 ## Motion
 
-Motion has to mean something.
+Motion is light coming on. There are two behaviours, and both are a dark cover that goes away, by `transform` and `opacity` only.
 
-- **Entrance.** Night sweeps in from the right to the cut (1100 ms on `cubic-bezier(0.77, 0, 0.175, 1)`). The headline's colour boundary rides with it.
-  - The seam draws ink, then ember, then white (stroke-dashoffset).
-  - The headline settles 18 px, on wide screens only. On phones it is the LCP element, so it paints where it ends up.
-  - The phone rises in.
-- **Scroll.** As the stage scrolls out, the cut slides to the left edge and night takes the page.
-  - It uses CSS `view-timeline` where supported, and a rAF loop elsewhere, gated by an IntersectionObserver.
-  - It is transform only.
-- **Pointer** (fine pointers only).
-  - A soft venue light follows the pointer on the night side.
-  - The phone tilts up to 6°.
-  - Hovering or focusing a CTA makes the heartbeat jump (scaleY 1.6).
-  - The light and tilt run in one rAF loop that stops when settled.
-- **Touch.** Where the stage has more than one screen (the pitch cover), tapping the phone cycles them with a crossfade; the phone is a button, so keyboard users get the same. The home hero has one screen, the lit Pulse map, so its phone is not a button. Every phone screen is cut above the tab bar, and none names a real venue.
-- **Flagship tabs.** A real tablist (arrows, Home, End). Selecting a tab crossfades the phone's screen: 380 ms opacity and 560 ms transform on `cubic-bezier(0.23, 1, 0.32, 1)`.
-- **Team portraits.** Each wipes up once (clip-path plus a 16 px rise) the first time it scrolls into view. It is armed from JS only for portraits that start off screen.
-- **Press feedback.** Buttons scale to 0.97 on `:active`.
-- **Under `prefers-reduced-motion: reduce`:**
-  - nothing moves;
-  - the stage renders in its final state (night at 56%, the headline split, the seam drawn);
-  - the scroll does not move the cut;
-  - screens cross-fade in 160 ms.
-- **Not used:** no parallax, no autoplaying video, no motion that doesn't explain something.
+| Name | What happens | When |
+|---|---|---|
+| **Spread** (`dusk`) | Light spreads over the map from one building: 1100 ms after 120 ms, on `ease-lit` | Once, when the map loads |
+| **Window on** (`window` in a `wall`) | A window comes on as it scrolls into view; on a wide screen three come on one after another | On scroll, by the scroll position |
+
+And two answers to a hand: a button's colour changes in 160 ms (`quick`) and it gives by 2% while it is pressed.
+
+- **Under `prefers-reduced-motion: reduce` nothing moves.** The map and the windows are simply lit, a press changes colour only, and links jump instead of gliding. Everything that moves is written inside `prefers-reduced-motion: no-preference`, so a browser that knows nothing of it gets the lit page too.
+- Without scroll timelines the windows are lit from the start. No script stands in for them.
+- **Not used:** no parallax, no video that starts itself, no text that waits for an animation, no motion that explains nothing.
 
 ## Logo
 
-Use the official exports only, verbatim:
-- `msl-mark-ink.svg` on paper;
-- `msl-mark-white.svg` on night;
-- `msl-mark-ember.svg` only for the manifesto.
-
-The mark is stroke-only with round caps and joins. No `invert` filter. Never redraw it through `<symbol>`/`<use>` without the path's own attributes.
+Use the official exports only, unchanged: `msl-mark-ink.svg` on paper, `msl-mark-white.svg` on night. The mark never takes a gradient and never stands on a photo without a solid plate. No `invert` filter, and never redraw it.
 
 ## Accessibility
 
-- Focus is a 2 px ink outline offset 3 px (white on night). Inside the split stage, a focused control is lifted above the night window on a paper ground.
-- Icon-only links carry `aria-label`.
-- The mobile menu is a modal dialog: it traps focus, closes on Escape, and returns focus to its button.
-- One H1 per page.
-- Phone screens carry alt text that describes what the screen shows.
+- Focus is a 3 px ring, 3 px away, in the ground's strong colour.
+- "Skip to content" is the first stop on every page.
+- One H1 a page. Links that are only a picture carry an `aria-label`.
+- A phone's label says what its screen shows, and that the people are invented.
+- A form says what happened in a `role="status"` line that is always in the page.
 
 ## Names
 
 - **Matrix Social Labs** in copy. **Matryx Social Labs Private Limited** only in legal lines. When both appear: "Matrix Social Labs (legally Matryx Social Labs Private Limited)", never as two companies.
-- The product is **Blend'n** in copy; `Blendn` only as an alternate name in structured data.
+- The product is **Blend’n** in copy; `Blendn` only as an alternate name in structured data.
 - Voice: plain, specific, slightly blunt. The never-say list is in `docs/LANDING-CONTENT-BRIEF.md` §10.
+
+## Pages not rebuilt yet
+
+They keep the look they had, and use these on purpose until they are rebuilt. Nothing new does.
+
+- **Fraunces** (`font-display`) and **JetBrains Mono** (`font-mono`), neither preloaded.
+- **The split stage** (`split-stage.tsx`): paper and night meet at a cut, 56% across, and the headline changes colour where it crosses. The home page's first screen also still uses it, in Manrope, until the map hero takes its place. Under reduced motion the stage stands in its final state, and neither the cut, the seam nor the phone moves.
+- **The screen story** (`screen-story.tsx`) and the live phone.
+- `paper-line`, `night-line`, `night-surface` and the coral to pink gradient (`ember-gradient`).

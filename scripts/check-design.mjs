@@ -125,7 +125,7 @@ check(!/href="\/design/.test(pages[HOME]), `${HOME}: links to the component page
 check(!read(".next/server/app/sitemap.xml.body").includes("/design"), "the sitemap lists the component page");
 
 // The hero map: our own still, three sizes, with its credit (ODbL, OpenFreeMap, OpenMapTiles).
-const map = pages[PARTS].match(/<figure\b[^>]*data-map[\s\S]*?<\/figure>/)?.[0] ?? "";
+const map = pages[PARTS].match(/<section\b[^>]*data-map[\s\S]*?<\/section>/)?.[0] ?? "";
 check(map, `${PARTS}: no map frame`);
 for (const width of [960, 1920, 2880]) check(new RegExp(`/map/[\\w-]+-${width}\\.avif ${width}w`).test(map), `${PARTS}: the map has no ${width} px file`);
 for (const [, file] of map.matchAll(/(\/map\/[\w.-]+)/g)) check(existsSync(`public${file}`), `public${file}: not there`);

@@ -1,37 +1,26 @@
 import { FaqSection } from "@/components/site/faq";
 import { Flagship, RulesBand } from "@/components/site/flagship";
+import { SiteFooter } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
-import { SectionDivider } from "@/components/site/pulse-line";
-import {
-  AboutSection,
-  ContactSection,
-  ManifestoSection,
-  OrganizersSection,
-  SiteFooter,
-  TeamSection,
-  WhereWeAre,
-} from "@/components/site/sections";
+import { SiteNav } from "@/components/site/nav";
+import { AboutSection, ContactSection, ManifestoSection, OrganizersSection, TeamSection, WhereWeAre } from "@/components/site/sections";
 
-// Day into night. The company speaks on paper (hero, what it is, what it
-// believes); Blend'n lives at night (the flagship on the same cut, then the
-// rules); then who it serves, where it is, who built it, the short answers and
-// how to reach us. Paper sections meet over a thin heartbeat; paper and night
-// meet at a hard edge.
+// The company speaks on paper, Blend’n lives at night, and the two meet at a hard edge.
 export default function Home() {
   return (
     <>
-      <main>
+      <SiteNav />
+      {/* The bar's ground, until the first screen is the map. */}
+      <div className="h-20 bg-night" />
+      <main id="main" className="text-body text-pretty">
         <Hero />
         <AboutSection />
         <ManifestoSection />
         <Flagship />
         <RulesBand />
         <OrganizersSection />
-        <SectionDivider />
         <WhereWeAre />
-        <SectionDivider />
         <TeamSection />
-        <SectionDivider />
         <FaqSection />
         <ContactSection />
       </main>

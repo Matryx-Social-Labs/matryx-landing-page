@@ -202,7 +202,7 @@ export function SplitStage({
                   type="button"
                   onClick={next}
                   className={`${phoneShell} block cursor-pointer ${PHONE_SHADOW}`}
-                  aria-label={`Show the next Blend'n screen (${shown + 1} of ${screens.length})`}
+                  aria-label={`Show the next Blend’n screen (${shown + 1} of ${screens.length})`}
                 >
                   {phoneScreens}
                 </button>

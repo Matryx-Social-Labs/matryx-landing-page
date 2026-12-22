@@ -22,7 +22,7 @@ function checkRateLimit(ip: string): boolean {
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().replace(/[<>]/g, "").slice(0, max) : "");
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SENT = { success: true, message: "Your message has been sent successfully! We'll get back to you soon." };
+const SENT = { success: true, message: "Your message has been sent successfully! We’ll get back to you soon." };
 
 export async function POST(request: NextRequest) {
   try {
@@ -41,9 +41,9 @@ export async function POST(request: NextRequest) {
     const email = clean(body.email, 254).toLowerCase();
     const message = clean(body.message, 5000);
 
-    if (name.length < 2) return NextResponse.json({ error: "Name must be between 2 and 100 characters" }, { status: 400 });
-    if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "Please provide a valid email address" }, { status: 400 });
-    if (message.length < 10) return NextResponse.json({ error: "Message must be between 10 and 5000 characters" }, { status: 400 });
+    if (name.length < 2) return NextResponse.json({ error: "Name must be between 2 and 100 characters", field: "name" }, { status: 400 });
+    if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "Please provide a valid email address", field: "email" }, { status: 400 });
+    if (message.length < 10) return NextResponse.json({ error: "Message must be between 10 and 5000 characters", field: "message" }, { status: 400 });
 
     if (!process.env.RESEND_API_KEY) {
       console.error("RESEND_API_KEY is not configured");
@@ -90,11 +90,11 @@ export async function POST(request: NextRequest) {
       kicker: "Matrix Social Labs",
       preheader: "We read every message ourselves and will write back soon.",
       paragraphs: [
-        "Thanks for writing to us. One of the three of us reads every message and we'll reply from this address, usually within a couple of days.",
-        "For reference, here's what you sent:",
+        "Thanks for writing to us. One of the three of us reads every message and we’ll reply from this address, usually within a couple of days.",
+        "For reference, here’s what you sent:",
       ],
       rows: [["Your message", message]],
-      cta: { label: "See what we're building", href: "https://www.matrixsociallabs.com/#blendn" },
+      cta: { label: "See what we’re building", href: "https://www.matrixsociallabs.com/#blendn" },
       footnote: "If you need to add anything, just reply to this email.",
     });
     const acked = await resend.emails.send({ from: FROM, to: email, replyTo: INBOX, subject: ack.subject, html: ack.html, text: ack.text });
