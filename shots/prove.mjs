@@ -320,12 +320,14 @@ if (part === "credit") {
         while (getComputedStyle(ground).backgroundColor === "rgba(0, 0, 0, 0)") ground = ground.parentElement;
         const behind = light(getComputedStyle(ground).backgroundColor);
         const box = line.getBoundingClientRect();
+        // Rows of words, without the padding of the box they stand in.
+        const rows = (el) => { const range = document.createRange(); range.selectNodeContents(el); return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size; };
         const one = (el) => {
           const [{ x, y, width: w, height: h }] = el.getClientRects();
           const top = document.elementFromPoint(x + w / 2, y + h / 2);
           return { text: el.textContent, href: el.href, size: parseFloat(getComputedStyle(el).fontSize), ratio: (light(getComputedStyle(el).color) + 0.05) / (behind + 0.05), seen: el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (top === el || el.contains(top)) };
         };
-        return { count: lines.length, elsewhere, folded: Boolean(line.closest("details, dialog, [inert], [aria-hidden=true]")), left: box.left, right: box.right, rows: Math.round(box.height / parseFloat(getComputedStyle(line).lineHeight)), line: one(line), links: [...line.querySelectorAll("a")].map(one), invented: invented ? { rows: Math.round(invented.getBoundingClientRect().height / parseFloat(getComputedStyle(invented).lineHeight)), left: Math.round(invented.getBoundingClientRect().left) } : null };
+        return { count: lines.length, elsewhere, folded: Boolean(line.closest("details, dialog, [inert], [aria-hidden=true]")), left: box.left, right: box.right, rows: Math.round(box.height / parseFloat(getComputedStyle(line).lineHeight)), line: one(line), links: [...line.querySelectorAll("a")].map(one), invented: invented ? { rows: rows(invented), left: Math.round(invented.getBoundingClientRect().left) } : null };
       });
       const parts = [found.line, ...(found.links ?? [])];
       const least = (key) => Math.min(...parts.map((p) => p?.[key] ?? 0));

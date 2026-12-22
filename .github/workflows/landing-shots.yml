@@ -233,7 +233,7 @@ jobs:
       fail-fast: false
       matrix:
         # hosts-before is main, where the check is expected to fail.
-        part: ${{ fromJSON(contains(github.event.head_commit.message, '[prove-sections]') && '["sections","sections-390","sections-768","sections-1440"]' || '["hosts-before","hosts","sections","sections-390","sections-768","sections-1440","pictures","motion","older","credit"]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[prove-credit]') && '["credit"]' || contains(github.event.head_commit.message, '[prove-sections]') && '["sections","sections-390","sections-768","sections-1440"]' || '["hosts-before","hosts","sections","sections-390","sections-768","sections-1440","pictures","motion","older","credit"]') }}
     name: prove (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 12
