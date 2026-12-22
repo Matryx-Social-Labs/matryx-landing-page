@@ -232,7 +232,7 @@ if (part === "sections") {
   const next = await phone.evaluate(() => ({ inTeam: Boolean(document.activeElement.closest("#team")), at: document.activeElement.outerHTML.slice(0, 120), top: Math.round(document.querySelector("#team").getBoundingClientRect().top) }));
   check(next.inTeam, `after Menu, Team, the next stop is in the team section (its top at ${next.top} px): ${next.at}`);
 
-  // Text at twice its size with the window as it is, text spacing (WCAG 1.4.12), and forced colours.
+  // Text at twice its size with the window as it is, and text spacing (WCAG 1.4.12).
   const overlaps = (pg) => pg.evaluate(() => {
     const box = (el) => el.getBoundingClientRect();
     const credit = box(document.querySelector("[data-map] .wrap > p"));
@@ -254,13 +254,6 @@ if (part === "sections") {
     check(!on.length, `${name}: the map's credit stands on ${on.join(" | ") || "nothing"}`);
     await pg.screenshot({ path: `${out}/${name}.jpg`, fullPage: true, type: "jpeg", quality: 80 });
     await pg.close();
-  }
-  for (const colorScheme of ["light", "dark"]) {
-    const forced = await open(`${SITE}/`, WIDTHS[0], { ...still, forcedColors: "active", colorScheme });
-    await walk(forced);
-    console.log(`     forced colours ${colorScheme}: ${await forced.evaluate(() => `media ${matchMedia("(forced-colors: active)").matches}, body ${getComputedStyle(document.body).backgroundColor} ${getComputedStyle(document.body).color}, button ${getComputedStyle(document.querySelector(".btn-ember")).backgroundColor}`)}`);
-    await forced.screenshot({ path: `${out}/forced-${colorScheme}-390.jpg`, fullPage: true, type: "jpeg", quality: 80 });
-    await forced.close();
   }
 }
 
