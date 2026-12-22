@@ -613,7 +613,7 @@
 }
 
 .lp-item {
-  padding-top: 20px;
+  padding-top: var(--s-lg);
 }
 
 .lp-msg {
@@ -694,10 +694,11 @@
 
 .lp-toast {
   position: absolute;
-  top: 124px;
+  /* 2 pt under the top bar, 48 high, as the app stands it. */
+  top: 122px;
   left: var(--s-lg);
   right: var(--s-lg);
-  height: 46px;
+  height: 48px;
   z-index: 3;
   padding: 0 var(--s-lg);
   display: flex;
