@@ -42,10 +42,10 @@ export function SiteNav({ home = "" }: { home?: string }) {
         Skip to content
       </a>
       <header id="top" className="on-night absolute inset-x-0 top-0 z-10 text-body text-night-text">
-        <div className="wrap flex h-20 items-center gap-6">
+        <div className="wrap flex min-h-20 items-center gap-6">
           <Brand home={home} className="lg:max-xl:hidden" />
           <nav aria-label="Main" className="hidden flex-1 lg:block">
-            <ul role="list" className="flex gap-[1.375rem] text-small font-bold whitespace-nowrap">
+            <ul role="list" className="flex flex-wrap gap-x-[1.375rem] text-small font-bold whitespace-nowrap">
               {LINKS.map(({ label, href, away }) => (
                 <li key={label}>
                   <a href={away ? href : home + href} className="link-alone">
