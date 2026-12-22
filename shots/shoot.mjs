@@ -55,11 +55,15 @@ function markSections() {
 // Runs in the page.
 async function bringIntoView(el, settleMs) {
   el.scrollIntoView({ block: el.offsetHeight > innerHeight ? "start" : "center", behavior: "instant" });
+  // A pinned section plays as its wrapper scrolls past: shoot it at the end, with everything drawn.
+  if (getComputedStyle(el).position === "sticky") {
+    scrollTo({ top: scrollY + el.parentElement.getBoundingClientRect().bottom - innerHeight, behavior: "instant" });
+  }
   await new Promise((done) => setTimeout(done, settleMs));
   const box = el.getBoundingClientRect();
   return {
     rect: { x: Math.floor(box.x + scrollX), y: Math.floor(box.y + scrollY), width: Math.ceil(box.width), height: Math.ceil(box.height) },
-    isFixed: "shotFixed" in el.dataset,
+    isFixed: Boolean(el.closest("[data-shot-fixed]")),
     name: el.id || el.tagName.toLowerCase(),
   };
 }
@@ -77,7 +81,7 @@ async function shoot(page, file, rect, { style, scale, dpr = 1 }) {
 }
 
 async function shootPage(browser, url, { width, height, dpr }) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, reducedMotion: "no-preference" });
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, reducedMotion: "no-preference", serviceWorkers: "block" });
   try {
     // Read only: no form post, beacon or page-view count leaves the runner.
     let blocked = 0;

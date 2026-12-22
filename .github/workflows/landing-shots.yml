@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: landing-shots
-  cancel-in-progress: true
-
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -32,9 +28,12 @@ jobs:
           node shots/node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
       - name: Take the shots
-        # Boards are served over HTTP so a board cannot read the runner's files.
+        # Boards are served over HTTP, without symlinks, so a board cannot read the
+        # runner's files. The step ends before the job does: what was shot still uploads.
+        timeout-minutes: 10
         run: |
           mkdir -p boards
+          find boards -type l -delete
           python3 -m http.server 8123 --bind 127.0.0.1 --directory boards 2>/dev/null &
           curl -sS -o /dev/null --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8123/
           node shots/shoot.mjs
