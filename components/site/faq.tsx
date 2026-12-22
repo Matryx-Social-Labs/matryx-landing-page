@@ -1,4 +1,4 @@
-import { SectionHeader } from "./section-header";
+import { Minus, Plus } from "lucide-react";
 
 // Answer-first, so a person scanning and a search or AI engine quoting get the
 // same self-contained sentence. The FAQPage markup is built from the same list,
@@ -10,19 +10,19 @@ const faqs: [string, string][] = [
   ],
   [
     "What is Blend’n?",
-    "Blend’n is a mobile app made by Matrix Social Labs. It shows you events and places in your city and lets you meet the people at the event you’re at: you check in with GPS, stay a pseudonym in the room, and a conversation opens only when you both say yes.",
+    "Blend’n is an app for meeting people at events, starting in Bengaluru. It shows you events and places in your city, you check in when you get there, and you talk to the room under a nickname. A private chat opens only when both people want it. It’s for adults 18 and over.",
   ],
   [
     "Where can I get Blend’n?",
-    "Blend’n is in beta on iPhone through TestFlight, with Android coming soon. It launches in India and Canada, starting in Bengaluru. See www.blendn.app.",
+    "Blend’n is in beta on iPhone through TestFlight, Apple’s app for testing new apps, and Android is coming. We’re starting in Bengaluru, and Canada comes next. See www.blendn.app.",
   ],
   [
     "Is Blend’n free?",
-    "Yes. Blend’n is free to download and use.",
+    "Yes. Blend’n is free.",
   ],
   [
     "How do organizers and venues use Blend’n?",
-    "Organizers list their events and run the room from the dashboard at dashboard.blendn.app, and running an event on Blend’n is free; deeper analytics are a paid plan. Venue owners can claim their venue there too, with Venue Pro as its paid plan. The details for both are at organizers.blendn.app.",
+    "Apply at dashboard.blendn.app/apply; a person reads every application. Then you list your events, run the room and watch check-ins live. Running an event is free. Venue owners can claim their venue there too. The details for both are at organizers.blendn.app.",
   ],
   [
     "Who founded Matrix Social Labs?",
@@ -36,18 +36,35 @@ const faqPage = {
   mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
 };
 
+// The addresses in an answer are links on the page, and stay plain words in the markup.
+const ADDRESS = /((?:www|dashboard|organizers)\.blendn\.app(?:\/apply)?)/;
+const withLinks = (answer: string) =>
+  answer.split(ADDRESS).map((part) =>
+    ADDRESS.test(part) ? (
+      <a key={part} href={`https://${part}`} className="link text-ink">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
+
 export function FaqSection() {
   return (
-    <section id="faq" className="wrap scroll-mt-12 pb-section">
-      <SectionHeader title="The short answers." />
-      <dl className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-2">
-        {faqs.map(([q, a]) => (
-          <div key={q} className="border-t border-rule pt-4">
-            <dt className="text-h3">{q}</dt>
-            <dd className="mt-2 text-quiet">{a}</dd>
-          </div>
+    <section id="faq" className="wrap two-cols scroll-mt-12 pb-section">
+      <h2 className="text-balance text-h2">The short answers.</h2>
+      <div className="border-b border-rule">
+        {faqs.map(([q, a], i) => (
+          <details key={q} open={i === 0} className="group border-t border-rule">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-3 text-lg leading-snug font-bold [&::-webkit-details-marker]:hidden">
+              {q}
+              <Plus aria-hidden="true" className="h-5 w-5 flex-none group-open:hidden" />
+              <Minus aria-hidden="true" className="hidden h-5 w-5 flex-none group-open:block" />
+            </summary>
+            <p className="max-w-[42rem] pb-6 text-quiet">{withLinks(a)}</p>
+          </details>
         ))}
-      </dl>
+      </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPage).replace(/</g, "\\u003c") }} />
     </section>
   );
