@@ -1087,7 +1087,8 @@
 
 .lp-faces {
   position: absolute;
-  top: 184px;
+  /* 24 under the heading, as in the app. */
+  top: 190px;
   left: var(--s-xl);
   right: var(--s-xl);
   display: grid;
@@ -1133,7 +1134,8 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: rgba(13, 12, 12, 0.78);
+  /* The app's two layers come to 94.5 %, with its coloured orbs over the names. Here ink alone hides them, so it is denser. */
+  background: rgba(13, 12, 12, 0.98);
   display: flex;
   flex-direction: column;
   align-items: center;
