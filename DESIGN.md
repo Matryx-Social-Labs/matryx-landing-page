@@ -73,7 +73,7 @@ All in `components/site/`.
 
 | Part | File | Notes |
 |---|---|---|
-| Buttons and links | `globals.css` | `btn btn-ember` (one a section, beside the bar’s own; never on a lit window, where it is lost), `btn btn-outline`, `btn-small`; `link` in a sentence, `link-alone` on its own (`link link-alone` among text), `link-icon` for a picture. 44 px or more to press, except a link in a sentence. A busy button is `aria-disabled`, so the keyboard keeps its place |
+| Buttons and links | `globals.css` | `btn btn-ember` (one a section, beside the bar’s own; never on a lit window, where it is lost), `btn btn-outline`, `btn-small`; `link` in a sentence, `link-alone` on its own (`link link-alone` among text), `link-icon` for a picture, with a word beside it when the picture alone does not say which. 44 px or more to press, except a link in a sentence. A busy button is `aria-disabled`, so the keyboard keeps its place |
 | Bar and menu | `nav.tsx` | On night, over the first screen. Below 1024 px the links are in a native modal `<dialog>`: focus stays inside, Escape closes it, focus goes back to its button |
 | Section header | `section-header.tsx` | The heading, and what follows beside it |
 | Map hero | `map-hero.tsx` | See below |
@@ -124,7 +124,7 @@ Use the official exports only, unchanged: `msl-mark-ink.svg` on paper, `msl-mark
 
 - Focus is a 3 px ring, 3 px away, in the ground's strong colour.
 - "Skip to content" is the first stop on every page.
-- One H1 a page. Links that are only a picture carry an `aria-label`.
+- One H1 a page. Links that are only a picture carry an `aria-label`. Where two pictures are the same, the handle stands beside each.
 - A phone's label says what its screen shows, and that the people are invented.
 - A form says what happened in a `role="status"` line that is always in the page.
 

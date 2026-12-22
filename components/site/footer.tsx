@@ -10,10 +10,11 @@ const GROUPS: [string, [string, string][]][] = [
   ["Legal", [["Privacy", "https://www.blendn.app/privacy"], ["Terms", "https://www.blendn.app/terms"], ["Community guidelines", "https://www.blendn.app/community-guidelines"]]],
 ];
 
-const SOCIAL: [string, string, React.ComponentType<{ className?: string }>][] = [
+// Two of the pictures are the same: a handle beside them says whose each is.
+const SOCIAL: [string, string, React.ComponentType<{ className?: string }>, string?][] = [
   ["https://www.linkedin.com/company/matrix-social-labs/", "Matrix Social Labs on LinkedIn", LinkedInIcon],
-  ["https://www.instagram.com/matrix.social.labs/", "Matrix Social Labs on Instagram", InstagramIcon],
-  ["https://www.instagram.com/blendn.social/", "Blend’n on Instagram", InstagramIcon],
+  ["https://www.instagram.com/matrix.social.labs/", "Matrix Social Labs on Instagram", InstagramIcon, "matrix.social.labs"],
+  ["https://www.instagram.com/blendn.social/", "Blend’n on Instagram", InstagramIcon, "blendn.social"],
   ["mailto:contact@matrixsociallabs.com", "Email Matrix Social Labs", Mail],
 ];
 
@@ -26,11 +27,12 @@ export function SiteFooter({ home = "" }: { home?: string }) {
           <div>
             <Brand home={home} />
             <p className="mt-4 max-w-[22rem] text-quiet">A Bengaluru company building social discovery for the real world.</p>
-            <ul role="list" className="mt-6 flex gap-3">
-              {SOCIAL.map(([href, label, Icon]) => (
+            <ul role="list" className="mt-6 flex flex-wrap gap-3">
+              {SOCIAL.map(([href, label, Icon, handle]) => (
                 <li key={label}>
-                  <a href={href} aria-label={label} className="link-icon">
+                  <a href={href} aria-label={handle ? `${handle}, ${label}` : label} className={`link-icon ${handle ? "w-auto grid-flow-col gap-2 px-4 text-small" : ""}`}>
                     <Icon className="h-4 w-4" />
+                    {handle}
                   </a>
                 </li>
               ))}
