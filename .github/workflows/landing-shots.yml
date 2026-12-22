@@ -237,6 +237,9 @@ jobs:
     name: prove (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
     env:
       BRANCH: feat/lit-windows
       NEXT_TELEMETRY_DISABLED: 1
@@ -276,6 +279,12 @@ jobs:
           for job in $one $two $three; do wait $job || { tail -n 40 *.log; exit 1; }; done
           for port in 3000 3001 8123; do curl -sS -o /dev/null -w "$port %{http_code}\n" --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:$port/; done
           git -C after log --oneline -1
+
+      - name: Fetch the screens drawn with the alternate covers
+        if: ${{ matrix.part == 'credit' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 51151290427 -R ${{ github.repository }} --name screens --dir drawn
 
       - name: Prove it
         env:

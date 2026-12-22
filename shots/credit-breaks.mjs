@@ -20,6 +20,7 @@ for (const page of PAGES) {
     [page, "the word Map taken out", inCredit((line) => line.replace("Map:", "")), "0 times, not once"],
     ...["OpenFreeMap", "OpenMapTiles", "OpenStreetMap"].map((name) => [page, `${name} no longer a link`, unlink(name), `${name} is not a link`]),
     ...["hidden", "max-sm:hidden", "sr-only", "opacity-0"].map((name) => [page, `the credit made ${name}`, inCredit((line) => line.replace("<p>", `<p class="${name}">`)), "can be hidden"]),
+    [page, "one name put in a hidden wrapper", inCredit((line) => line.replace(/<a\b[^>]*>OpenMapTiles<\/a>/, '<span class="hidden">$&</span>')), "can be hidden"],
     [page, "the credit set in a colour for paper", inCredit((line) => line.replace("<p>", '<p class="text-ink">')), "not a colour for night"],
     [page, "the credit put back in the hero", (html) => html.replace(/(<section\b[^>]*data-map[^>]*>)/, `$1${html.match(LINE)[0]}`), "the hero carries the map's credit"],
     [page, "the sentence on invented events taken out", (html) => html.replaceAll("The events on the map are invented.", ""), "that its events are invented"],
