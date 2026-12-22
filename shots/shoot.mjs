@@ -81,13 +81,16 @@ async function bringIntoView(el, settleMs) {
   };
 }
 
-async function shoot(page, file, rect, { style, scale, dpr = 1 }) {
+// A shot taller than the screen makes Chromium lay the page out again, which replays its entrances mid-shot.
+// So what fits the screen is shot in place, with motion, and the rest (`still`) once motion is off.
+async function shoot(page, file, rect, { style, scale, still, dpr = 1 }) {
   const step = Math.floor(MAX_PX / dpr);
   const rows = [];
+  const scrolled = still ? 0 : await page.evaluate(() => scrollY);
   for (let top = 0; top < rect.height; top += step) {
-    const clip = { ...rect, y: rect.y + top, height: Math.min(step, rect.height - top) };
+    const clip = { ...rect, y: rect.y + top - scrolled, height: Math.min(step, rect.height - top) };
     const path = rect.height > step ? `${file}.part${top / step + 1}.png` : `${file}.png`;
-    await page.screenshot({ path: `out/${path}`, fullPage: true, clip, style, scale });
+    await page.screenshot({ path: `out/${path}`, fullPage: still, clip, style, scale });
     rows.push([path, `${clip.width}x${clip.height}`]);
   }
   return rows;
@@ -102,26 +105,37 @@ async function shootPage(browser, url, { width, height, dpr }) {
     const page = await context.newPage();
     const status = (await page.goto(url, { timeout: 45_000 })).status();
     if (status >= 400 && !url.endsWith(NOT_FOUND)) throw new Error(`HTTP ${status}`);
+    // A sheet is one wide picture: the narrow widths would only repeat it.
+    if (width < 1440 && (await page.locator("body[data-sheet]").count())) return [];
     const seen = await page.evaluate(scrollThrough);
     const missing = url.startsWith(BOARDS) ? await missingFonts(page) : [];
     if (missing.length) throw new Error(`fonts not loaded: ${missing.join(", ")}`);
-    const fullRect = await page.evaluate(markSections);
+    await page.evaluate(markSections);
     await page.waitForTimeout(SETTLE_MS);
 
     const { host, pathname } = new URL(url);
     const site = url.startsWith(BOARDS) ? "boards" : host;
     const dir = `${site}/${safe(decodeURIComponent(pathname).replace(/^\/|\/$|\.html$/g, "")) || "home"}`;
     await mkdir(`out/${dir}`, { recursive: true });
-    const shots = await shoot(page, `${dir}/${width}-full`, fullRect, { style: HIDE_CURSOR, scale: "css" });
-
+    const shots = [];
     const sections = page.locator("[data-shot]");
-    for (let i = 0; i < (await sections.count()); i++) {
+    const fits = await sections.evaluateAll((all) => all.map((el) => el.offsetHeight <= innerHeight));
+    const order = [...fits.keys()].sort((a, b) => fits[b] - fits[a]);
+    // The frames inside a board hold their own moments of motion: leave it on for them.
+    const stopMotion = () => page.frames().length === 1 && page.emulateMedia({ reducedMotion: "reduce" });
+    for (const i of order) {
+      if (!fits[i]) await stopMotion();
       const { rect, isFixed, name } = await sections.nth(i).evaluate(bringIntoView, SETTLE_MS);
       if (!rect.width || !rect.height) continue;
       const style = isFixed ? HIDE_CURSOR : HIDE_CURSOR + HIDE_FIXED;
       const file = `${dir}/${width}-${String(i + 1).padStart(2, "0")}-${safe(name)}`;
-      shots.push(...(await shoot(page, file, rect, { style, scale: "device", dpr })));
+      shots.push(...(await shoot(page, file, rect, { style, scale: "device", still: !fits[i], dpr })));
     }
+    await stopMotion();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(SETTLE_MS);
+    const fullRect = await page.evaluate(markSections);
+    shots.push(...(await shoot(page, `${dir}/${width}-full`, fullRect, { style: HIDE_CURSOR, scale: "css", still: true })));
     const notes = [
       `fonts ${seen.fontsLoaded}`,
       `blocked ${blocked}`,

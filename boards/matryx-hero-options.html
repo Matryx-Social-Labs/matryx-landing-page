@@ -6,7 +6,7 @@
   --field:#fffdf9;--night:#0f0e0e;--night-2:#1c1a1a;--night-surface:#272525;--on-night:#fff;--on-night-2:#aeaaaa;--night-edge:#8a8585;--night-rule:rgb(255 255 255/.26);
   --ember:#e4572e;--ember-deep:#b23e1c;--ember-lit:#ff906d;
   --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;--s7:3rem;--s8:4.5rem;--s9:clamp(4.5rem,9vw,8rem);
-  --gut:clamp(1.25rem,5vw,4rem);--wrap:75rem;--left:max(var(--gut),calc((100vw - var(--wrap))/2));
+  --gut:clamp(1.25rem,5vw,4rem);--wrap:75rem;--cols:minmax(0,5fr) minmax(0,7fr);--left:max(var(--gut),calc((100vw - var(--wrap))/2));
   --t-body:1.0625rem;--t-lede:clamp(1.125rem,1rem + .4vw,1.25rem);--t-small:.9375rem;--t-legal:.875rem;
   --ease:cubic-bezier(.16,1,.3,1);--quick:160ms;--calm:320ms;
   --text:Manrope,system-ui,sans-serif;--map:url(img/poster-map.webp);
@@ -25,9 +25,9 @@ h1,h2,p{margin:0}svg{display:block}
 .links{align-items:center;gap:1.75rem;font-size:.875rem;font-weight:700}
 .links span{border-bottom:1px solid rgb(118 107 95/.6);padding-block:.375rem;white-space:nowrap}
 .right{margin-left:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.875rem 1.5rem;border:1px solid transparent;border-radius:999px;background:var(--ember);color:var(--ink);font-weight:700;line-height:1.25;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.875rem 1.5rem;border-radius:999px;background:var(--ember);color:var(--ink);font-weight:700;line-height:1.25;white-space:nowrap}
 .btn.small{padding:.625rem 1.25rem;font-size:.875rem}
-.btn.line{background:none;border-color:var(--edge)}
+.btn.line{border:1px solid rgb(20 17 14/.2);background:none}
 .grid{max-width:1240px;margin:0 auto;padding:0 1.25rem}
 .copy{position:relative;padding-top:2.5rem}
 .co{margin-bottom:1rem;font-weight:700}
@@ -40,7 +40,7 @@ h1,h2,p{margin:0}svg{display:block}
 .nightside{position:absolute;inset:0;z-index:1;color:#fff;background:radial-gradient(360px at 78% 45%,rgb(255 144 109/.2),rgb(255 109 141/.07) 55%,transparent 75%),var(--night);clip-path:inset(var(--cut-y) 0 0)}
 .stage>.grid .phones{z-index:3}
 .nightside .lede{color:var(--on-night-2)}.nightside .lede strong{color:#fff}
-.nightside .btn.line{border-color:var(--night-edge);color:#fff}
+.nightside .btn.line{border-color:rgb(255 255 255/.2);color:#fff}
 .seam{position:absolute;left:0;width:100%;pointer-events:none}
 .seam path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .thin{bottom:68px;height:40px}.thin path{stroke-width:2.5}

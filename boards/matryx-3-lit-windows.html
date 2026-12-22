@@ -16,7 +16,7 @@
   --field:#fffdf9;--night:#0f0e0e;--night-2:#1c1a1a;--night-surface:#272525;--on-night:#fff;--on-night-2:#aeaaaa;--night-edge:#8a8585;--night-rule:rgb(255 255 255/.26);
   --ember:#e4572e;--ember-deep:#b23e1c;--ember-lit:#ff906d;
   --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;--s7:3rem;--s8:4.5rem;--s9:clamp(4.5rem,9vw,8rem);
-  --gut:clamp(1.25rem,5vw,4rem);--wrap:75rem;--left:max(var(--gut),calc((100vw - var(--wrap))/2));
+  --gut:clamp(1.25rem,5vw,4rem);--wrap:75rem;--cols:minmax(0,5fr) minmax(0,7fr);--left:max(var(--gut),calc((100vw - var(--wrap))/2));
   --t-body:1.0625rem;--t-lede:clamp(1.125rem,1rem + .4vw,1.25rem);--t-small:.9375rem;--t-legal:.875rem;
   --ease:cubic-bezier(.16,1,.3,1);--quick:160ms;--calm:320ms;
   --text:Manrope,system-ui,sans-serif;--map:url(img/poster-map.webp);
@@ -43,6 +43,8 @@ input,textarea{caret-color:var(--ember-deep)}
 .night{background:var(--night);color:var(--on-night)}
 .lede{font-size:var(--t-lede);line-height:1.6;color:var(--ink-2);max-width:38rem}
 .lede strong{color:var(--ink)}
+.night+.night,.dusk+.night{margin-top:-1px}
+.nb{white-space:nowrap}
 .night .lede{color:var(--on-night-2)}
 .night .lede strong{color:var(--on-night)}
 .cap,.status{font-size:var(--t-small);color:var(--ink-2)}
@@ -179,8 +181,8 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 
 /* hero */
 .hero{position:relative;overflow:clip;display:grid}
-.city{position:relative;height:24rem;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
-.city i{position:absolute;inset:0;background:var(--map) 50% 41%/130% auto no-repeat}
+.city{position:relative;height:max(24rem,62.5vw);-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.city i{position:absolute;inset:0;background:var(--map) 50% 41%/max(100%,31.7rem) auto no-repeat}
 .city i:first-child{filter:brightness(.42) saturate(.25)}
 .city i:last-child{-webkit-mask-image:radial-gradient(circle at 46% 48%,#000 var(--lit),transparent calc(var(--lit) + 14%));mask-image:radial-gradient(circle at 46% 48%,#000 var(--lit),transparent calc(var(--lit) + 14%))}
 .city::after{content:"";position:absolute;inset:0 0 auto;height:7rem;background:linear-gradient(var(--night),transparent)}
@@ -205,7 +207,7 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 .words p{color:var(--on-night-2);max-width:30rem}
 .words strong{color:var(--on-night)}
 .get{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s4) var(--s6);margin-top:var(--s5)}
-@media(min-width:64rem){.panes{grid-template-columns:1.3fr 1fr 1fr}.pane .crop{--w:19rem;height:32rem}.words{padding:var(--s5) var(--s6) var(--s7)}.pane:first-child .words{padding-left:var(--left)}}
+@media(min-width:64rem){.panes{grid-template-columns:1.3fr 1fr 1fr}.pane .crop{--w:19rem;height:32rem}.words{padding:var(--s5) var(--s6) var(--s7)}.pane:first-child .words{padding-left:var(--left)}.pane:last-child .words{padding-right:var(--left)}}
 
 /* rules on night */
 .two{display:grid;gap:var(--s6)}
@@ -216,7 +218,7 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 .more p{color:var(--on-night-2)}
 .more .status{color:var(--ember-lit);font-weight:700}
 @media(min-width:48rem){.more{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:64rem){.two{grid-template-columns:5fr 7fr;gap:var(--s7)}}
+@media(min-width:64rem){.two{grid-template-columns:var(--cols);gap:var(--s7)}}
 
 /* day: the company */
 .stack>*+*{margin-top:var(--s5)}
@@ -236,7 +238,7 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 .does li{padding-block:var(--s3);border-top:1px solid var(--rule)}
 .ends{display:grid;gap:var(--s4) var(--s7);margin-top:var(--s6);color:var(--ink-2)}
 .ends strong{color:var(--ink);font-size:1.375rem;letter-spacing:-.015em}
-@media(min-width:64rem){.duo{grid-template-columns:1.3fr 1fr}.duo li{min-height:26rem;padding:var(--s7)}.does{columns:2;column-gap:var(--s7)}.does li{break-inside:avoid}.ends{grid-template-columns:1fr 1fr}.ends strong{grid-column:1/-1}}
+@media(min-width:64rem){.duo{grid-template-columns:1.3fr 1fr}.duo li{min-height:26rem;padding:var(--s7)}.does,.ends{display:grid;grid-template-columns:var(--cols);column-gap:var(--s7)}.ends strong{grid-column:1/-1}}
 
 /* where we are: one window for each thing, lit when it works */
 .stand{display:grid;gap:var(--s6);margin-top:var(--s7)}
@@ -247,7 +249,7 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 .built li::before{background:var(--w2)}
 .now li::before{background:linear-gradient(90deg,var(--w2) 50%,var(--night) 50%)}
 .end{margin-top:var(--s6);font-weight:700}
-@media(min-width:64rem){.stand{grid-template-columns:3fr 1fr;gap:var(--s6) var(--s2)}.built{grid-row:span 2}.built ul{grid-template-columns:repeat(4,1fr)}.built li::before{height:5rem}.stand>:not(.built) ul{grid-template-columns:1fr}}
+@media(min-width:64rem){.stand{grid-template-columns:3fr 1fr;gap:var(--s6) var(--s2)}.built{grid-row:span 2}.built{display:grid;grid-template-rows:auto 1fr}.built ul{grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr}.built li{display:grid;grid-template-rows:1fr 2.8em}.built li::before{height:auto}.stand>:not(.built) ul{grid-template-columns:1fr}}
 
 /* founders: one frame, three people */
 .team h2{margin-bottom:var(--s7)}
@@ -326,7 +328,7 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
   <div class="person__what"><p>Product, UX, community psychology, the founder narrative.</p><a class="quiet" href="https://www.linkedin.com/in/sagarkishore/" id="in0" aria-labelledby="in0 p0">LinkedIn <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></li><li class="person">
   <div class="portrait" style="--iw:861;--x:70;--y:0;--cut:714"><img src="img/hemanth.jpeg" alt="" width="861" height="1000"></div>
   <div class="person__who"><h3 id="p1">Hemanth Ramesh</h3><p class="role">Co-founder &amp; CTO</p></div>
-  <div class="person__what"><p>Architecture, data systems, real-time infrastructure.</p><a class="quiet" href="https://www.linkedin.com/in/hemanthr04/" id="in1" aria-labelledby="in1 p1">LinkedIn <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></li><li class="person">
+  <div class="person__what"><p>Architecture, data systems, <span class="nb">real-time</span> infrastructure.</p><a class="quiet" href="https://www.linkedin.com/in/hemanthr04/" id="in1" aria-labelledby="in1 p1">LinkedIn <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></li><li class="person">
   <div class="portrait" style="--iw:1000;--x:263;--y:134;--cut:561"><img src="img/likhith.jpeg" alt="" width="1000" height="836"></div>
   <div class="person__who"><h3 id="p2">Likhith Gowda</h3><p class="role">Co-founder &amp; COO</p></div>
   <div class="person__what"><p>Brand, storytelling, growth, partnerships.</p><a class="quiet" href="https://www.linkedin.com/in/likhith-gowda-hc/" id="in2" aria-labelledby="in2 p2">LinkedIn <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></li></ul></div></section>
