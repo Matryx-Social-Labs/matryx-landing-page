@@ -152,7 +152,7 @@ const words = (markup) => decode(markup.replace(/<[^>]*>/g, "")).trim();
 
 // The caption beside the roster quotes what the roster shows; the still is drawn from this screen.
 const quote = home.match(/See what you have in common\.<\/h3><p[^>]*>“([^”]+?)\.?”/)?.[1];
-check(quote && read("components/live-phone/MatchScreen.tsx").includes(`'${quote}'`), `${HOME}: the caption quotes "${quote}", which the app's roster does not show`);
+check(quote && read("components/live-phone/MatchScreen.tsx").match(/REASONS = \[(.*)\]/)?.[1].includes(`'${quote}'`), `${HOME}: the caption quotes "${quote}", which the app's roster does not show`);
 
 // Crews, Go Live and Regulars stand under a heading named as the menu names it, not under the rules.
 const menu = [...(home.match(/<nav aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? "").matchAll(/<a\b[\s\S]*?<\/a>/g)].map(([link]) => words(link));
@@ -164,6 +164,7 @@ for (const title of ["Crews", "Go Live", "Regulars"]) {
 }
 
 // Two Instagram pictures look the same: the handle beside each says which is which, and is in the link's name.
+check(count(home, /href="https:\/\/www\.instagram\.com\/[^/"]+\/"/g) === 2, `${HOME}: not two Instagram links`);
 for (const [path, html] of Object.entries(pages))
   for (const [link, handle] of html.matchAll(/<a\b[^>]*href="https:\/\/www\.instagram\.com\/([^/"]+)\/"[\s\S]*?<\/a>/g))
     check(words(link) === handle && attribute(link, "aria-label")?.includes(handle), `${path}: the Instagram link does not show ${handle}`);
@@ -171,8 +172,9 @@ for (const [path, html] of Object.entries(pages))
 const form = home.match(/<form\b[\s\S]*?<\/form>/)?.[0] ?? "";
 check(/^<form\b[^>]*><p\b[^>]*>All three fields are required\.<\/p>/.test(form), `${HOME}: the form does not start by saying which fields are required`);
 check(count(form, /\srequired=""/g) === 3, `${HOME}: ${count(form, /\srequired=""/g)} fields are required, not three`);
-const bare = home.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? "";
-check(words(bare) === "This form needs JavaScript. Without it, write to contact@matrixsociallabs.com." && bare.includes('href="mailto:contact@matrixsociallabs.com"'), `${HOME}: without a script nothing says that the form needs one, with the address`);
+const bare = home.match(/<noscript>([\s\S]*?)<\/noscript><form\b/)?.[1] ?? "";
+check(bare.includes("noscript + form{display:none}"), `${HOME}: without a script the form still shows, and cannot send`);
+check(words(bare.replace(/<style\b[\s\S]*?<\/style>/, "")) === "This form needs JavaScript. Without it, write to contact@matrixsociallabs.com." && bare.includes('href="mailto:contact@matrixsociallabs.com"'), `${HOME}: without a script nothing says that the form needs one, with the address`);
 
 if (problems.length) {
   console.error(`${problems.length} breaks of DESIGN.md:\n${problems.map((p) => `- ${p}`).join("\n")}`);
