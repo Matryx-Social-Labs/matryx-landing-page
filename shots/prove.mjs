@@ -59,7 +59,7 @@ if (part === "hosts") {
       await page.goto(SITE + path, { waitUntil: "networkidle" });
       seen("on load");
       await walk(page);
-      for (const tab of await page.locator('[role="tab"]').all()) await tab.click();
+      for (const tab of await page.locator('[role="tab"]:not([inert] *)').all()) await tab.click();
       await page.waitForTimeout(2500);
       seen("after a full scroll and a press on every tab");
       console.log(`     ${[...asked].map(([host, n]) => `${host} ${n}`).join(", ")}; fonts fetched: ${fonts.size}`);
@@ -72,7 +72,7 @@ if (part === "pictures") {
   // The same part on the board and in the build, side by side.
   const PARTS = [
     ["panes", ".panes", ".wall"],
-    ["cards", ".duo", 'ul:has(> li.bg-window-2)'],
+    ["cards", ".duo", 'ul:has(> li.bg-window-2.content-end.min-h-80)'],
     ["status", ".stand", 'section:has(> h2:text-is("Status windows")) > div'],
     ["form", ".talk .form", "form >> nth=0"],
     ["footer", ".foot", "footer"],
@@ -83,16 +83,19 @@ if (part === "pictures") {
       const [width] = size;
       const [board, build, home] = await Promise.all([open(BOARD, size, still), open(`${SITE}/design`, size, still), open(`${SITE}/`, size, still)]);
       const shots = [["hero", await board.screenshot(), await build.screenshot()]];
+      const before = await open(`${BEFORE}/`, size, still);
+      await before.waitForTimeout(1500);
+      shots.push(["home-first-screen", await before.screenshot(), await home.screenshot(), "Home before", "Home after"]);
       await Promise.all([walk(board), walk(build), walk(home)]);
       for (const [name, left, right] of PARTS) shots.push([name, await board.locator(left).first().screenshot(), await build.locator(right).first().screenshot()]);
       for (const [name, page] of [["design", build], ["home", home]]) {
         await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         await page.screenshot({ path: `${out}/${name}-${width}.png`, fullPage: true });
       }
-      for (const [name, left, right] of shots) {
+      for (const [name, left, right, one = "Board", two = "Build"] of shots) {
         const sheet = await browser.newPage({ viewport: { width: width * 2 + 60, height: 400 } });
         const img = (buffer) => `<img src="data:image/png;base64,${buffer.toString("base64")}">`;
-        await sheet.setContent(`<style>body{margin:0;padding:20px;display:grid;grid-template-columns:auto auto;gap:8px 20px;justify-content:start;background:#fff;font:16px sans-serif}img{display:block}</style><b>Board</b><b>Build</b>${img(left)}${img(right)}`);
+        await sheet.setContent(`<style>body{margin:0;padding:20px;display:grid;grid-template-columns:auto auto;gap:8px 20px;justify-content:start;background:#fff;font:16px sans-serif}img{display:block}</style><b>${one}</b><b>${two}</b>${img(left)}${img(right)}`);
         await sheet.screenshot({ path: `${out}/beside-${name}-${width}.png`, fullPage: true });
         await sheet.close();
       }
@@ -106,6 +109,13 @@ if (part === "pictures") {
       }
     }),
   );
+
+  // Which file of the map a screen takes.
+  for (const [width, scale] of [[390, 3], [412, 1.75], [768, 2], [1440, 1], [1440, 2]]) {
+    const map = await open(`${SITE}/design`, [width, 900], { ...still, deviceScaleFactor: scale, isMobile: width < 700 });
+    console.log(`     ${width} px at ${scale}x takes ${await map.locator("[data-map] img").evaluate((el) => `${el.currentSrc.split("/").pop()} drawn ${Math.round(el.getBoundingClientRect().width)} px wide`)}`);
+    await map.close();
+  }
 
   // What a hand and a keyboard do to the parts.
   const page = await open(`${SITE}/design`, WIDTHS[2], still);
@@ -144,7 +154,7 @@ if (part === "motion") {
     const page = await open(`${SITE}/design`, size);
     const shown = size[0] === 390 ? 260 : 480;
     const frames = [];
-    for (const at of [0, 200, 320, 450, 700, 1220]) {
+    for (const at of [0, 250, 350, 450, 600, 1220]) {
       const found = await page.evaluate((time) => {
         const spread = document.querySelector(".dusk").getAnimations({ subtree: false });
         // Finished animations with no forwards fill leave getAnimations(): start it again.
@@ -235,7 +245,12 @@ if (part === "motion") {
   check(await opener.evaluate((el) => el === document.activeElement), "Escape closes it and focus is back on its button");
   await opener.click();
   await phone.locator("dialog").getByRole("link", { name: "Team" }).click();
-  await phone.waitForTimeout(1200);
+  // A long way down, and it glides there.
+  let was = -1;
+  for (let now = 0; now !== was; now = await phone.evaluate(() => scrollY)) {
+    was = now;
+    await phone.waitForTimeout(300);
+  }
   const top = await phone.evaluate(() => document.querySelector("#team").getBoundingClientRect().top);
   check(Math.abs(top) < 60 && !(await phone.evaluate(() => document.querySelector("dialog").open)), `a link closes the menu and goes to its section (${Math.round(top)} px from the top)`);
   await opener.evaluate((el) => el.click());
@@ -245,9 +260,9 @@ if (part === "motion") {
 
   // The form: an error at its field, and one that is ours. No mail can leave: the runner has no key.
   const form = await open(`${SITE}/`, WIDTHS[0]);
-  await form.getByLabel("Name").fill("Cosmic Panda");
-  await form.getByLabel("Email").fill("panda@example");
-  await form.getByLabel("Message").fill("A message that is long enough to send.");
+  await form.getByLabel("Name", { exact: true }).fill("Cosmic Panda");
+  await form.getByLabel("Email", { exact: true }).fill("panda@example");
+  await form.getByLabel("Message", { exact: true }).fill("A message that is long enough to send.");
   await form.getByRole("button", { name: "Send" }).click();
   await form.waitForTimeout(1200);
   const email = await form.evaluate(() => {
@@ -256,12 +271,12 @@ if (part === "motion") {
   });
   check(email[0] === "email" && email[1] === "true" && !!email[2], `a wrong email takes focus with its error: ${email.join(" | ")}`);
   await form.screenshot({ path: `${out}/form-field-390.png` });
-  await form.getByLabel("Email").fill("panda@example.com");
+  await form.getByLabel("Email", { exact: true }).fill("panda@example.com");
   await form.getByRole("button", { name: "Send" }).click();
   await form.waitForTimeout(1200);
   const said = await form.locator("form [role=status]").textContent();
   check(said.startsWith("That didn’t send."), `what the page says when it cannot send: ${said}`);
-  check((await form.getByLabel("Message").inputValue()) !== "", "the message is still there after an error");
+  check((await form.getByLabel("Message", { exact: true }).inputValue()) !== "", "the message is still there after an error");
   await form.screenshot({ path: `${out}/form-failed-390.png` });
 }
 
