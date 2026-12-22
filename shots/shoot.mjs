@@ -10,7 +10,7 @@ const WIDTHS = [
 ];
 const BOARDS = "http://127.0.0.1:8123/";
 const NOT_FOUND = "/no-such-page"; // the one path that should answer 404
-const WORKERS = 6;
+const WORKERS = Number(process.env.WORKERS ?? 6);
 const SETTLE_MS = 700;
 const MAX_PX = 16000; // Chromium repeats the picture past 16384 px, so taller shots are cut in parts
 const HIDE_CURSOR = '[style*="position: fixed"][style*="pointer-events: none"]{display:none!important}'; // the organizers site draws its own
@@ -128,8 +128,9 @@ const queue = urls.flatMap((url) => WIDTHS.map((size) => ({ url, size })));
 const total = queue.length;
 const rows = [];
 const failures = [];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ handleSIGTERM: false });
 await mkdir("out", { recursive: true });
+process.on("SIGTERM", () => (queue.length = 0)); // finish the pages in hand, then stop
 
 async function worker() {
   for (let job = queue.shift(); job; job = queue.shift()) {
