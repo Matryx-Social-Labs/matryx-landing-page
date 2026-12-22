@@ -22,7 +22,7 @@ export const stills = {
   },
   checkIn: {
     still: "check-in",
-    label: "Checked in at an event in Blend’n. The event is invented.",
+    label: "Just checked in to Terrace Sessions: Live Jazz in Blend’n: “You’re in.” The event is invented.",
   },
   room: {
     still: "room",

@@ -47,7 +47,7 @@ export function MapHero({ label, children }: { label: string; children: ReactNod
           ))}
           <img
             src={`${MAP}-960.webp`}
-            alt="A map of central Bengaluru at night. The buildings where something is on are lit. The events are invented."
+            alt="A map of central Bengaluru at night. The buildings where something is on are lit."
             width={960}
             height={960}
             fetchPriority="high"

@@ -38,15 +38,16 @@ export function Panes({ panes }: { panes: readonly [Pane, Pane, Pane] }) {
   return (
     <ol role="list" className="wall grid lg:grid-cols-[1.3fr_1fr_1fr]">
       {panes.map(({ screen, crop, title, body }, i) => (
-        <li key={title}>
-          <div className={`window flex h-100 justify-center lg:h-128 ${LIT[i]} ${CROP[crop]}`}>
-            <div className="w-68 flex-none lg:w-76">
-              <PhoneFrame screen={screen} />
-            </div>
-          </div>
+        // The words come first in the source, so that the picture is read as part of its own step.
+        <li key={title} className="flex flex-col">
           <div className={`grid content-start gap-3 px-gutter pt-6 pb-12 lg:px-8 ${EDGE[i]}`}>
             <h3 className="text-balance text-h3">{title}</h3>
             <p className="max-w-[30rem] text-quiet">{body}</p>
+          </div>
+          <div className={`window order-first flex h-100 justify-center lg:h-128 ${LIT[i]} ${CROP[crop]}`}>
+            <div className="w-68 flex-none lg:w-76">
+              <PhoneFrame screen={screen} />
+            </div>
           </div>
         </li>
       ))}
