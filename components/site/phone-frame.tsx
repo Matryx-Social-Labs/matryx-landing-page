@@ -1,4 +1,4 @@
-import { LiveScreen } from "./live-screen";
+import { Screen } from "./screen";
 import type { SiteScreen } from "./screens";
 
 /** The phone's body: 9:19.5, night inner. Shared by the single frame and the screen story. */
@@ -7,15 +7,11 @@ import type { SiteScreen } from "./screens";
 export const phoneShell =
   "relative mx-auto aspect-[9/19.5] w-full overflow-hidden rounded-[46px] border-[7px] border-night-surface bg-phone-inner ring-1 ring-white/15";
 
-/**
- * A night-mode phone holding a live Blend'n screen (components/live-phone,
- * 402 × 874 pt, the same 9:19.5 as the frame). The screen draws its own status
- * bar and Dynamic Island; its label is what a screen reader hears.
- */
-export function PhoneFrame({ screen, playing = true, className = "" }: { screen: SiteScreen; playing?: boolean; className?: string }) {
+/** A phone holding a real Blend’n screen, never a mock-up. Its label is what a screen reader hears. */
+export function PhoneFrame({ screen, playing, className = "" }: { screen: SiteScreen; playing?: boolean; className?: string }) {
   return (
     <div role="img" aria-label={screen.label} className={`${phoneShell} ${className}`}>
-      <LiveScreen live={screen.live} playing={playing} />
+      <Screen screen={screen} playing={playing} />
     </div>
   );
 }

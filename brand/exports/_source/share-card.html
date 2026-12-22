@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- The share card, 1200 by 630: the home page's first screen as one picture. Serve the
+     repo's root and take a JPEG of this page at that size: app/opengraph-image.jpg and
+     app/twitter-image.jpg. Its words are in the two .alt.txt files beside them. -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Manrope; src: url(/app/fonts/manrope-latin.woff2) format("woff2"); font-weight: 200 800; }
+  body { position: relative; margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0f0e0e; color: #fff; font: 500 30px/1.4 Manrope; -webkit-font-smoothing: antialiased; }
+  .map { position: absolute; top: -75px; right: -40px; width: 780px; }
+  .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #0f0e0e 40%, transparent 68%); }
+  .mark { position: absolute; top: 56px; left: 64px; width: 72px; }
+  .words { position: absolute; bottom: 64px; left: 72px; }
+  h1 { margin: 0 0 24px; max-width: 720px; font-size: 76px; font-weight: 700; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+  p { margin: 0; max-width: 520px; color: #aeaaaa; text-wrap: balance; }
+  .credit { position: absolute; right: 0; bottom: 0; max-width: none; padding: 6px 14px; background: #0f0e0e; font-size: 17px; }
+</style>
+<img class="map" src="/public/map/bengaluru-1920.avif" alt="">
+<div class="fade"></div>
+<img class="mark" src="/public/brand/msl-mark-white.svg" alt="">
+<div class="words">
+  <h1>It only counts if you’re both there.</h1>
+  <p>Matrix Social Labs, the Bengaluru company behind Blend’n</p>
+</div>
+<p class="credit">The events on the map are invented. Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors</p>

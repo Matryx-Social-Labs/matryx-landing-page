@@ -41,6 +41,8 @@ jobs:
         run: npm run check:gates
       - name: The acknowledgement mail no longer repeats the message; the contact route takes JSON only
         run: npm run check:contact
+      - name: The live phone draws the app's approved faces, and its cover is credited
+        run: npm run check:phone
 
       - name: Build (same as Vercel)
         # Catches Next.js prerender / type errors before Vercel does. Lint is
@@ -50,6 +52,9 @@ jobs:
 
       - name: No waitlist, no Blend'n+ (reads the build)
         run: npm run check:copy
+
+      - name: The design rules hold (reads the build)
+        run: npm run check:design
 
       - name: No built page links the dead venue claim URL
         # dashboard.blendn.app/claim is a 404 (the dashboard only has the token

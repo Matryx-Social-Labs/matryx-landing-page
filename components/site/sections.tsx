@@ -1,159 +1,144 @@
 import Image from "next/image";
-import { Mail } from "lucide-react";
-import { InstagramIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
-import { BLENDN_URL, PITCH_URL } from "@/lib/site";
+import { ArrowUpRight } from "lucide-react";
 import { ContactForm } from "./forms";
-import { Reveal } from "./reveal";
+import { SectionHeader } from "./section-header";
+import { StatusWindows, WindowCard, WindowPair, type StatusGroup } from "./windows";
 
-function Label({ children, night = false }: { children: React.ReactNode; night?: boolean }) {
-  return <p className={`font-mono text-xs font-bold uppercase tracking-[0.12em] ${night ? "text-night-text-2" : "text-ink-2"}`}>{children}</p>;
-}
-
-const h2 = "font-display text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl";
-const card = "rounded-2xl border border-paper-line bg-paper-2 p-6";
-const iconLink = "inline-flex rounded-full border border-paper-line p-2 text-ink hover:bg-paper";
+const FACTS: [string, string][] = [
+  ["You have to be there", "An event’s room opens to you when you check in at the event. That’s how we keep the app about the evening."],
+  ["It takes two", "A private chat opens when a wave comes back or a request is accepted. Messages are checked automatically."],
+  ["Bengaluru first", "Made in Bengaluru, and starting here. Canada comes next."],
+];
 
 export function AboutSection() {
-  const pillars: [string, string][] = [
-    ["Real world first", "Every product has to end with people in the same place, not more time on a screen."],
-    ["Mutual by design", "Pseudonymous until both people say yes, and every message checked as it is sent."],
-    ["Built for cities", "Made in Bengaluru, launching in India and Canada, for the way people actually go out."],
-  ];
   return (
-    <section id="about" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-[1240px]">
-        <div className="grid gap-8 lg:grid-cols-[0.56fr_0.44fr]">
-          <h2 className={`${h2} text-ink`}>What is Matrix Social Labs?</h2>
-          <div className="grid gap-5 text-lg leading-8 text-ink-2">
-            <p>
-              Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find
-              what&apos;s on, and then meet the people who are there. Our legal name is Matryx Social Labs Private Limited.
-            </p>
-            <p>
-              <strong className="font-bold text-ink">Our mission is more real-world connection.</strong> Cities are full of events, and people
-              still struggle to walk over and say hello. We are launching in India and Canada. Right now that means one product, Blend&apos;n, built end to end by a founding
-              team of three.
-            </p>
-          </div>
-        </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {pillars.map(([title, body], i) => (
-            <article key={title} className={card}>
-              <p className="font-mono text-xs font-bold text-ink-2">0{i + 1}</p>
-              <h3 className="mt-4 text-xl font-bold text-ink">{title}</h3>
-              <p className="mt-3 leading-7 text-ink-2">{body}</p>
-            </article>
+    <section id="about" className="wrap py-section">
+      <SectionHeader title="What is Matrix Social Labs?">
+        <p>
+          Matrix Social Labs is a company in Bengaluru, India. We build products that help people find what’s on, and then meet the people who are there.
+          Our legal name is Matryx Social Labs Private Limited.
+        </p>
+        <p>
+          <strong>Our mission is more real-world connection.</strong> Cities are full of events, and it’s still hard to walk over to somebody and say
+          hello. Right now we’re three founders with one product, Blend’n.
+        </p>
+        <ul role="list" className="mt-2 grid gap-6 text-body">
+          {FACTS.map(([title, body]) => (
+            <li key={title}>
+              <h3 className="mb-1 text-h3 text-strong">{title}</h3>
+              <p>{body}</p>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </SectionHeader>
     </section>
   );
 }
 
-// The manifesto: one belief, in the brand's own words (the About section's first
-// principle), under the ember Pulse M. The only place the ember mark is used.
+// One belief, in the brand's own words. The page's headline is the rule; this is the reason for it.
 export function ManifestoSection() {
   return (
-    <section aria-labelledby="belief" className="bg-paper px-5 pb-20 pt-4 text-center sm:px-6 lg:px-8 lg:pb-28">
-      <img src="/brand/msl-mark-ember.svg" alt="" width="64" height="64" loading="lazy" className="mx-auto h-16 w-16" />
-      <p id="belief" className="mx-auto mt-8 max-w-[20ch] font-display text-[clamp(2rem,4.2vw,3.75rem)] font-medium leading-[1.1] tracking-[-0.015em] text-ink">
-        Every product we build has to end with people in the same place.
-      </p>
+    <section className="wrap pb-section">
+      <p className="max-w-[17em] text-balance text-say">Every product we build has to end with people in the same place.</p>
     </section>
   );
 }
+
+const HOST_TOOLS = [
+  "GPS check-in",
+  "Live crowd mood, read from the room’s own chat",
+  "Alerts when the queue backs up, the mood slides or capacity nears",
+  "Announcements to the room",
+  "Post-event feedback, ratings and export",
+];
 
 export function OrganizersSection() {
   return (
-    <section id="organizers" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-[1120px]">
-        <Label>For organizers &amp; venues</Label>
-        <div className="mt-5 grid gap-9 lg:grid-cols-[0.52fr_0.48fr]">
-          <div>
-            <h2 className={`${h2} text-ink`}>Free. Put a QR code on your screen.</h2>
-            <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">
-              Your attendees came to meet people. Blend&apos;n is how they do it — and how you find out whether they did.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href="https://dashboard.blendn.app/apply" className="btn btn-ember">
-                List your event
-              </a>
-              <a href="https://organizers.blendn.app" className="btn btn-outline">
-                How it works for organizers
-              </a>
-            </div>
-          </div>
-          <div className="grid gap-4">
-            <article className={card}>
-              <h3 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Connections made.</h3>
-              <p className="mt-3 leading-7 text-ink-2">How many people actually met someone new at your event. Nobody else can measure it.</p>
-            </article>
-            <article className={card}>
-              <h3 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Everyone in the building.</h3>
-              <p className="mt-3 leading-7 text-ink-2">
-                Live occupancy against your venue&apos;s capacity, across every event running at once, from GPS check-ins rather than bookings.
-              </p>
-            </article>
-          </div>
+    <section id="organizers" className="wrap scroll-mt-12 pb-section">
+      <SectionHeader title="See how many guests connected.">
+        <p>
+          <strong>For organizers &amp; venues.</strong> Your guests came to meet people. Blend’n gives them a room to do it in, and shows you how many
+          connections were made. Running your events is free.
+        </p>
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <a href="https://dashboard.blendn.app/apply" className="btn btn-ember">
+            List your event
+          </a>
+          <a href="https://organizers.blendn.app" className="btn btn-outline text-ink">
+            How it works for organizers
+          </a>
         </div>
-        <div className={`mt-10 ${card}`}>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">
-            {[
-              "GPS check-in",
-              "Live crowd mood, read from the room's own chat",
-              "Alerts when the queue backs up, the mood slides or capacity nears",
-              "Announcements to the room",
-              "Post-event feedback, ratings and export",
-            ].map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-ember" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-lg font-bold text-ink">You never see who your attendees are in the room. That&apos;s why they&apos;ll trust the code.</p>
-          <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">Running your events is free. Deeper analytics and Venue Pro are paid plans in the dashboard.</p>
-          <p className="mt-5 text-sm text-ink-2">
-            Own a venue?{" "}
-            <a className="font-bold text-ink underline underline-offset-4" href="https://organizers.blendn.app/venues">
-              Claim it
-            </a>{" "}
-            and see utilization, ratings and returning organizers.
-          </p>
-        </div>
+      </SectionHeader>
+      <div className="mt-18">
+        <WindowPair>
+          <WindowCard lit={2} title="Connections made.">
+            The number of pairs where both guests wanted to talk. It shows once eight people have checked in, so it never points at one person.
+          </WindowCard>
+          <WindowCard lit={1} title="Everyone in the building.">
+            How many people are inside against your venue’s capacity, across every event running at once. It counts check-ins, so a booking that never
+            turned up isn’t in it.
+          </WindowCard>
+        </WindowPair>
+      </div>
+      <ul role="list" className="two-cols mt-8 gap-y-0">
+        {HOST_TOOLS.map((item) => (
+          <li key={item} className="border-t border-rule py-3">
+            {item}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-8 text-h3">In the room, your guests go by nicknames.</p>
+      <div className="two-cols mt-4 gap-y-4 text-quiet">
+        <p>
+          Own a venue?{" "}
+          <a className="link text-ink" href="https://organizers.blendn.app/venues">
+            Claim it
+          </a>{" "}
+          and see turn-up, ratings and returning organizers.
+        </p>
+        <p>
+          A person reads every application. For organizers and venues in India. Hosting somewhere else?{" "}
+          <a className="link text-ink" href="#contact">
+            Write to us.
+          </a>
+        </p>
       </div>
     </section>
   );
 }
 
+const STATUS: StatusGroup[] = [
+  {
+    state: "built",
+    title: "Built",
+    items: [
+      "Events, places and the map",
+      "Check-in and the event room",
+      "A nickname in every room",
+      "Waves, message requests and private chats",
+      "Crews and Mixes",
+      "Go Live",
+      "Message checks, and blocking",
+      "The organizer and venue dashboard",
+    ],
+  },
+  { state: "testing", title: "In testing", items: ["The iPhone beta, starting in Bengaluru"] },
+  { state: "next", title: "Next", items: ["Android", "Launch in Bengaluru", "Canada after that"] },
+];
+
 export function WhereWeAre() {
   return (
-    <section className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-[1120px]">
-        <h2 className={`${h2} text-ink`}>Where we are, honestly.</h2>
-        <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">
-          Blend&apos;n is in beta on iPhone through TestFlight, with Android coming soon, starting in Bengaluru. The check-in, the room, the roster, mutual waves, crews and Go Live are
-          built and running on real devices; the organizer dashboard is live for the first hosts. There are no user numbers on this page because there
-          aren&apos;t any worth showing yet — when there are, they&apos;ll be real.
+    <section className="wrap pb-section">
+      <SectionHeader title="What works today, and what’s next.">
+        <p>
+          Blend’n is in beta on iPhone, Bengaluru first, and Android is coming. The organizer dashboard is open to hosts who apply. There are no user
+          numbers on this page because there aren’t any worth showing yet. When there are, they’ll be real.
         </p>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {[
-            ["Built", ["Events, places and the map", "GPS check-in and the room", "Pseudonyms and reveal", "Crews and Blends", "Go Live", "DMs, requests and the board", "Message moderation", "Organizer and venue dashboard"]],
-            ["In testing", ["The full night, end to end, with real hosts in Bengaluru"]],
-            ["Next", ["Launch in India and Canada"]],
-          ].map(([title, items]) => (
-            <article key={title as string} className={card}>
-              <h3 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink">{title}</h3>
-              <ul className="mt-4 grid gap-2 leading-7 text-ink-2">
-                {(items as string[]).map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-        <p className="mt-8 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink">Launch follows the beta.</p>
+      </SectionHeader>
+      <div className="mt-12">
+        <StatusWindows groups={STATUS} />
       </div>
+      <p className="mt-8 font-bold">Launch follows the beta.</p>
     </section>
   );
 }
@@ -166,14 +151,16 @@ export const founders = [
     email: "sagar.kishore@matrixsociallabs.com",
     linkedIn: "https://www.linkedin.com/in/sagarkishore/",
     image: "/sagar.jpeg",
+    crop: { width: 750, height: 1000, left: 147, top: 209, across: 455 },
   },
   {
     name: "Hemanth Ramesh",
     title: "Co-founder & CTO",
-    line: "Architecture, data systems, real-time infrastructure.",
+    line: <>Architecture, data systems, <span className="whitespace-nowrap">real-time</span> infrastructure.</>,
     email: "hemanth.ramesh@matrixsociallabs.com",
     linkedIn: "https://www.linkedin.com/in/hemanthr04/",
     image: "/hemanth.jpeg",
+    crop: { width: 861, height: 1000, left: 70, top: 0, across: 714 },
   },
   {
     name: "Likhith Gowda",
@@ -182,119 +169,73 @@ export const founders = [
     email: "likhith.gowda@matrixsociallabs.com",
     linkedIn: "https://www.linkedin.com/in/likhith-gowda-hc/",
     image: "/likhith.jpeg",
+    crop: { width: 1000, height: 836, left: 263, top: 134, across: 561 },
   },
 ];
 
-// C's staggered tall portraits; each wipes up into place once (Reveal).
+/** A 4 by 5 cut of the picture: `across` of its pixels from `left`, `top`, so that the three heads are one size at one height. */
+function Portrait({ name, image, crop: { width, height, left, top, across } }: Pick<(typeof founders)[number], "name" | "image" | "crop">) {
+  const drawn = width / across; // how many frames wide the whole picture is
+  return (
+    <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
+      <Image
+        src={image}
+        alt={name}
+        width={width}
+        height={height}
+        sizes={`(min-width: 80rem) ${Math.round(25 * drawn)}rem, (min-width: 40rem) ${Math.round(33 * drawn)}vw, ${Math.round(100 * drawn)}vw`}
+        className="absolute max-w-none"
+        style={{ width: `${100 * drawn}%`, left: `${(-100 * left) / across}%`, top: `${(-80 * top) / across}%` }}
+      />
+    </div>
+  );
+}
+
 export function TeamSection() {
   return (
-    <section id="team" className="bg-paper px-5 py-16 sm:px-6 lg:px-8 lg:py-28">
-      <div className="mx-auto max-w-[1240px]">
-        <h2 className="max-w-[18ch] font-display text-[clamp(2.5rem,4.6vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-ink">
-          Built end to end by three founders.
-        </h2>
-        <div className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
-          {founders.map((f, i) => (
-            <article key={f.name} className={i === 1 ? "md:mt-24" : i === 2 ? "md:mt-10" : ""}>
-              <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-paper-2">
-                <Image src={f.image} alt={f.name} fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover" />
-              </Reveal>
-              <h3 className="mt-5 font-display text-[1.75rem] font-semibold leading-tight text-ink [overflow-wrap:anywhere]">{f.name}</h3>
-              <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-2">{f.title}</p>
-              <p className="mt-3 max-w-[34ch] text-sm leading-6 text-ink-2">{f.line}</p>
-              <div className="mt-4 flex gap-3">
-                <a href={f.linkedIn} aria-label={`${f.name} on LinkedIn`} className={iconLink} target="_blank" rel="noopener noreferrer">
-                  <LinkedInIcon className="h-4 w-4" />
+    <section id="team" className="wrap scroll-mt-12 pb-section">
+      <h2 className="text-balance text-h2">Built end to end by three founders.</h2>
+      <ul role="list" className="mt-12 grid gap-y-8 sm:grid-cols-3">
+        {founders.map((f, i) => (
+          <li key={f.name}>
+            <Portrait {...f} />
+            <div className="pr-6">
+              <h3 id={`founder-${i}`} className="mt-4 text-h3">
+                {f.name}
+              </h3>
+              <p className="text-small font-bold">{f.title}</p>
+              <p className="mt-2 text-quiet">{f.line}</p>
+              <div className="flex flex-wrap gap-x-6 font-bold">
+                <a href={f.linkedIn} id={`linkedin-${i}`} aria-labelledby={`linkedin-${i} founder-${i}`} className="link link-alone">
+                  LinkedIn <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                 </a>
-                <a href={`mailto:${f.email}`} aria-label={`Email ${f.name}`} className={iconLink}>
-                  <Mail aria-hidden="true" className="h-4 w-4" />
+                <a href={`mailto:${f.email}`} id={`email-${i}`} aria-labelledby={`email-${i} founder-${i}`} className="link link-alone">
+                  Email
                 </a>
               </div>
-            </article>
-          ))}
-        </div>
-      </div>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 export function ContactSection() {
   return (
-    <section id="contact" className="bg-paper-2 px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[0.45fr_0.55fr]">
+    <section id="contact" className="bg-paper-2 py-section">
+      <div className="wrap two-cols">
         <div>
-          <h2 className={`${h2} text-ink`}>Let&apos;s build what&apos;s next.</h2>
-          <p className="mt-7 max-w-[64ch] text-lg leading-8 text-ink-2">If you run events, own a venue, want to partner, or write about how people meet — we&apos;d like to talk.</p>
-          <div className="mt-8 grid gap-2 text-sm text-ink-2">
-            <p>
-              <strong className="text-ink">Organizers &amp; venues</strong> →{" "}
-              <a href="mailto:contact@matrixsociallabs.com" className="underline underline-offset-4">
-                contact@matrixsociallabs.com
-              </a>
-            </p>
-            <p>
-              <strong className="text-ink">Investors</strong> →{" "}
-              <a href={PITCH_URL} className="underline underline-offset-4">
-                pitch.matrixsociallabs.com
-              </a>
-            </p>
-          </div>
+          <h2 className="text-balance text-h2">Talk to us.</h2>
+          <p className="mt-6 mb-4 max-w-[38rem] text-lede text-quiet">
+            If you run events, own a venue, want to partner, or write about how people meet, we’d like to hear from you.
+          </p>
+          <a href="mailto:contact@matrixsociallabs.com" className="link link-alone font-bold">
+            contact@matrixsociallabs.com
+          </a>
         </div>
         <ContactForm />
       </div>
     </section>
-  );
-}
-
-export function SiteFooter() {
-  const groups: [string, [string, string][]][] = [
-    ["Company", [["About", "#about"], ["Team", "#team"], ["FAQ", "#faq"], ["Contact", "#contact"], ["Investors", PITCH_URL]]],
-    ["Blend'n", [["blendn.app", BLENDN_URL], ["For organizers", "https://organizers.blendn.app"], ["Organizer dashboard", "https://dashboard.blendn.app"], ["API docs", "https://api.blendn.app/api-docs"]]],
-    ["Legal", [["Privacy", "https://www.blendn.app/privacy"], ["Terms", "https://www.blendn.app/terms"], ["Community guidelines", "https://www.blendn.app/community-guidelines"]]],
-  ];
-  const social: [string, string, React.ComponentType<{ className?: string }>][] = [
-    ["https://www.linkedin.com/company/matrix-social-labs/", "Matrix Social Labs on LinkedIn", LinkedInIcon],
-    ["https://www.instagram.com/matrix.social.labs/", "Matrix Social Labs on Instagram", InstagramIcon],
-    ["https://www.instagram.com/blendn.social/", "Blend'n on Instagram", InstagramIcon],
-    ["mailto:contact@matrixsociallabs.com", "Email Matrix Social Labs", Mail],
-  ];
-  return (
-    <footer className="bg-night px-5 py-12 text-night-text sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1120px]">
-        <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr]">
-          <div>
-            <img src="/brand/msl-mark-white.svg" alt="Matrix Social Labs" width="44" height="44" loading="lazy" className="h-11 w-11" />
-            <p className="mt-5 max-w-sm text-sm leading-6 text-night-text-2">A Bengaluru company building social discovery for the real world.</p>
-            <div className="mt-6 flex gap-3">
-              {social.map(([href, label, Icon]) => (
-                <a key={label} href={href} aria-label={label} className="inline-flex rounded-full border border-night-line p-2 text-night-text hover:bg-night-surface">
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
-          </div>
-          <div className="grid gap-8 sm:grid-cols-3">
-            {groups.map(([title, links]) => (
-              <div key={title}>
-                <h3 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-night-text">{title}</h3>
-                <ul className="mt-4 grid gap-3 text-sm text-night-text-2">
-                  {links.map(([label, href]) => (
-                    <li key={`${title}-${label}`}>
-                      <a className="hover:text-night-text" href={href}>
-                        {label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-        <p className="mt-10 border-t border-night-line pt-6 font-mono text-[0.68rem] leading-6 text-night-text-2">
-          © {new Date().getFullYear()} Matryx Social Labs Private Limited · CIN U62099KA2025PTC211108 · Registered office: No 12, 11th Cross, Bendre Nagar,
-          Banashankari 2nd Stage, Bengaluru 560070, India · Brand name: Matrix Social Labs
-        </p>
-      </div>
-    </footer>
   );
 }

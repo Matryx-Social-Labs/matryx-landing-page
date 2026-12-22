@@ -34,3 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Contributing
+
+- The site goes live from `main` only, through the deploy job in `.github/workflows/ci.yml`. Vercel does not build branches from git.
+- No branch is pushed without `vercel.json` holding `"git": { "deploymentEnabled": false }`. Cut every branch from `main`; never push an empty or orphan one.
+- After the first push to a new branch, read `gh api repos/Matryx-Social-Labs/matryx-landing-page/deployments`. A new deployment made by `vercel[bot]` means stop pushing to that branch and find out why.

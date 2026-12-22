@@ -1,48 +1,142 @@
 @import "tailwindcss";
 
 /*
- * Paper by day, ember by night.
- * Tokens from docs/LANDING-CONTENT-BRIEF.md / docs/LOVABLE-PROMPTS.md. The
- * night values are Blend'n's own "Liquid Ember" palette, so the product
- * sections on this page are the same colour as the app.
+ * The tokens. DESIGN.md says what each one is for; the two change together, and
+ * scripts/check-design.mjs works out the contrast from the hex values here.
  */
 @theme inline {
+  --font-sans: var(--font-manrope-ext), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* Pages not rebuilt yet still use these two faces. */
   --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "SFMono-Regular", Consolas, monospace;
 
+  /* Day: the company. */
   --color-paper: #f6f1e8;
   --color-paper-2: #ede6da;
+  --color-field: #fffdf9;
   --color-ink: #14110e;
   --color-ink-2: #5c544b;
+  --color-edge: #766b5f;
   --color-ember: #e4572e;
+  --color-ember-deep: #b23e1c;
+
+  /* Night: the city and the app. */
   --color-night: #0f0e0e;
-  --color-night-surface: #272525;
+  --color-night-2: #1c1a1a;
   --color-night-text: #ffffff;
   --color-night-text-2: #aeaaaa;
+  --color-night-edge: #8a8585;
+  --color-ember-lit: #ff906d;
+
+  /* A lit window: a ground on night and on paper, always under ink. */
+  --color-window-1: #ffb27d;
+  --color-window-2: #ff906d;
+  --color-window-3: #e4572e;
+
+  /* What changes with the ground a part stands on (set below, per ground). */
+  --color-strong: var(--strong);
+  --color-quiet: var(--quiet);
+  --color-rule: var(--rule);
+
+  /* The phone's body, and pages not rebuilt yet. */
+  --color-night-surface: #272525;
+  --color-phone-inner: #141313;
   --color-paper-line: rgb(20 17 14 / 12%);
   --color-night-line: rgb(255 255 255 / 10%);
-  --color-phone-inner: #141313;
+
+  --text-h1: clamp(2.5rem, 1.35rem + 4.2vw, 5rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.04em;
+  --text-h1--font-weight: 700;
+  --text-say: clamp(2.25rem, 1.2rem + 4.2vw, 4.75rem);
+  --text-say--line-height: 1.05;
+  --text-say--letter-spacing: -0.04em;
+  --text-say--font-weight: 700;
+  --text-h2: clamp(2.125rem, 1.5rem + 2.3vw, 3.5rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.035em;
+  --text-h2--font-weight: 700;
+  --text-claim: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem);
+  --text-claim--line-height: 1.05;
+  --text-claim--letter-spacing: -0.035em;
+  --text-claim--font-weight: 700;
+  --text-h3: 1.375rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 700;
+  --text-lede: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+  --text-lede--line-height: 1.6;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-legal: 0.875rem;
+  --text-legal--line-height: 1.6;
+
+  --spacing-gutter: clamp(1.25rem, 5vw, 4rem);
+  --spacing-section: clamp(4.5rem, 9vw, 8rem);
+  /* From the window's edge to where wrap's content starts, for parts that run edge to edge. */
+  --spacing-side: max(clamp(1.25rem, 5vw, 4rem), calc((100vw - 75rem) / 2));
+
+  --radius-field: 0.75rem;
+
+  --ease-lit: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spread: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-duration-quick: 160ms;
+  --transition-duration-slow: 1100ms;
 }
 
-:root {
-  --ember-gradient: linear-gradient(90deg, #ff906d, #ff6d8d);
+/* The one page width: 75rem of content between two gutters. */
+@utility wrap {
+  width: 100%;
+  max-width: calc(75rem + 2 * clamp(1.25rem, 5vw, 4rem));
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
 }
 
-@utility ember-gradient {
-  background-image: var(--ember-gradient);
-}
-
-@utility ember-text {
-  background-image: var(--ember-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* A heading, then what it is about: 5 parts to 7 on a wide screen, one over the other on a narrow one. */
+@utility two-cols {
+  display: grid;
+  gap: 2rem;
+  @media (min-width: 64rem) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+  }
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  /* Each ground carries its own strong colour (words that stand out, the focus ring), second
+     text colour, edges and rules, so a part works wherever it is put and takes no "tone".
+     on-night is the night ground for a part that stands on a picture. */
+  :root,
+  .bg-paper,
+  .bg-paper-2,
+  .bg-field {
+    --quiet: var(--color-ink-2);
+    --control: var(--color-edge);
+    --rule: rgb(20 17 14 / 24%);
+    --wash: rgb(20 17 14 / 7%);
+    --strong: var(--color-ink);
+  }
+
+  .bg-night,
+  .bg-night-2,
+  .on-night {
+    --quiet: var(--color-night-text-2);
+    --control: var(--color-night-edge);
+    --rule: rgb(255 255 255 / 26%);
+    --wash: rgb(255 255 255 / 12%);
+    --strong: var(--color-night-text);
+  }
+
+  .bg-window-1,
+  .bg-window-2,
+  .bg-window-3 {
+    --quiet: var(--color-ink);
+    --control: var(--color-ink);
+    --rule: rgb(20 17 14 / 40%);
+    --wash: rgb(20 17 14 / 12%);
+    --strong: var(--color-ink);
   }
 
   body {
@@ -53,18 +147,19 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* The page behind an open menu stays where it is. */
+  :root:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 3px solid var(--strong);
     outline-offset: 3px;
   }
 
-  .bg-night :focus-visible {
-    outline-color: var(--color-night-text);
-  }
-
-  /* Paper panels inside a night page (the pitch, its gate) go back to ink. */
-  .bg-night .bg-paper :focus-visible {
-    outline-color: var(--color-ink);
+  ::selection {
+    background-color: var(--color-ember);
+    color: var(--color-ink);
   }
 
   img {
@@ -74,82 +169,246 @@
   }
 }
 
-/* Buttons — two shapes, no component library. */
+/* ---- Buttons and links ---- */
+
+/* The padding makes a 52 px button, and a longer label wraps and makes it taller. */
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  border: 1px solid transparent;
   border-radius: 999px;
-  padding: 0.875rem 1.5rem;
+  padding: 0.9375rem 1.5rem;
   font-weight: 700;
   font-size: 1rem;
   line-height: 1.25;
-  white-space: nowrap;
-  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
-  &:active {
-    transform: scale(0.97);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--transition-duration-quick) ease;
+  &:disabled,
+  &[aria-disabled="true"] {
+    border-color: var(--rule);
+    background-color: var(--wash);
+    color: var(--quiet);
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color var(--transition-duration-quick) ease,
+      transform var(--transition-duration-quick) var(--ease-lit);
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      transform: scale(0.98);
+    }
   }
 }
 
-/* Ink on ember (5.1:1). Paper on ember is 3.3:1, under AA for button text. */
+/* The one solid button. Ink on ember is 5.1:1; paper on ember is 3.3:1, under AA. */
 @utility btn-ember {
   background-color: var(--color-ember);
   color: var(--color-ink);
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-ember) 85%, var(--color-paper));
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--color-ember-lit);
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--color-ember-lit);
+    }
   }
 }
 
+/* The lined button takes its edge from the ground and its words from the text around it. */
 @utility btn-outline {
-  border: 1px solid rgb(20 17 14 / 20%);
-  color: var(--color-ink);
-  background: transparent;
-  &:hover {
-    background-color: var(--color-paper-2);
+  border-color: var(--control);
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--wash);
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--wash);
+    }
   }
 }
 
-/* The pulse line — the one piece of motion on the page. */
-@keyframes pulse-draw {
+@utility btn-small {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  font-size: 0.9375rem;
+}
+
+/* A link inside a sentence. */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* A link that stands alone: 44 px to press, underlined when it is pointed at. Among
+   text, where nothing else says it is a link, it takes `link` as well. */
+@utility link-alone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+  &:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* A link that stands alone as a picture: a 44 px circle. */
+@utility link-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  &:hover {
+    background-color: var(--wash);
+  }
+}
+
+/* ---- Form fields ---- */
+
+@utility field {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-field);
+  background-color: var(--color-field);
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+  &::placeholder {
+    color: var(--color-ink-2);
+    opacity: 1;
+  }
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &:focus-visible {
+    outline-offset: 1px;
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-ember-deep);
+    box-shadow: inset 0 0 0 1px var(--color-ember-deep);
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Motion. Two behaviours, both light coming on, both drawn by a dark cover that
+   goes away: transform and opacity only, so they stay off the main thread.
+   Everything that moves sits inside prefers-reduced-motion: no-preference, so
+   without that wish, without scroll timelines or without CSS animations the
+   page is simply lit.
+   ------------------------------------------------------------------------ */
+
+/* 1. Spread. Dusk lies over the map with one hole in it, over the building at 46%, 48%;
+   it grows until the hole is wider than the map. Used once, on the map, on load. */
+.dusk {
+  position: absolute;
+  top: 48%;
+  left: 46%;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: -50% 0 0 -50%;
+  background: radial-gradient(closest-side, transparent 5.5%, rgb(15 14 14 / 66%) 16.6%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 2. Window on. Each window on a wall is unlit until it is well in view, then comes on;
+   on a wide screen they come on one after another. */
+.window {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* not hidden: that would make the window its own scroll timeline */
+}
+
+@keyframes spread {
   from {
-    transform: scaleX(0);
+    opacity: 1;
+    transform: scale(2);
   }
   to {
-    transform: scaleX(1);
+    opacity: 1;
+    transform: scale(43);
   }
 }
 
-.pulse-line .pulse-path {
-  transform: scaleX(0);
-  transform-origin: left center;
+@keyframes window-on {
+  from {
+    opacity: 1;
+  }
 }
 
-.pulse-line[data-ready="true"] .pulse-path {
-  animation: pulse-draw 900ms ease-out forwards;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .dusk {
+    animation: spread var(--transition-duration-slow) 120ms var(--ease-spread) backwards;
+    will-change: transform; /* scales the finished picture, where a repaint at 43 times would be a long frame */
+  }
+
+  @supports (animation-timeline: view()) {
+    .wall {
+      view-timeline: --wall block;
+    }
+    .window::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--color-night-2);
+      opacity: 0;
+      content: "";
+      animation: window-on linear both;
+      animation-timeline: view();
+      animation-range: cover 22% cover 40%;
+    }
+    @media (min-width: 64rem) {
+      .wall .window::before {
+        animation-timeline: --wall;
+        animation-range: cover 26% cover 34%;
+      }
+      .wall > :nth-child(2) .window::before {
+        animation-range: cover 34% cover 42%;
+      }
+      .wall > :nth-child(3) .window::before {
+        animation-range: cover 42% cover 50%;
+      }
+    }
+  }
 }
 
-.pulse-line[data-static="true"] .pulse-path {
-  transform: scaleX(1);
+/* ------------------------------------------------------------------------
+   Pages not rebuilt yet.
+   ------------------------------------------------------------------------ */
+
+@utility ember-gradient {
+  background-image: linear-gradient(90deg, #ff906d, #ff6d8d);
 }
 
-/* Screen story: the sticky phone's screens. The incoming one rises 12 px and
-   fades in on a strong ease-out; the outgoing one fades under it. Opacity and
-   transform only, so it stays on the compositor. */
+/* Screens that change inside one phone: a cross-fade, and a 12 px rise where motion is welcome. */
 .story-screen {
   opacity: 0;
-  transform: translateY(12px) scale(0.985);
-  transition:
-    opacity 380ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 560ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: opacity 160ms linear;
 }
 
 .story-screen.is-active {
   opacity: 1;
-  transform: none;
 }
 
-/* Nav links: hairline underline, the blip slides along it on hover. */
 .nav-pulse-link {
   position: relative;
   display: inline-flex;
@@ -177,9 +436,6 @@
   background: currentColor;
   content: "";
   opacity: 0;
-  transition:
-    left 300ms ease,
-    opacity 120ms ease;
 }
 
 .nav-pulse-link:hover::before,
@@ -188,51 +444,24 @@
   opacity: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .pulse-line .pulse-path,
-  .pulse-line[data-ready="true"] .pulse-path {
-    animation: none;
-    transform: scaleX(1);
-  }
-
-  .nav-pulse-link::before {
-    transition: none;
-  }
-
-  .btn:active { transform: none; }
-
-  /* Gentler, not gone: the screens still cross-fade, but nothing moves. */
-  .story-screen {
-    transform: none;
-    transition: opacity 160ms linear;
-  }
-}
-
-/* ------------------------------------------------------------------------
-   Day into night: the split stage (home hero, pitch cover).
-   The night half is a "window" (.night-enter) over the paper half. Inside it,
-   a counter-translated copy of the day content is drawn in white, so wherever
-   night is, the words are white. Moving the cut is two opposite transforms,
-   never a gradient or a clip on text, so it stays on the compositor.
-   Cut: 56% of the stage width.
-   ------------------------------------------------------------------------ */
-/* Wide: a vertical cut at 56% of the width. */
+/* The split stage. The night half is a window (.night-enter) over the paper half. Inside
+   it, a counter-translated copy of the day content is drawn in white, so wherever night
+   is, the words are white. Moving the cut is two opposite transforms, never a gradient or
+   a clip on text, so it stays on the compositor. */
 @media (min-width: 1024px) {
   .night-enter { transform: translateX(56%); }
   .night-enter-counter { transform: translateX(-56%); }
 }
 
-/* Narrow: the cut turns horizontal and runs through the headline, just above
-   its last line, so "the real world." is white on night. --cut-y is the cut's
-   distance from the top of the stage: a CSS estimate for first paint
-   (bar 80 px + 40 px + lines above the last x 0.9 line-height), then measured
-   exactly by split-stage.tsx. */
+/* Narrow: the cut turns horizontal and runs through the headline, just above its last
+   line. --cut-y is the cut's distance from the top of the stage: a CSS estimate for first
+   paint (the bar, 40 px, and the lines above the last), then measured exactly by
+   split-stage.tsx. */
 @media (max-width: 1023px) {
-  .stage-timeline { --cut-lines: 2; --cut-y: calc(120px + var(--cut-lines) * 0.9 * clamp(3.25rem, 8.4vw, 8rem)); }
+  .stage-timeline {
+    --cut-lines: 2;
+    --cut-y: calc(120px + var(--cut-lines) * 0.9 * clamp(3.25rem, 8.4vw, 8rem));
+  }
   .night-enter { transform: translateY(var(--cut-y)); }
   .night-enter-counter { transform: translateY(calc(-1 * var(--cut-y))); }
 }
@@ -242,8 +471,7 @@
 
 /* The heartbeat seam. pathLength=1 lets one dash draw each segment. */
 .seam path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.seam-spike { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
-[data-beat="up"] .seam-spike { transform: scaleY(1.6); }
+.seam-spike { transform-box: fill-box; transform-origin: 50% 50%; }
 
 .split-phone { will-change: transform; }
 
@@ -256,9 +484,22 @@
 @keyframes seam-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes settle { from { transform: translateY(18px); } to { transform: none; } }
 @keyframes phone-in { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes portrait-in { from { clip-path: inset(14% 0 0 0 round 28px); transform: translateY(16px); } to { clip-path: inset(0 0 0 0 round 28px); transform: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
+  .story-screen {
+    transform: translateY(12px) scale(0.985);
+    transition:
+      opacity 380ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 560ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .story-screen.is-active { transform: none; }
+
+  .nav-pulse-link::before {
+    transition:
+      left 300ms ease,
+      opacity 120ms ease;
+  }
+
   @media (min-width: 1024px) {
     .night-enter { animation: night-in 1100ms cubic-bezier(0.77, 0, 0.175, 1) 120ms both; }
     .night-enter-counter { animation: night-in-counter 1100ms cubic-bezier(0.77, 0, 0.175, 1) 120ms both; }
@@ -274,16 +515,16 @@
   .seam .seg-day { animation-delay: 300ms; }
   .seam .seg-beat { animation-delay: 1000ms; animation-duration: 420ms; }
   .seam .seg-night { animation-delay: 1300ms; }
+  .seam-spike { transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+  [data-beat="up"] .seam-spike { transform: scaleY(1.6); }
   /* Wide screens only: on phones the headline is the LCP element and should
      paint where it ends up. */
   @media (min-width: 1024px) {
     .settle { animation: settle 900ms cubic-bezier(0.23, 1, 0.32, 1) both; }
   }
   .phone-in { animation: phone-in 900ms cubic-bezier(0.23, 1, 0.32, 1) 700ms both; }
-  .portrait-reveal { clip-path: inset(14% 0 0 0 round 28px); transform: translateY(16px); }
-  .portrait-reveal.is-in { animation: portrait-in 800ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 
-  /* Scroll out of the hero and night takes the page: the cut slides from 56%
+  /* Scroll out of the stage and night takes the page: the cut slides from 56%
      to the left edge. Where the browser has scroll timelines, CSS does it;
      elsewhere a small rAF loop sets the same two transforms (split-stage.tsx). */
   @supports (animation-timeline: view()) {

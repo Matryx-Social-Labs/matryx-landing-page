@@ -1,38 +1,13 @@
 import type { Metadata } from "next";
-import { Fraunces, JetBrains_Mono, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { founders } from "@/components/site/sections";
 import { BLENDN_URL, SITE_URL } from "@/lib/site";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
-// Variable: the opsz axis is what gives the display sizes their sharper
-// serifs; a static 600 would render the 90 px H1 with text-size details.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: "variable",
-  axes: ["opsz"],
-  display: "swap",
-  variable: "--font-fraunces",
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  display: "swap",
-  variable: "--font-manrope",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["700"],
-  display: "swap",
-  variable: "--font-jetbrains",
-});
-
-const title = "Matrix Social Labs: social discovery for the real world";
-const description =
-  "Matrix Social Labs is a Bengaluru company building social discovery for the real world. Its flagship app, Blend'n, launches in India and Canada.";
+const title = "Matrix Social Labs: the company behind Blend’n";
+const description = "Matrix Social Labs is the Bengaluru company behind Blend’n, a free app for meeting people at events. In beta on iPhone.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -41,7 +16,7 @@ export const metadata: Metadata = {
   keywords: [
     "Matrix Social Labs",
     "Matryx Social Labs",
-    "Blend'n",
+    "Blend’n",
     "Blendn",
     "social discovery app India",
     "meet people at events",
@@ -67,10 +42,10 @@ export const metadata: Metadata = {
 const ORG_ID = `${SITE_URL}/#organization`;
 const APP_ID = `${BLENDN_URL}#app`;
 
-// One graph, three entities: the company, this website, and Blend'n as the
+// One graph, three entities: the company, this website, and Blend’n as the
 // company's app. Names follow the one-entity rule: "Matrix Social Labs" is the
 // name, "Matryx Social Labs Private Limited" the legal name, never two
-// companies. Blend'n's alternateName matches blendn.app's own markup.
+// companies. Blend’n's alternateName matches blendn.app's own markup.
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -83,17 +58,15 @@ const structuredData = {
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
       email: "contact@matrixsociallabs.com",
-      description,
+      description:
+        "Matrix Social Labs is a Bengaluru company building social discovery for the real world. It makes Blend’n, an app for meeting the people at the event you’re at.",
       foundingDate: "2025",
       foundingLocation: { "@type": "Place", name: "Bengaluru, India" },
-      areaServed: [
-        { "@type": "Country", name: "India" },
-        { "@type": "Country", name: "Canada" },
-      ],
+      areaServed: { "@type": "Country", name: "India" },
       knowsAbout: ["Social discovery", "Real-world connection", "Event-based social apps"],
       address: {
         "@type": "PostalAddress",
-        streetAddress: "No 12, 11th Cross, Bendre Nagar, Banashankari 2nd Stage",
+        streetAddress: "No 12, 11th Cross, near Kittur Rani Chennamma Road, Bendre Nagar, Banashankari 2nd Stage, Bangalore South",
         addressLocality: "Bengaluru",
         addressRegion: "Karnataka",
         postalCode: "560070",
@@ -114,10 +87,11 @@ const structuredData = {
     {
       "@type": "MobileApplication",
       "@id": APP_ID,
-      name: "Blend'n",
+      name: "Blend’n",
       alternateName: "Blendn",
       url: BLENDN_URL,
-      description: "Blend'n shows you what's on in your city and lets you meet the people at the event you're at: GPS check-in, a pseudonym in the room, and a conversation only when you both say yes. Free to use.",
+      description:
+        "Blend’n shows you what’s on in your city and lets you meet the people at the event you’re at. You check in, the room sees a nickname, and a private chat opens only when you both want it. Free, for adults 18 and over.",
       applicationCategory: "SocialNetworkingApplication",
       operatingSystem: "iOS",
       publisher: { "@id": ORG_ID },
@@ -129,7 +103,7 @@ const structuredData = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${fraunces.variable} ${manrope.variable} ${jetbrains.variable}`}>
+    <html lang="en-IN" className={fontVariables}>
       <body className="min-h-screen bg-paper font-sans text-ink antialiased">
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />

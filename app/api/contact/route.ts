@@ -22,7 +22,7 @@ function checkRateLimit(ip: string): boolean {
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().replace(/[<>]/g, "").slice(0, max) : "");
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SENT = { success: true, message: "Your message has been sent successfully! We'll get back to you soon." };
+const SENT = { success: true, message: "Your message has been sent successfully! We’ll get back to you soon." };
 
 export async function POST(request: NextRequest) {
   try {
@@ -45,9 +45,9 @@ export async function POST(request: NextRequest) {
     const email = clean(body.email, 254).toLowerCase();
     const message = clean(body.message, 5000);
 
-    if (name.length < 2) return NextResponse.json({ error: "Name must be between 2 and 100 characters" }, { status: 400 });
-    if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "Please provide a valid email address" }, { status: 400 });
-    if (message.length < 10) return NextResponse.json({ error: "Message must be between 10 and 5000 characters" }, { status: 400 });
+    if (name.length < 2) return NextResponse.json({ error: "Name must be between 2 and 100 characters", field: "name" }, { status: 400 });
+    if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "Please provide a valid email address", field: "email" }, { status: 400 });
+    if (message.length < 10) return NextResponse.json({ error: "Message must be between 10 and 5000 characters", field: "message" }, { status: 400 });
 
     if (!process.env.RESEND_API_KEY) {
       console.error("RESEND_API_KEY is not configured");
