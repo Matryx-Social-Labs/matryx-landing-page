@@ -24,6 +24,8 @@ export function WindowPair({ children }: { children: ReactNode }) {
   );
 }
 
+// Under the outer windows the words keep the page's margin, but never get less than 17rem: past 90rem that margin alone would eat the column.
+const EDGE = ["lg:pl-[min(var(--spacing-side),100%_-_19rem)]", "", "lg:pr-[max(2rem,min(var(--spacing-side),100%_-_19rem))]"];
 const CROP = { top: "items-start", middle: "items-center", bottom: "items-end" };
 export type Pane = { screen: StillScreen; crop: keyof typeof CROP; title: string; body: ReactNode };
 
@@ -42,7 +44,7 @@ export function Panes({ panes }: { panes: readonly [Pane, Pane, Pane] }) {
               <PhoneFrame screen={screen} />
             </div>
           </div>
-          <div className={`grid content-start gap-3 px-gutter pt-6 pb-12 lg:px-8 ${i === 0 ? "lg:pl-side" : ""} ${i === 2 ? "lg:pr-side" : ""}`}>
+          <div className={`grid content-start gap-3 px-gutter pt-6 pb-12 lg:px-8 ${EDGE[i]}`}>
             <h3 className="text-balance text-h3">{title}</h3>
             <p className="max-w-[30rem] text-quiet">{body}</p>
           </div>

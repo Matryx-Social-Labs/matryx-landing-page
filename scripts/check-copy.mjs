@@ -33,7 +33,7 @@ assert.deepEqual(found, [], `banned copy:\n${found.join("\n")}`);
 for (const page of [".next/server/app/index.html", "public/llms.txt"]) {
   assert.ok(!/waitlist/i.test(readFileSync(page, "utf8")), `${page} still mentions the waitlist`);
 }
-assert.match(readFileSync("public/llms.txt", "utf8"), /are checked automatically\./);
+assert.match(readFileSync("public/llms.txt", "utf8"), /Messages there and in private are checked automatically\./);
 // copy.ts is hand-edited until the full re-sync (SOURCE.json); a sync run must not revert it.
 const copy = readFileSync("components/live-phone/app-source/copy.ts", "utf8");
 for (const re of [/"mutual":\s*"You both waved"/, /OPENER_TITLE = "You both waved"/, /\$\{name\} both waved\. Say something — they’re on the same screen\./]) assert.match(copy, re);

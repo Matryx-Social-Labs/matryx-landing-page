@@ -47,6 +47,7 @@ something is on are lit. The company speaks on paper, by day.
 | `text-h2` | 34 to 56 px, 1.08 | A section's heading |
 | `text-claim` | 28 to 44 px, 1.05 | A heading in a window card |
 | `text-h3` | 22 px, 1.3 | A heading inside a section |
+| `text-lg`, `text-xl` | 18 and 20 px, bold | Ruled rows: the questions, the rules |
 | `text-lede` | 18 to 20 px, 1.6 | The words beside a heading, 38rem wide at most |
 | `text-body` | 17 px, 1.6 | Everything else |
 | `text-small` | 15 px | Labels, status words, captions |
@@ -55,11 +56,11 @@ something is on are lit. The company speaks on paper, by day.
 - Sentence case. No capitals and tracking for labels; the brand name in the bar is the one exception.
 - Headings balance their lines (`text-balance`); running text avoids a last line of one word (`text-pretty`).
 - **The apostrophe is ’ (U+2019)**, in copy, metadata, structured data, alt text and `llms.txt`. So the name is **Blend’n**.
-- **The files are ours.** `app/fonts/` holds the Latin cuts of the variable fonts and their licences; `next/font/local` serves them from our own domain. Manrope, Fraunces and JetBrains Mono are under the SIL Open Font License 1.1. A page preloads one file. Do not add a font whose licence does not allow it to be redistributed: this repository is public.
+- **The files are ours.** `app/fonts/` holds the Latin cuts of the variable fonts and their licences; `next/font/local` serves them from our own domain. Manrope, Fraunces and JetBrains Mono are under the SIL Open Font License 1.1. A page preloads one file; Next preloads none on its not-found page. Do not add a font whose licence does not allow it to be redistributed: this repository is public.
 
 ## Shape and space
 
-- **One content width: 75rem**, by `wrap`, which adds the gutters (20 to 64 px). Nothing sets a page width of its own. A part that runs edge to edge lines its words up with `pl-side`.
+- **One content width: 75rem**, by `wrap`, which adds the gutters (20 to 64 px). Nothing sets a page width of its own. A part that runs edge to edge lines its words up with `--spacing-side`, and leaves them 17rem at least.
 - **Sections** have `py-section` (72 to 128 px). Inside, steps of 4, 8, 12, 16, 24, 32, 48 and 72 px.
 - **Two columns** (`two-cols`) are 5 parts to 7: the heading, then what it is about.
 - **Corners:** buttons are pills, fields are 12 px, windows and pictures are square and stand flush.
@@ -72,7 +73,7 @@ All in `components/site/`.
 
 | Part | File | Notes |
 |---|---|---|
-| Buttons and links | `globals.css` | `btn btn-ember` (one a view, never on a lit window, where it is lost), `btn btn-outline`, `btn-small`; `link` in a sentence, `link-alone` on its own (`link link-alone` among text), `link-icon` for a picture. 44 px or more to press, except a link in a sentence. A busy button is `aria-disabled`, so the keyboard keeps its place |
+| Buttons and links | `globals.css` | `btn btn-ember` (one a section, beside the bar’s own; never on a lit window, where it is lost), `btn btn-outline`, `btn-small`; `link` in a sentence, `link-alone` on its own (`link link-alone` among text), `link-icon` for a picture. 44 px or more to press, except a link in a sentence. A busy button is `aria-disabled`, so the keyboard keeps its place |
 | Bar and menu | `nav.tsx` | On night, over the first screen. Below 1024 px the links are in a native modal `<dialog>`: focus stays inside, Escape closes it, focus goes back to its button |
 | Section header | `section-header.tsx` | The heading, and what follows beside it |
 | Map hero | `map-hero.tsx` | See below |

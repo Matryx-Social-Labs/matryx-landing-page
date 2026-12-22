@@ -55,7 +55,7 @@ export function FaqSection() {
       <h2 className="text-balance text-h2">The short answers.</h2>
       <div className="border-b border-rule">
         {faqs.map(([q, a], i) => (
-          <details key={q} open={i === 0} className="group border-t border-rule">
+          <details key={q} open={i === 0} className="group border-t border-rule print:details-content:[content-visibility:visible]">
             <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-3 text-lg leading-snug font-bold [&::-webkit-details-marker]:hidden">
               {q}
               <Plus aria-hidden="true" className="h-5 w-5 flex-none group-open:hidden" />
