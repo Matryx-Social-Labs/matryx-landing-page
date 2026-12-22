@@ -3,7 +3,8 @@ name: Landing shots
 # Lives only on landing-lane/shots, which is never merged. It reads public pages
 # and the HTML in boards/, and uploads PNGs. No secrets, no deploy.
 # A push takes the shots. A push whose last commit message has [lighthouse] in it
-# measures instead (git commit --allow-empty is enough).
+# measures instead (git commit --allow-empty is enough). One with [map] in it draws
+# the home page's map still, and nothing else: only when the scene has changed.
 on:
   push:
     branches: [landing-lane/shots]
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   shots:
-    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -100,3 +101,33 @@ jobs:
           name: lighthouse
           path: reports
           retention-days: 90
+
+  map:
+    if: ${{ contains(github.event.head_commit.message, '[map]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            shots
+            components/live-phone
+
+      - name: Install the site's own packages, Playwright and esbuild
+        run: |
+          npm ci --ignore-scripts
+          npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 esbuild@0.28.2
+          node shots/node_modules/playwright/cli.js install --with-deps --only-shell chromium
+
+      - name: Draw the still
+        timeout-minutes: 8
+        run: node shots/map-still.mjs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: map
+          path: out-map
+          if-no-files-found: error
+          retention-days: 7
