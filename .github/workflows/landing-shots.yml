@@ -227,7 +227,7 @@ jobs:
       fail-fast: false
       matrix:
         # hosts-before is main, where the check is expected to fail.
-        part: [hosts-before, hosts, sections, pictures, motion, older]
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[prove-sections]') && '["sections","sections-390","sections-768","sections-1440"]' || '["hosts-before","hosts","sections","sections-390","sections-768","sections-1440","pictures","motion","older"]') }}
     name: prove (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -279,6 +279,7 @@ jobs:
           case "$PART" in
             hosts-before) SITE=http://127.0.0.1:3000 PATHS="/" node shots/prove.mjs hosts ;;
             hosts) PATHS="/ /design /nothing-here" node shots/prove.mjs hosts ;;
+            sections-*) node shots/prove.mjs sections "${PART#sections-}" ;;
             *) node shots/prove.mjs "$PART" ;;
           esac
 
@@ -291,7 +292,7 @@ jobs:
           retention-days: 7
 
   prove-lighthouse:
-    if: ${{ contains(github.event.head_commit.message, '[prove') || contains(github.event.head_commit.message, '[speed]') }}
+    if: ${{ contains(github.event.head_commit.message, '[prove]') || contains(github.event.head_commit.message, '[speed]') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:

@@ -1,6 +1,6 @@
 // The proof for the design system's pull request. The built site is served on the
 // runner's own localhost, never on a public address. One part a call:
-//   node shots/prove.mjs hosts|sections|pictures|motion|older
+//   node shots/prove.mjs hosts|sections [390|768|1440]|pictures|motion|older
 // SITE is the build to look at, BEFORE the one it is compared with (older), BOARD the board.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -18,6 +18,12 @@ const problems = [];
 const check = (ok, what) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
   if (!ok) problems.push(what);
+};
+const finish = async () => {
+  await browser.close();
+  writeFileSync(`${out}/report.txt`, problems.length ? problems.join("\n") : "every check passed");
+  if (problems.length) console.error(`\n${problems.length} failed:\n${problems.join("\n")}`);
+  process.exit(problems.length ? 1 : 0);
 };
 const open = async (url, [width, height], options = {}) => {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, ...options });
@@ -115,8 +121,9 @@ if (part === "sections") {
     ["10-footer", ["footer"], ["footer"]],
   ];
   const still = { reducedMotion: "reduce" };
-  await Promise.all(
-    WIDTHS.map(async (size) => {
+  // One width a call, one picture at a time: the browser gives up on several tall pictures at once.
+  if (process.argv[3]) {
+    for (const size of WIDTHS.filter(([w]) => w === Number(process.argv[3]))) {
       const [width] = size;
       const [board, home, before] = await Promise.all([open(`${BOARD}?hero=a`, size, still), open(`${SITE}/`, size, still), open(`${BEFORE}/`, size, still)]);
       await Promise.all([walk(board), walk(home), walk(before)]);
@@ -129,7 +136,8 @@ if (part === "sections") {
         return [await page.screenshot({ fullPage: true, clip }), Math.round(clip.height)];
       };
       for (const [name, left, right] of SECTIONS) {
-        const [[one, tall], [two, high]] = await Promise.all([cut(board, left), cut(home, right)]);
+        const [one, tall] = await cut(board, left);
+        const [two, high] = await cut(home, right);
         console.log(`     ${name} at ${width}: board ${tall} px, build ${high} px high`);
         await beside(name, width, one, two);
       }
@@ -142,8 +150,9 @@ if (part === "sections") {
       }
       const lost = await open(`${SITE}/nothing-here`, size, still);
       await lost.screenshot({ path: `${out}/lost-${width}.png` });
-    }),
-  );
+    }
+    await finish();
+  }
   for (const width of [390, 768, 1024, 1120, 1280, 1440]) await wordsOverMap("/", width);
   for (const [width, scale] of [[390, 3], [412, 1.75], [768, 2], [1440, 1], [1440, 2]]) {
     const map = await open(`${SITE}/`, [width, 900], { ...still, deviceScaleFactor: scale, isMobile: width < 700 });
@@ -417,9 +426,4 @@ if (part === "older") {
   }
 }
 
-await browser.close();
-writeFileSync(`${out}/report.txt`, problems.length ? problems.join("\n") : "every check passed");
-if (problems.length) {
-  console.error(`\n${problems.length} failed:\n${problems.join("\n")}`);
-  process.exit(1);
-}
+await finish();
