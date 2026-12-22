@@ -6,11 +6,11 @@ import { BLENDN_URL, PITCH_URL } from "@/lib/site";
 import { Brand } from "./brand";
 
 const LINKS = [
-  { label: "Company", href: "/#about" },
-  { label: "Blend’n", href: "/#blendn" },
-  { label: "Organizers", href: "/#organizers" },
-  { label: "Team", href: "/#team" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Company", href: "#about" },
+  { label: "Blend’n", href: "#blendn" },
+  { label: "Organizers", href: "#organizers" },
+  { label: "Team", href: "#team" },
+  { label: "Contact", href: "#contact" },
   { label: "Investors", href: PITCH_URL, away: true },
 ];
 
@@ -20,7 +20,8 @@ const Away = () => <ArrowUpRight aria-hidden="true" className="h-4 w-4 flex-none
  * The site's bar, 80 px of night over whatever comes first on the page. Below 1024 px the links move into a native modal dialog,
  * which keeps focus inside, closes on Escape and hands focus back to its button.
  */
-export function SiteNav() {
+/** `home` is where the home page is, from a page that is not it. On the home page the links stay bare: with a path, a visitor who came with a query string would load the page again. */
+export function SiteNav({ home = "" }: { home?: string }) {
   const menu = useRef<HTMLDialogElement>(null);
 
   // A menu left open while the window grows would keep the page inert behind nothing.
@@ -42,12 +43,12 @@ export function SiteNav() {
       </a>
       <header id="top" className="on-night absolute inset-x-0 top-0 z-10 text-body text-night-text">
         <div className="wrap flex h-20 items-center gap-6">
-          <Brand className="lg:max-xl:hidden" />
+          <Brand home={home} className="lg:max-xl:hidden" />
           <nav aria-label="Main" className="hidden flex-1 lg:block">
             <ul role="list" className="flex gap-[1.375rem] text-small font-bold whitespace-nowrap">
               {LINKS.map(({ label, href, away }) => (
                 <li key={label}>
-                  <a href={href} className="link-alone">
+                  <a href={away ? href : home + href} className="link-alone">
                     {label}
                     {away ? <Away /> : null}
                   </a>
@@ -68,7 +69,7 @@ export function SiteNav() {
 
       <dialog ref={menu} aria-label="Menu" className="h-dvh max-h-none w-full max-w-none overflow-y-auto bg-night text-body text-night-text" onClick={closeOnLink}>
         <div className="wrap flex h-20 items-center gap-6">
-          <Brand />
+          <Brand home={home} />
           <button type="button" aria-label="Close menu" className="-mr-3 ml-auto grid h-12 w-12 place-items-center" onClick={() => menu.current?.close()}>
             <X aria-hidden="true" />
           </button>
@@ -77,7 +78,7 @@ export function SiteNav() {
           <ul role="list">
             {LINKS.map(({ label, href, away }) => (
               <li key={label} className="border-b border-rule">
-                <a href={href} className="link-alone min-h-13 w-full text-xl font-bold">
+                <a href={away ? href : home + href} className="link-alone min-h-13 w-full text-xl font-bold">
                   {label}
                   {away ? <Away /> : null}
                 </a>

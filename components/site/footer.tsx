@@ -5,7 +5,7 @@ import { Brand } from "./brand";
 import { MapCredit } from "./map-hero";
 
 const GROUPS: [string, [string, string][]][] = [
-  ["Company", [["About", "/#about"], ["Team", "/#team"], ["FAQ", "/#faq"], ["Contact", "/#contact"], ["Investors", PITCH_URL]]],
+  ["Company", [["About", "#about"], ["Team", "#team"], ["FAQ", "#faq"], ["Contact", "#contact"], ["Investors", PITCH_URL]]],
   ["Blend’n", [["blendn.app", BLENDN_URL], ["For organizers", "https://organizers.blendn.app"], ["Organizer dashboard", "https://dashboard.blendn.app"], ["API docs", "https://api.blendn.app/api-docs"]]],
   ["Legal", [["Privacy", "https://www.blendn.app/privacy"], ["Terms", "https://www.blendn.app/terms"], ["Community guidelines", "https://www.blendn.app/community-guidelines"]]],
 ];
@@ -17,13 +17,14 @@ const SOCIAL: [string, string, React.ComponentType<{ className?: string }>][] = 
   ["mailto:contact@matrixsociallabs.com", "Email Matrix Social Labs", Mail],
 ];
 
-export function SiteFooter() {
+/** `home`: see `SiteNav`. */
+export function SiteFooter({ home = "" }: { home?: string }) {
   return (
     <footer className="bg-night pt-18 pb-8 text-body text-night-text">
       <div className="wrap">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div>
-            <Brand />
+            <Brand home={home} />
             <p className="mt-4 max-w-[22rem] text-quiet">A Bengaluru company building social discovery for the real world.</p>
             <ul role="list" className="mt-6 flex gap-3">
               {SOCIAL.map(([href, label, Icon]) => (
@@ -42,7 +43,7 @@ export function SiteFooter() {
                 <ul role="list">
                   {links.map(([label, href]) => (
                     <li key={label}>
-                      <a href={href} className="link-alone text-quiet hover:text-night-text">
+                      <a href={href.startsWith("#") ? home + href : href} className="link-alone text-quiet hover:text-night-text">
                         {label}
                       </a>
                     </li>

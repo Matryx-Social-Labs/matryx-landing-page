@@ -45,12 +45,13 @@ export function Field({ label, error, className = "", ...control }: FieldProps) 
 export function ContactFormView({ state, ref, onSubmit }: { state: FormState; ref?: Ref<HTMLFormElement>; onSubmit?: (event: FormEvent<HTMLFormElement>) => void }) {
   const { status, error } = state;
   const trap = useId();
+  const readOnly = status === "sending"; // words added now would be cleared without being sent
   const errorFor = (field: string) => (error?.field === field ? error.message : undefined);
   const said = status === "sent" ? SENT : error && !error.field ? error.message : "";
   return (
     <form ref={ref} onSubmit={onSubmit} className="relative grid gap-6 sm:grid-cols-2">
-      <Field label="Name" name="name" required minLength={2} maxLength={100} autoComplete="name" error={errorFor("name")} />
-      <Field label="Email" name="email" type="email" required maxLength={254} autoComplete="email" error={errorFor("email")} />
+      <Field label="Name" name="name" required minLength={2} maxLength={100} autoComplete="name" readOnly={readOnly} error={errorFor("name")} />
+      <Field label="Email" name="email" type="email" required maxLength={254} autoComplete="email" readOnly={readOnly} error={errorFor("email")} />
       <Field
         label="Message"
         name="message"
@@ -58,6 +59,7 @@ export function ContactFormView({ state, ref, onSubmit }: { state: FormState; re
         required
         minLength={10}
         maxLength={5000}
+        readOnly={readOnly}
         placeholder="Tell us about your event, your venue, or the idea."
         error={errorFor("message")}
         className="sm:col-span-2"
@@ -95,7 +97,9 @@ export function ContactForm() {
   // The field that needs correcting takes focus, once its error is there to be read.
   useEffect(() => {
     const field = state.error?.field && form.current?.elements.namedItem(state.error.field);
-    if (field instanceof HTMLElement) field.focus();
+    if (!(field instanceof HTMLElement)) return;
+    field.blur(); // it may have focus already (Enter was pressed in it), and then nothing would be read out
+    field.focus();
   }, [state]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {

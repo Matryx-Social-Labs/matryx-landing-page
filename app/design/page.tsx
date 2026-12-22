@@ -62,10 +62,11 @@ const State = ({ name, children }: { name: string; children: ReactNode }) => (
 );
 
 function Actions({ ground }: { ground: string }) {
+  const main = ground.includes("bg-window") ? "btn-outline" : "btn-ember"; // ember is lost on a lit window
   return (
     <div className={`grid gap-6 p-6 sm:grid-cols-2 lg:grid-cols-4 ${ground}`}>
       <State name="Main">
-        <a href="#actions" className="btn btn-ember">
+        <a href="#actions" className={`btn ${main}`}>
           Get Blend’n <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
         </a>
       </State>
@@ -75,7 +76,7 @@ function Actions({ ground }: { ground: string }) {
         </a>
       </State>
       <State name="Small">
-        <a href="#actions" className="btn btn-ember btn-small">
+        <a href="#actions" className={`btn ${main} btn-small`}>
           Get Blend’n
         </a>
       </State>
@@ -85,12 +86,12 @@ function Actions({ ground }: { ground: string }) {
         </a>
       </State>
       <State name="Main, disabled">
-        <button type="button" disabled className="btn btn-ember">
+        <button type="button" disabled className={`btn ${main}`}>
           Send
         </button>
       </State>
       <State name="Main, busy">
-        <button type="button" aria-disabled="true" className="btn btn-ember">
+        <button type="button" aria-disabled="true" className={`btn ${main}`}>
           Sending…
         </button>
       </State>
@@ -118,7 +119,7 @@ function Actions({ ground }: { ground: string }) {
 export default function DesignPage() {
   return (
     <>
-      <SiteNav />
+      <SiteNav home="/" />
       <main id="main" className="text-body text-pretty">
         <MapHero label="Map hero">
           <p className="font-bold">Matrix Social Labs · Bengaluru</p>
@@ -301,7 +302,7 @@ export default function DesignPage() {
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter home="/" />
     </>
   );
 }

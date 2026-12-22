@@ -16,7 +16,7 @@ for (const [path, html] of Object.entries(pages)) check(html, `${path}: not buil
 
 // Parts that pages not rebuilt yet still draw with: they keep their faces and their own width.
 const SHARED = new Set(["split-stage.tsx", "screen-story.tsx"]);
-const sources = [...["components/site", "components/ui", "app/design", "app/api/contact"].flatMap(files), "app/layout.tsx", "app/page.tsx"].filter((path) => /\.tsx?$/.test(path));
+const sources = [...["components/site", "components/ui", "app/design", "app/api/contact"].flatMap(files), "lib/email.ts", "app/layout.tsx", "app/page.tsx"].filter((path) => /\.tsx?$/.test(path));
 const code = (path) => read(path).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
 
 /* ---- Apostrophes: ’ (U+2019), never ', in anything a person or a machine reads ---- */
@@ -106,7 +106,9 @@ for (const { inside, property, value } of declarations(css)) {
   else if (/^transition/.test(property) && MOVES.test(value)) check(still, `${where}: moves under reduced motion`);
   else if (["transform", "translate", "scale", "rotate"].includes(property) && /:hover|:active|:focus|\[data-beat/.test(inside)) check(still || value === "none", `${where}: moves under reduced motion`);
 }
-for (const path of sources) check(!/(?<!motion-safe:)\b(?:transition-(?:all|transform)|animate-)/.test(code(path)), `${path}: moves under reduced motion (say motion-safe:)`);
+const MOVING = /(?<!motion-safe:)(?<![\w-])(?:transition-all|transition-transform|transition-\[[^\]]*(?:transform|translate|scale|width|height|top|left|right|bottom)|transition(?=[\s"'`])|animate-)/;
+for (const path of sources)
+  for (const line of code(path).split("\n").filter((line) => line.includes("className") && !line.includes("motion-reduce:transition-none"))) check(!MOVING.test(line), `${path}: moves under reduced motion (say motion-safe:): ${line.trim().slice(0, 90)}`);
 
 /* ---- The pages: labels that resolve, pictures that hold their place, a page nobody finds ---- */
 
@@ -122,7 +124,8 @@ for (const [path, html] of Object.entries(pages)) {
 }
 check(/<meta name="robots" content="[^"]*noindex/.test(pages[PARTS]), `${PARTS}: can be indexed`);
 check(!/href="\/design/.test(pages[HOME]), `${HOME}: links to the component page`);
-check(!read(".next/server/app/sitemap.xml.body").includes("/design"), "the sitemap lists the component page");
+const sitemap = read(".next/server/app/sitemap.xml.body");
+check(sitemap.includes("<urlset") && !sitemap.includes("/design"), "the sitemap is not built, or lists the component page");
 
 // The hero map: our own still, three sizes, with its credit (ODbL, OpenFreeMap, OpenMapTiles).
 const map = pages[PARTS].match(/<section\b[^>]*data-map[\s\S]*?<\/section>/)?.[0] ?? "";

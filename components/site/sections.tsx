@@ -40,8 +40,8 @@ export function AboutSection() {
 // One belief, in the brand's own words (the About section's first principle).
 export function ManifestoSection() {
   return (
-    <section aria-labelledby="belief" className="wrap pb-section">
-      <p id="belief" className="max-w-[17em] text-balance text-say">Every product we build has to end with people in the same place.</p>
+    <section className="wrap pb-section">
+      <p className="max-w-[17em] text-balance text-say">Every product we build has to end with people in the same place.</p>
     </section>
   );
 }

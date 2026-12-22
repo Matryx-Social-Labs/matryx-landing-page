@@ -36,7 +36,6 @@
   /* What changes with the ground a part stands on (set below, per ground). */
   --color-strong: var(--strong);
   --color-quiet: var(--quiet);
-  --color-control: var(--control);
   --color-rule: var(--rule);
   --color-wash: var(--wash);
 
@@ -85,7 +84,6 @@
   --ease-lit: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spread: cubic-bezier(0.4, 0, 0.2, 1);
   --transition-duration-quick: 160ms;
-  --transition-duration-calm: 320ms;
   --transition-duration-slow: 1100ms;
 }
 
