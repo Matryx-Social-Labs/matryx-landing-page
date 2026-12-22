@@ -129,8 +129,23 @@ check(/<title>Page not found · Matrix Social Labs<\/title>/.test(pages[LOST]), 
 const sitemap = read(".next/server/app/sitemap.xml.body");
 check(sitemap.includes("<urlset") && !sitemap.includes("/design"), "the sitemap is not built, or lists the component page");
 
-// The hero map: our own still, in the sizes a screen needs, asked for early, with its credit (ODbL, OpenFreeMap, OpenMapTiles).
 const attribute = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1];
+const words = (markup) => decode(markup.replace(/<[^>]*>/g, "")).trim();
+// The opening tags a place in the markup stands in (React closes an empty element with "/>").
+function around(markup, at) {
+  const open = [];
+  for (const [tag, close] of markup.slice(0, at).matchAll(/<(\/?)[a-z][^>]*>/gi)) {
+    if (close) open.pop();
+    else if (!tag.endsWith("/>")) open.push(tag);
+  }
+  return open;
+}
+
+// The hero map: our own still, in the sizes a screen needs, asked for early. Its credit (ODbL, OpenFreeMap, OpenMapTiles)
+// stands once on the page, in the footer: all three names linked, seen at every width, 11 px or more, AA on its ground.
+const CREDIT = "Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors";
+const SOURCES = { OpenFreeMap: "https://openfreemap.org", OpenMapTiles: "https://www.openmaptiles.org/", OpenStreetMap: "https://www.openstreetmap.org/copyright" };
+const UNSEEN = /(?:^|[\s:])(?:hidden|sr-only|invisible|collapse|opacity-\S+)(?=\s|$)/;
 for (const path of [HOME, PARTS]) {
   const html = pages[path];
   const map = html.match(/<section\b[^>]*data-map[\s\S]*?<\/section>/)?.[0] ?? "";
@@ -142,13 +157,30 @@ for (const path of [HOME, PARTS]) {
     check(same && /fetchpriority="high"/i.test(same), `${path}: the map's files for ${attribute(source, "media")} are not preloaded, or not with the same sizes`);
   }
   for (const [, file] of map.matchAll(/(\/map\/[\w.-]+)/g)) check(existsSync(`public${file}`), `public${file}: not there`);
-  for (const credit of ["https://openfreemap.org", "https://www.openmaptiles.org/", "https://www.openstreetmap.org/copyright"]) check(map.includes(`href="${credit}"`), `${path}: the map does not credit ${credit}`);
+  const lines = [...map.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, inside]) => words(inside));
+  check(lines.includes("The events on the map are invented."), `${path}: no line of its own under the map says that its events are invented`);
+  check(!/OpenFreeMap|OpenMapTiles|OpenStreetMap/i.test(map), `${path}: the hero carries the map's credit, which stands in the footer`);
+
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "";
+  const credit = [...footer.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].filter(([, inside]) => words(inside) === CREDIT);
+  check(credit.length === 1, `${path}: the footer says "${CREDIT}" ${credit.length} times, not once`);
+  if (credit.length !== 1) continue;
+  const [[line]] = credit;
+  for (const [name, href] of Object.entries(SOURCES)) check(new RegExp(`<a\\b[^>]*\\shref="${href}"[^>]*>${name}</a>`).test(line), `${path}: in the footer's credit ${name} is not a link to ${href}`);
+  const tags = [...around(footer, credit[0].index), ...line.match(/<(?:p|a)\b[^>]*>/g)];
+  const classes = tags.map((tag) => attribute(tag, "class") ?? "").join(" ");
+  check(!UNSEEN.test(classes) && !tags.some((tag) => /\s(?:hidden|aria-hidden|style)=/.test(tag)), `${path}: the footer's credit can be hidden: ${classes}`);
+  // Its two colours are held to AA on night above (PAIRS).
+  check((classes.match(/\bbg-\S+/g) ?? []).join() === "bg-night", `${path}: the footer's credit does not stand on night alone: ${classes}`);
+  for (const [, style] of classes.matchAll(/\btext-(\S+)/g)) {
+    const size = Number(css.match(new RegExp(`--text-${style.replace(/\W/g, "\\$&")}:\\s*([\\d.]+)rem`))?.[1]) * 16;
+    check(["quiet", "night-text"].includes(style) || size >= 11, `${path}: the footer's credit is set in text-${style}, which is under 11 px or not a colour for night`);
+  }
 }
 
 /* ---- The home page: a caption and its picture, headings, handles, the form ---- */
 
 const home = pages[HOME].replace(/<script\b[\s\S]*?<\/script>/g, "");
-const words = (markup) => decode(markup.replace(/<[^>]*>/g, "")).trim();
 
 // The caption beside the roster quotes what the roster shows; the still is drawn from this screen.
 const quote = home.match(/See what you have in common\.<\/h3><p[^>]*>“([^”]+?)\.?”/)?.[1];
@@ -180,4 +212,4 @@ if (problems.length) {
   console.error(`${problems.length} breaks of DESIGN.md:\n${problems.map((p) => `- ${p}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`ok: ’ everywhere, Manrope only and from our domain, one page width, ${PAIRS.length} colour pairs at AA, nothing moves under reduced motion, the component page is out of search, the map is ours and credited`);
+console.log(`ok: ’ everywhere, Manrope only and from our domain, one page width, ${PAIRS.length} colour pairs at AA, nothing moves under reduced motion, the component page is out of search, the map is ours and credited in the footer`);
