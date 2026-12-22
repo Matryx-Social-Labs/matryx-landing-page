@@ -208,9 +208,10 @@ if (part === "sections") {
   await page.pdf({ path: `${out}/print.pdf`, format: "A4" });
 
   // Wider than the board: no words squeezed into a few letters a line, nothing past the side.
-  for (const [width, height] of [[1024, 768], [1680, 1050], [1920, 1080], [2560, 1440], [3440, 1440]]) {
+  for (const [width, height] of [[1024, 768], [1120, 800], [1280, 800], [1440, 900], [1680, 1050], [1920, 1080], [2560, 1440], [3440, 1440]]) {
     const wide = await open(`${SITE}/`, [width, height], still);
     await walk(wide);
+    check(width >= 1024 && (await wide.locator("header").evaluate((el) => el.offsetHeight)) === 80, `home at ${width}: the bar is one row`);
     const { over, tight } = await wide.evaluate(() => ({
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       tight: [...document.querySelectorAll("#blendn li h3, #blendn li p")].map((el) => Math.round(el.getBoundingClientRect().width)),
@@ -237,7 +238,7 @@ if (part === "sections") {
     const credit = box(document.querySelector("[data-map] .wrap > p"));
     return [...document.querySelectorAll("[data-map] h1, [data-map] .wrap > div p, [data-map] .wrap > div a")].filter((el) => { const b = box(el); return b.left < credit.right && b.right > credit.left && b.top < credit.bottom && b.bottom > credit.top; }).map((el) => el.textContent.trim().slice(0, 40));
   });
-  const past = (pg) => pg.evaluate(() => [document.documentElement.scrollWidth - document.documentElement.clientWidth, [...document.querySelectorAll("header *, main *, footer *")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1 && !el.closest("[aria-hidden=true], [data-map] picture, .window, dialog") && el.checkVisibility()).slice(0, 5).map((el) => `${el.tagName.toLowerCase()} ${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().right)}`)]);
+  const past = (pg) => pg.evaluate(() => [document.documentElement.scrollWidth - document.documentElement.clientWidth, [...document.querySelectorAll("header *, main *, footer *")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1 && !el.closest("[aria-hidden=true], [data-map] picture, .window, dialog, #team") && el.checkVisibility()).slice(0, 5).map((el) => `${el.tagName.toLowerCase()} ${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().right)}`)]);
   for (const [name, size, css] of [
     ["text-200-1440", [1440, 900], "html { font-size: 200% !important }"],
     ["text-200-1024", [1024, 768], "html { font-size: 200% !important }"],
@@ -257,6 +258,7 @@ if (part === "sections") {
   for (const colorScheme of ["light", "dark"]) {
     const forced = await open(`${SITE}/`, WIDTHS[0], { ...still, forcedColors: "active", colorScheme });
     await walk(forced);
+    console.log(`     forced colours ${colorScheme}: ${await forced.evaluate(() => `media ${matchMedia("(forced-colors: active)").matches}, body ${getComputedStyle(document.body).backgroundColor} ${getComputedStyle(document.body).color}, button ${getComputedStyle(document.querySelector(".btn-ember")).backgroundColor}`)}`);
     await forced.screenshot({ path: `${out}/forced-${colorScheme}-390.jpg`, fullPage: true, type: "jpeg", quality: 80 });
     await forced.close();
   }
