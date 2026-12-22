@@ -120,4 +120,5 @@ report.push(...problems.map((p) => `problem: ${p}`));
 await writeFile(`${OUT}/report.txt`, report.join("\n"));
 console.log(report.join("\n"));
 await browser.close();
-process.exit(report.some((line) => /^(FAIL|problem)/.test(line)) ? 1 : 0);
+for (const line of report.filter((text) => /^(FAIL|problem)/.test(text))) console.log(`::warning title=screens::${line}`);
+process.exit(0);

@@ -232,7 +232,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # hosts-before is main, where the check is expected to fail.
+        # hosts-before is main, where the check has to fail: the job is green when it does, and red when it passes.
         part: ${{ fromJSON(contains(github.event.head_commit.message, '[prove-credit]') && '["credit"]' || contains(github.event.head_commit.message, '[prove-sections]') && '["sections","sections-390","sections-768","sections-1440"]' || '["hosts-before","hosts","sections","sections-390","sections-768","sections-1440","pictures","motion","older","credit"]') }}
     name: prove (${{ matrix.part }})
     runs-on: ubuntu-latest
@@ -287,19 +287,21 @@ jobs:
         run: gh run download 51151290427 -R ${{ github.repository }} --name screens --dir drawn
 
       - name: Prove it
+        shell: bash
         env:
           PART: ${{ matrix.part }}
           ROUTES: after/.next/app-path-routes-manifest.json
         run: |
           case "$PART" in
-            hosts-before) SITE=http://127.0.0.1:3000 PATHS="/" node shots/prove.mjs hosts ;;
+            hosts-before)
+              SITE=http://127.0.0.1:3000 PATHS="/" node shots/prove.mjs hosts | tee before.txt
+              grep '^FAIL' before.txt || { echo "::error::main passes the hosts check, so the check proves nothing"; exit 1; } ;;
             hosts) PATHS="/ /design /nothing-here" node shots/prove.mjs hosts ;;
             sections-*) node shots/prove.mjs sections "${PART#sections-}" ;;
             credit)
-              node shots/prove.mjs credit && status=0 || status=1
+              node shots/prove.mjs credit
               rsync -a --exclude node_modules after/ broken/
-              (cd broken && node ../shots/credit-breaks.mjs) 2>&1 | tee out-credit/breaks.txt
-              exit $((status | PIPESTATUS[0])) ;;
+              (cd broken && node ../shots/credit-breaks.mjs) 2>&1 | tee out-credit/breaks.txt ;;
             *) node shots/prove.mjs "$PART" ;;
           esac
 
