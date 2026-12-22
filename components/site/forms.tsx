@@ -50,7 +50,7 @@ export function ContactFormView({ state, ref, onSubmit }: { state: FormState; re
   const said = status === "sent" ? SENT : error && !error.field ? error.message : "";
   return (
     // `post`: sent before the script is ready, the words must not end up in the address.
-    <form ref={ref} method="post" onSubmit={onSubmit} className="relative grid gap-6 sm:grid-cols-2 noscript:hidden">
+    <form ref={ref} method="post" onSubmit={onSubmit} className="relative grid gap-6 sm:grid-cols-2">
       <p className="text-small text-quiet sm:col-span-2">All three fields are required.</p>
       <Field label="Name" name="name" required minLength={2} maxLength={100} autoComplete="name" readOnly={readOnly} error={errorFor("name")} />
       <Field label="Email" name="email" type="email" required maxLength={254} autoComplete="email" readOnly={readOnly} error={errorFor("email")} />
@@ -124,6 +124,7 @@ export function ContactForm() {
   return (
     <>
       <noscript>
+        <style>{"noscript + form{display:none}"}</style>
         <p>
           This form needs JavaScript. Without it, write to{" "}
           <a className="link" href="mailto:contact@matrixsociallabs.com">
