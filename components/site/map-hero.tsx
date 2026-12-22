@@ -9,32 +9,11 @@ const FILES = [
   { media: "(width >= 64rem)", srcSet: `${MAP}-960.avif 960w, ${MAP}-1920.avif 1920w, ${MAP}-2880.avif 2880w`, sizes: "60rem" },
 ];
 
-/** Who made the map's data. It stands wherever the map does, and all three names are links (ODbL, OpenFreeMap, OpenMapTiles). */
-export function MapCredit() {
-  return (
-    <>
-      Map:{" "}
-      <a className="link" href="https://openfreemap.org">
-        OpenFreeMap
-      </a>{" "}
-      ©{" "}
-      <a className="link" href="https://www.openmaptiles.org/">
-        OpenMapTiles
-      </a>{" "}
-      ©{" "}
-      <a className="link" href="https://www.openstreetmap.org/copyright">
-        OpenStreetMap
-      </a>{" "}
-      contributors
-    </>
-  );
-}
-
 /**
  * The city at night, with the page's first words beside it (under it on a phone). The map
  * is a still from our own domain, never live tiles. Its light spreads once from one
- * building (`spread`). The credit is part of the frame, so the map cannot be shown
- * without it.
+ * building (`spread`). Who made the map's data stands in `SiteFooter`: a page with this
+ * frame ends in that footer.
  */
 export function MapHero({ label, children }: { label: string; children: ReactNode }) {
   for (const { media, srcSet, sizes } of FILES) preload(`${MAP}-960.avif`, { as: "image", type: "image/avif", media, imageSrcSet: srcSet, imageSizes: sizes, fetchPriority: "high" });
@@ -61,7 +40,7 @@ export function MapHero({ label, children }: { label: string; children: ReactNod
       <div className="wrap relative -mt-14 pb-12 lg:mt-0 lg:pt-32 lg:pb-22">
         <div className="grid justify-items-start gap-6 lg:max-w-[min(44rem,50vw)]">{children}</div>
         <p className="mt-6 text-small text-quiet lg:absolute lg:right-gutter lg:bottom-6 lg:mt-0 lg:bg-night lg:px-3 lg:py-1.5">
-          The events on the map are invented. <MapCredit />
+          The events on the map are invented.
         </p>
       </div>
     </section>

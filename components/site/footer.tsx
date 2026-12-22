@@ -2,7 +2,6 @@ import { Mail } from "lucide-react";
 import { InstagramIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
 import { BLENDN_URL, PITCH_URL } from "@/lib/site";
 import { Brand } from "./brand";
-import { MapCredit } from "./map-hero";
 
 const GROUPS: [string, [string, string][]][] = [
   ["Company", [["About", "#about"], ["Team", "#team"], ["FAQ", "#faq"], ["Contact", "#contact"], ["Investors", PITCH_URL]]],
@@ -60,8 +59,21 @@ export function SiteFooter({ home = "" }: { home?: string }) {
             © {new Date().getFullYear()} Matryx Social Labs Private Limited · CIN U62099KA2025PTC211108 · Registered office: No 12, 11th Cross, near Kittur Rani
             Chennamma Road, Bendre Nagar, Banashankari 2nd Stage, Bangalore South, Bengaluru, Karnataka 560070, India · Brand name: Matrix Social Labs
           </p>
+          {/* Who made the map's data (ODbL, OpenFreeMap, OpenMapTiles): the one credit on a page, so all three names stay, as links. */}
           <p>
-            <MapCredit />
+            Map:{" "}
+            <a className="link" href="https://openfreemap.org">
+              OpenFreeMap
+            </a>{" "}
+            ©{" "}
+            <a className="link" href="https://www.openmaptiles.org/">
+              OpenMapTiles
+            </a>{" "}
+            ©{" "}
+            <a className="link" href="https://www.openstreetmap.org/copyright">
+              OpenStreetMap
+            </a>{" "}
+            contributors
           </p>
         </div>
       </div>
