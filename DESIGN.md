@@ -81,7 +81,11 @@ All in `components/site/`.
 | Status windows | `windows.tsx` | Lit when it works, half lit in testing, dark until it is next |
 | Phone frame | `phone-frame.tsx` | 9:19.5. It only ever holds a real Blend’n screen, never a mock-up, and its people and events are invented |
 | Field, form | `forms.tsx` | The label above, the error under the field and read with it. The field to correct takes focus |
+| Answers | `faq.tsx` | Native `<details>` on ruled rows, the first one open, a plus that becomes a minus. The FAQPage markup is built from the same list |
+| Portraits | `sections.tsx` | Three in one frame, flush, 4 by 5. Each is cut so that the heads are one size at one height; a new picture needs its own `crop` |
 | Footer | `footer.tsx` | |
+
+The home page alternates once: night first (the city, the app, the rules), then paper, which opens on the company. A page with no map under the bar, such as `not-found.tsx`, starts on `bg-night`.
 
 ### The map
 
@@ -89,6 +93,8 @@ The hero's map is a still (`public/map/`, AVIF with one WebP), never live tiles:
 
 - **Credit.** The data is OpenStreetMap's (ODbL), through OpenFreeMap and the OpenMapTiles schema. `MapHero` draws the credit itself: "The events on the map are invented. Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors", all three names linked, 15 px. The footer repeats it.
 - **Draw it again** only when the scene changes, once for each size, by hand on a CI runner. The smaller files are cut from that drawing, not drawn again. Never on a schedule, and never in the deploy.
+
+- **The share card** (`app/opengraph-image.jpg`, and the same file for Twitter) is the first screen as one picture. Its source is `brand/exports/_source/share-card.html`; the credit is drawn on it.
 
 ### The app's screens
 
