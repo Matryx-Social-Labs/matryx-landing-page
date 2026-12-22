@@ -154,6 +154,12 @@ jobs:
           npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 esbuild@0.28.2
           node shots/node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
+      - name: Take the phone from the branch being proven
+        run: |
+          git fetch --quiet --depth=1 origin feat/lit-windows
+          git rm -r --quiet components/live-phone public/live-phone
+          git checkout FETCH_HEAD -- components/live-phone public/live-phone
+
       - name: Draw the screens
         timeout-minutes: 8
         run: node shots/screen-stills.mjs

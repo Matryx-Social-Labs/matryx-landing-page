@@ -36,6 +36,7 @@ const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const page = await browser.newPage({ viewport: { width: 402 * 6, height: 874 }, deviceScaleFactor: 3 });
 const hosts = new Set();
 const problems = [];
+const report = [];
 page.on("request", (r) => hosts.add(new URL(r.url()).host));
 page.on("requestfailed", (r) => problems.push(`${r.failure()?.errorText} ${r.url()}`));
 page.on("pageerror", (e) => problems.push(String(e)));
@@ -48,7 +49,7 @@ const faces = await page.evaluate(async () => {
 if (!faces.length || faces.some((face) => !face.endsWith("loaded"))) throw new Error(`Fonts: ${faces.join(", ") || "none"}\n${problems.join("\n")}`);
 await page.waitForTimeout(SETTLE_MS);
 
-const report = [`drawn ${new Date().toISOString()}; hosts: ${[...hosts].join(", ")}`];
+report.push(`drawn ${new Date().toISOString()}; hosts: ${[...hosts].join(", ")}`);
 if ([...hosts].some((host) => host.includes("openfreemap"))) throw new Error("A tile was asked for");
 const sheet = [];
 for (const phone of await page.locator("[data-screen]").all()) {
@@ -67,8 +68,52 @@ await sharp({ create: { width: 640 * sheet.length, height, channels: 3, backgrou
   .composite(sheet.map((input, i) => ({ input, left: 640 * i, top: 0 })))
   .png()
   .toFile(`${OUT}/sheet.png`);
+
+// The words on the event's cover: each against the lightest pixel behind it. Then the
+// same screen with each alternate cover, fetched here so no copy of one is in the repo.
+const COVERED = ".lp-eventcard-chips > *, .lp-eventcard-text > *, .lp-feature-card .lp-tag";
+const wordsOnCover = async (cover) => {
+  const found = await page.evaluate((words) => [...document.querySelectorAll(words)].flatMap((el) => {
+    const card = el.closest(".lp-eventcard, .lp-feature-card");
+    if (!getComputedStyle(card).backgroundImage.includes("terrace-sessions")) return [];
+    return { screen: el.closest("[data-screen]").dataset.screen, words: el.textContent.trim(), colour: getComputedStyle(el).color, box: el.getBoundingClientRect().toJSON() };
+  }), COVERED);
+  if (!found.some(({ words }) => words.startsWith("Terrace Sessions"))) throw new Error("The event's title is not on its cover");
+  const style = await page.addStyleTag({ content: `:is(${COVERED}) { color: transparent !important } :is(${COVERED}) * { opacity: 0 !important }` });
+  const picture = sharp(await page.screenshot());
+  await style.evaluate((el) => el.remove());
+  const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const { screen, words, colour, box } of found) {
+    const at = { left: Math.ceil(box.x * 3) + 3, top: Math.ceil(box.y * 3) + 3, width: Math.floor(box.width * 3) - 6, height: Math.floor(box.height * 3) - 6 };
+    if (at.top + at.height > 874 * 3) { report.push(`${cover}, ${screen}: "${words}" is below the screen`); continue; }
+    const { data, info } = await picture.clone().extract(at).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let most = 0;
+    for (let i = 0; i < data.length; i += info.channels) most = Math.max(most, light([data[i], data[i + 1], data[i + 2]]));
+    const ratio = (light(colour.match(/[\d.]+/g).slice(0, 3).map(Number)) + 0.05) / (most + 0.05);
+    report.push(`${ratio >= 4.5 ? "ok" : "FAIL"}: ${cover}, ${screen}: "${words}" ${ratio.toFixed(1)}:1 on the lightest pixel behind it`);
+  }
+};
+const ALTERNATES = {
+  a: ["https://images.unsplash.com/photo-1629907451365-6731862a0d32?w=2000&q=85&fm=jpg", { left: 0, top: 190, width: 2000, height: 1545 }],
+  b: ["https://images.unsplash.com/photo-1694726361295-6a188bc577b3?w=2000&q=85&fm=jpg", { left: 0, top: 0, width: 1941, height: 1500 }],
+};
+const checkIn = page.locator('[data-screen="check-in"]');
+await wordsOnCover("the pick");
+await checkIn.screenshot({ path: `${OUT}/cover-pick.png` });
+for (const [name, [address, cut]] of Object.entries(ALTERNATES)) {
+  const got = await fetch(address);
+  if (!got.ok) throw new Error(`Alternate ${name}: ${got.status}`);
+  const body = await sharp(Buffer.from(await got.arrayBuffer())).extract(cut).resize(960).webp({ quality: 72, effort: 6 }).toBuffer();
+  await page.route("**/terrace-sessions.webp", (route) => route.fulfill({ body, contentType: "image/webp" }));
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForTimeout(SETTLE_MS);
+  report.push(`alternate ${name}: ${body.length} bytes as served`);
+  await wordsOnCover(`alternate ${name}`);
+  await checkIn.screenshot({ path: `${OUT}/cover-alternate-${name}.png` });
+  await page.unroute("**/terrace-sessions.webp");
+}
 report.push(...problems.map((p) => `problem: ${p}`));
 await writeFile(`${OUT}/report.txt`, report.join("\n"));
 console.log(report.join("\n"));
 await browser.close();
-process.exit(0);
+process.exit(report.some((line) => /^(FAIL|problem)/.test(line)) ? 1 : 0);
