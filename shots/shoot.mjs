@@ -128,7 +128,10 @@ const queue = urls.flatMap((url) => WIDTHS.map((size) => ({ url, size })));
 const total = queue.length;
 const rows = [];
 const failures = [];
-const browser = await chromium.launch({ handleSIGTERM: false });
+const browser = await chromium.launch({
+  handleSIGTERM: false,
+  args: ["--font-render-hinting=none"], // or Linux snaps letters to whole pixels and the spacing goes uneven
+});
 await mkdir("out", { recursive: true });
 process.on("SIGTERM", () => {
   // Finish the pages in hand, then stop.
