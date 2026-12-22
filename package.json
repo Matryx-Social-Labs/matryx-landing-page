@@ -13,6 +13,7 @@
     "check:rail": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-rail.mjs",
     "sync:live-phone": "node scripts/sync-live-phone.mjs",
     "check:copy": "node scripts/check-copy.mjs",
+    "check:design": "node scripts/check-design.mjs",
     "check:gates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-gates.mjs"
   },
   "dependencies": {

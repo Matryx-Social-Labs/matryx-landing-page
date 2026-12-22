@@ -49,6 +49,9 @@ jobs:
       - name: No waitlist, no Blend'n+ (reads the build)
         run: npm run check:copy
 
+      - name: The design rules hold (reads the build)
+        run: npm run check:design
+
       - name: No built page links the dead venue claim URL
         # dashboard.blendn.app/claim is a 404 (the dashboard only has the token
         # flow /claim/venue/[id]); venue owners go to organizers.blendn.app/venues.

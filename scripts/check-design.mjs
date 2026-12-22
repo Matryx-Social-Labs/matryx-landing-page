@@ -1,0 +1,138 @@
+// The rules in DESIGN.md that a machine can hold. Reads the source and the build, so
+// run it after `npm run build`. Lists every break at once. Run: npm run check:design
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { basename, join } from "node:path";
+
+const problems = [];
+const check = (ok, message) => ok || problems.push(message);
+const read = (path) => (existsSync(path) ? readFileSync(path, "utf8") : "");
+const files = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => join(d.parentPath, d.name)) : []);
+const count = (text, re) => [...text.matchAll(re)].length;
+
+const HOME = ".next/server/app/index.html";
+const PARTS = ".next/server/app/design.html"; // the component page
+const pages = Object.fromEntries([HOME, PARTS].map((path) => [path, read(path)]));
+for (const [path, html] of Object.entries(pages)) check(html, `${path}: not built`);
+
+// Parts that pages not rebuilt yet still draw with: they keep their faces and their own width.
+const SHARED = new Set(["split-stage.tsx", "screen-story.tsx"]);
+const sources = [...["components/site", "components/ui", "app/design", "app/api/contact"].flatMap(files), "app/layout.tsx", "app/page.tsx"].filter((path) => /\.tsx?$/.test(path));
+const code = (path) => read(path).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
+
+/* ---- Apostrophes: ’ (U+2019), never ', in anything a person or a machine reads ---- */
+
+const decode = (text) => text.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+const jsonLd = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+const strings = (value) => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : []);
+function visibleText(html) {
+  const data = [...html.matchAll(jsonLd)].flatMap(([, json]) => strings(JSON.parse(json)));
+  const markup = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+  const attributes = [...markup.matchAll(/\s(?:content|alt|aria-label|placeholder|title)="([^"]*)"/g)].map((m) => m[1]);
+  const text = markup.replace(/<[^>]*>/g, "\n").split("\n");
+  return [...data, ...attributes, ...text].map(decode);
+}
+const straight = (path, lines) => lines.filter((line) => line.includes("'")).forEach((line) => problems.push(`${path}: straight apostrophe in "${line.trim().slice(0, 90)}"`));
+for (const [path, html] of Object.entries(pages)) straight(path, visibleText(html));
+for (const path of ["public/llms.txt", "app/opengraph-image.alt.txt", "app/twitter-image.alt.txt"]) straight(path, read(path).split("\n"));
+// What the build does not print: words that show only after a press or an error, and the emails.
+for (const path of sources) straight(path, code(path).split("\n").filter((line) => /&apos;|[A-Za-z]'(?:s|t|re|n|ll|ve|d|m)\b/.test(line)).map(decode));
+
+/* ---- Type: Manrope, from our own domain ---- */
+
+for (const path of files("app").filter((path) => /\.tsx?$/.test(path))) check(!read(path).includes("next/font/google"), `${path}: loads a font from Google at build time`);
+for (const path of sources.filter((path) => !SHARED.has(basename(path)))) {
+  check(!/\bfont-(?:display|mono)\b/.test(code(path)), `${path}: sets type in an older face`);
+  check(!/max-w-\[1\d{3}px\]/.test(code(path)), `${path}: has a page width of its own (use wrap)`);
+}
+for (const [path, html] of Object.entries(pages)) {
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]);
+  const fonts = links.filter((link) => /rel="preload"/.test(link) && /as="font"/.test(link));
+  check(fonts.length === 1, `${path}: preloads ${fonts.length} fonts, not one`);
+  const outside = links.filter((link) => /rel="(?:stylesheet|preload|preconnect|dns-prefetch|modulepreload)"/.test(link) && /href="(?:https?:)?\/\//.test(link));
+  check(outside.length === 0, `${path}: asks another host for ${outside.join(" ")}`);
+  for (const [, file] of html.matchAll(/\ssrc(?:set)?="((?:https?:)?\/\/[^"]+)"/gi)) problems.push(`${path}: asks another host for ${file}`);
+}
+const built = files(".next/static").filter((path) => path.endsWith(".css"));
+for (const path of built) check(!/url\(["']?(?:https?:)?\/\//.test(read(path)), `${path}: a stylesheet asks another host for a file`);
+
+/* ---- Colour: WCAG 2.2 AA, worked out from the tokens ---- */
+
+const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const token = (name) => css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, "i"))?.[1];
+const luminance = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+};
+const TEXT = 4.5;
+const EDGE = 3; // the edge of a control, and a focus ring
+const PAIRS = [
+  ...["ink", "ink-2", "ember-deep"].flatMap((text) => ["paper", "paper-2", "field"].map((ground) => [text, ground, TEXT])),
+  ...["ember", "ember-lit", "window-1", "window-2", "window-3"].map((ground) => ["ink", ground, TEXT]),
+  ...["night-text", "night-text-2", "ember-lit"].flatMap((text) => ["night", "night-2"].map((ground) => [text, ground, TEXT])),
+  ...["paper", "paper-2", "field"].map((ground) => ["edge", ground, EDGE]),
+  ["night-edge", "night", EDGE],
+];
+for (const [front, back, least] of PAIRS) {
+  const [a, b] = [token(front), token(back)];
+  if (!a || !b) problems.push(`app/globals.css: no --color-${a ? back : front} token`);
+  else check(contrast(a, b) >= least, `app/globals.css: ${front} on ${back} is ${contrast(a, b).toFixed(2)}:1, under ${least}:1`);
+}
+
+/* ---- Motion: transform and opacity, and nothing moves under reduced motion ---- */
+
+// Every declaration in the stylesheet with the rules it sits in.
+function declarations(source) {
+  const found = [];
+  const open = [];
+  for (const [, text, end] of source.matchAll(/([^{};]*)([{};])/g)) {
+    const words = text.trim().replace(/\s+/g, " ");
+    if (end === "{") open.push(words);
+    if (end !== "{" && /^[\w-]+\s*:/.test(words)) found.push({ inside: open.join(" "), property: words.split(":")[0].trim(), value: words.slice(words.indexOf(":") + 1).trim() });
+    if (end === "}") open.pop();
+  }
+  return found;
+}
+const MOVES = /\b(?:all|transform|translate|scale|rotate|left|right|top|bottom|width|height|margin|padding|inset|clip-path)\b/;
+const DRAWN = ["seam-draw"]; // the older stage draws its line
+for (const { inside, property, value } of declarations(css)) {
+  const where = `app/globals.css: "${property}: ${value}" in ${inside}`;
+  const still = inside.includes("prefers-reduced-motion: no-preference");
+  if (inside.includes("@keyframes")) check(["transform", "opacity"].includes(property) || DRAWN.some((name) => inside.endsWith(`${name} from`) || inside.endsWith(`${name} to`)), `${where}: animates more than transform and opacity`);
+  else if (/^animation/.test(property)) check(still || value === "none", `${where}: runs under reduced motion`);
+  else if (/^transition/.test(property) && MOVES.test(value)) check(still, `${where}: moves under reduced motion`);
+  else if (["transform", "translate", "scale", "rotate"].includes(property) && /:hover|:active|:focus|\[data-beat/.test(inside)) check(still || value === "none", `${where}: moves under reduced motion`);
+}
+for (const path of sources) check(!/(?<!motion-safe:)\b(?:transition-(?:all|transform)|animate-)/.test(code(path)), `${path}: moves under reduced motion (say motion-safe:)`);
+
+/* ---- The pages: labels that resolve, pictures that hold their place, a page nobody finds ---- */
+
+for (const [path, html] of Object.entries(pages)) {
+  const markup = html.replace(/<script\b[\s\S]*?<\/script>/g, "");
+  const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const twice = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  check(twice.length === 0, `${path}: ids used twice: ${twice.join(", ")}`);
+  for (const [, attribute, value] of markup.matchAll(/\s(aria-labelledby|aria-describedby|aria-controls|for)="([^"]+)"/g))
+    for (const id of value.split(" ")) check(ids.includes(id), `${path}: ${attribute}="${id}" points at nothing`);
+  check(count(markup, /<h1\b/g) === 1, `${path}: ${count(markup, /<h1\b/g)} h1s, not one`);
+  for (const [img] of markup.matchAll(/<img\b[^>]*>/g)) check((/\swidth="/.test(img) && /\sheight="/.test(img)) || img.includes('data-nimg="fill"'), `${path}: no width and height on ${img.slice(0, 90)}`);
+}
+check(/<meta name="robots" content="[^"]*noindex/.test(pages[PARTS]), `${PARTS}: can be indexed`);
+check(!/href="\/design/.test(pages[HOME]), `${HOME}: links to the component page`);
+check(!read(".next/server/app/sitemap.xml.body").includes("/design"), "the sitemap lists the component page");
+
+// The hero map: our own still, three sizes, with its credit (ODbL, OpenFreeMap, OpenMapTiles).
+const map = pages[PARTS].match(/<figure\b[^>]*data-map[\s\S]*?<\/figure>/)?.[0] ?? "";
+check(map, `${PARTS}: no map frame`);
+for (const width of [960, 1920, 2880]) check(new RegExp(`/map/[\\w-]+-${width}\\.avif ${width}w`).test(map), `${PARTS}: the map has no ${width} px file`);
+for (const [, file] of map.matchAll(/(\/map\/[\w.-]+)/g)) check(existsSync(`public${file}`), `public${file}: not there`);
+for (const credit of ["https://openfreemap.org", "https://www.openmaptiles.org/", "https://www.openstreetmap.org/copyright"]) check(map.includes(`href="${credit}"`), `${PARTS}: the map does not credit ${credit}`);
+
+if (problems.length) {
+  console.error(`${problems.length} breaks of DESIGN.md:\n${problems.map((p) => `- ${p}`).join("\n")}`);
+  process.exit(1);
+}
+console.log(`ok: ’ everywhere, Manrope only and from our domain, one page width, ${PAIRS.length} colour pairs at AA, nothing moves under reduced motion, the component page is out of search, the map is ours and credited`);
