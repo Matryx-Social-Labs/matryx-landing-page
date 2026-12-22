@@ -76,7 +76,9 @@ const wordsOnCover = async (cover) => {
   const found = await page.evaluate((words) => [...document.querySelectorAll(words)].flatMap((el) => {
     const card = el.closest(".lp-eventcard, .lp-feature-card");
     if (!getComputedStyle(card).backgroundImage.includes("terrace-sessions")) return [];
-    return { screen: el.closest("[data-screen]").dataset.screen, words: el.textContent.trim(), colour: getComputedStyle(el).color, box: el.getBoundingClientRect().toJSON() };
+    const range = document.createRange(); // the words themselves, not the pill or the row they stand in
+    range.selectNodeContents([...el.childNodes].findLast((node) => node.nodeType === Node.TEXT_NODE));
+    return { screen: el.closest("[data-screen]").dataset.screen, words: el.textContent.trim(), colour: getComputedStyle(el).color, box: range.getBoundingClientRect().toJSON() };
   }), COVERED);
   if (!found.some(({ words }) => words.startsWith("Terrace Sessions"))) throw new Error("The event's title is not on its cover");
   const style = await page.addStyleTag({ content: `:is(${COVERED}) { color: transparent !important } :is(${COVERED}) * { opacity: 0 !important }` });
@@ -93,6 +95,8 @@ const wordsOnCover = async (cover) => {
     report.push(`${ratio >= 4.5 ? "ok" : "FAIL"}: ${cover}, ${screen}: "${words}" ${ratio.toFixed(1)}:1 on the lightest pixel behind it`);
   }
 };
+// The pick's lower half was darkened in the file; the alternates get the same here.
+const DUSK = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="742"><linearGradient id="g" x2="0" y2="1"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></linearGradient><rect width="960" height="742" fill="url(#g)"/></svg>');
 const ALTERNATES = {
   a: ["https://images.unsplash.com/photo-1629907451365-6731862a0d32?w=2000&q=85&fm=jpg", { left: 0, top: 190, width: 2000, height: 1545 }],
   b: ["https://images.unsplash.com/photo-1694726361295-6a188bc577b3?w=2000&q=85&fm=jpg", { left: 0, top: 0, width: 1941, height: 1500 }],
@@ -103,7 +107,7 @@ await checkIn.screenshot({ path: `${OUT}/cover-pick.png` });
 for (const [name, [address, cut]] of Object.entries(ALTERNATES)) {
   const got = await fetch(address);
   if (!got.ok) throw new Error(`Alternate ${name}: ${got.status}`);
-  const body = await sharp(Buffer.from(await got.arrayBuffer())).extract(cut).resize(960).webp({ quality: 72, effort: 6 }).toBuffer();
+  const body = await sharp(Buffer.from(await got.arrayBuffer())).extract(cut).resize(960, 742).composite([{ input: DUSK }]).webp({ quality: 72, effort: 6 }).toBuffer();
   await page.route("**/terrace-sessions.webp", (route) => route.fulfill({ body, contentType: "image/webp" }));
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForTimeout(SETTLE_MS);
