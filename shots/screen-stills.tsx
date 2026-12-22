@@ -12,7 +12,12 @@ const SCREENS: Record<string, [StepId, number]> = {
   room: ['room', 1],
   roster: ['match', 0.2],
   waved: ['match', 0.52],
-  chat: ['match', 1],
+  // Just opened: the names are not swapped yet, and the strip that asks is folded away (index.html), as the app's chat has it.
+  chat: ['match', 0.66],
+  // To look at only: the layer denser, and the chat played to its end.
+  'waved-97': ['match', 0.52],
+  'waved-98': ['match', 0.52],
+  'chat-played': ['match', 1],
 }
 
 createRoot(document.getElementById('root')!).render(

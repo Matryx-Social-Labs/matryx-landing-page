@@ -145,7 +145,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: shots
 
-      # The site's branch as it is pushed, in a folder of its own; the change under test is this branch's shots/room-rest.patch.
+      # The site's branch as it is pushed, in a folder of its own; the change under test is this branch's shots/match-rest.patch.
       - name: Take the site from the branch being proven
         run: |
           git fetch --quiet --depth=1 origin feat/lit-windows
@@ -160,17 +160,17 @@ jobs:
           npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 esbuild@0.28.2
           node shots/node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
-      - name: The room as the branch has it shows the fault
+      - name: The match screens as the branch has them show the faults
         working-directory: site
         timeout-minutes: 3
-        run: node shots/room-rest.mjs before broken
+        run: node shots/match-rest.mjs before broken
 
-      - name: The room with the change is settled
+      - name: The match screens with the change are settled
         working-directory: site
         timeout-minutes: 3
         run: |
-          patch -p1 --no-backup-if-mismatch < shots/room-rest.patch
-          node shots/room-rest.mjs after settled
+          patch -p1 --no-backup-if-mismatch < shots/match-rest.patch
+          node shots/match-rest.mjs after settled
 
       - name: Draw the screens
         working-directory: site
@@ -182,7 +182,7 @@ jobs:
         run: |
           mv shots ../shots-used
           npx tsc --noEmit -p tsconfig.json || echo "::warning title=checks::typecheck"
-          npx eslint components/live-phone/RoomScreen.tsx || echo "::warning title=checks::lint"
+          npx eslint components/live-phone/MatchScreen.tsx || echo "::warning title=checks::lint"
           npm run check:phone || echo "::warning title=checks::check:phone"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

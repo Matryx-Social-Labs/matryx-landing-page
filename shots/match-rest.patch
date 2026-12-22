@@ -1,0 +1,50 @@
+diff --git a/components/live-phone/MatchScreen.tsx b/components/live-phone/MatchScreen.tsx
+index 491b8ce..e6d0d41 100644
+--- a/components/live-phone/MatchScreen.tsx
++++ b/components/live-phone/MatchScreen.tsx
+@@ -24,8 +24,9 @@ const settle = springCurve('settle')
+ /** Invented people: a pseudonym each (the app's words), and the name they reveal; of yours only the initial shows. */
+ const YOU = { pseudonym: 'Golden Lynx', name: 'A' }
+ const THEM = { pseudonym: 'Velvet Heron', name: 'Mira' }
+-const ROOM = ['Cosmic Panda', 'Velvet Heron', 'Amber Fox', 'Silent Otter', 'Lunar Owl', 'Swift Koala']
+-const REASONS = ['Here 40 min', 'Both into jazz', 'Both into vinyl', 'Here 1 hr', 'Both into comedy', 'Here 20 min']
++/** As many of the room as the screen holds; every name is two of the app's own words (app-source/anonymousNames.ts). */
++const ROOM = ['Cosmic Panda', 'Velvet Heron', 'Amber Fox', 'Silent Otter', 'Lunar Owl', 'Swift Koala', 'Vivid Wolf', 'Solar Bear', 'Witty Lark', 'Bold Tiger', 'Ivory Dove', 'Wild Finch']
++const REASONS = ['Here 40 min', 'Both into jazz', 'Both into vinyl', 'Here 1 hr', 'Both into comedy', 'Here 20 min', 'Both into vinyl', 'Here 35 min', 'Both into jazz', 'Here 10 min', 'Both into vinyl', 'Here 25 min']
+ const LIKED = 1
+ 
+ /** The beats, as parts of the step. */
+@@ -63,7 +64,8 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
+   const dm = usePart(progress, reduced, DM)
+   const revealed = usePart(progress, reduced, REVEAL, settle.at)
+   const barGone = useTransform(revealed, (r) => 1 - r)
+-  const [shown, setShown] = useState(reduced)
++  // From where the step stands, not only once it moves: the name and the face change together.
++  const [shown, setShown] = useState(() => revealed.get() > 0.5)
+   useMotionValueEvent(revealed, 'change', (r) => setShown(r > 0.5))
+ 
+   return (
+diff --git a/components/live-phone/live-phone.css b/components/live-phone/live-phone.css
+index 6016354..5eddd1e 100644
+--- a/components/live-phone/live-phone.css
++++ b/components/live-phone/live-phone.css
+@@ -1087,7 +1087,8 @@
+ 
+ .lp-faces {
+   position: absolute;
+-  top: 184px;
++  /* 24 under the heading, as in the app. */
++  top: 190px;
+   left: var(--s-xl);
+   right: var(--s-xl);
+   display: grid;
+@@ -1133,7 +1134,8 @@
+   position: absolute;
+   inset: 0;
+   z-index: 2;
+-  background: rgba(13, 12, 12, 0.78);
++  /* The app's two layers in one: ink at 78 %, then the orbs' own ink at 75 %. The room does not read through the title. */
++  background: rgba(13, 12, 12, 0.945);
+   display: flex;
+   flex-direction: column;
+   align-items: center;

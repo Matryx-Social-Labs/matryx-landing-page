@@ -12,8 +12,10 @@ const FALLBACK = 640;
 const OUT = "out-screens";
 const SITE = ".screen-stills";
 const SETTLE_MS = 1500;
+const ALTERNATE = /^(waved-|chat-played)/;
+const MATCH = ["roster", "waved", "chat"].map((name) => `[data-screen^="${name}"]`).join(", ");
 
-await mkdir(OUT, { recursive: true });
+await mkdir(`${OUT}/alternates`, { recursive: true });
 await cp("public/live-phone", `${SITE}/live-phone`, { recursive: true });
 await build({
   entryPoints: { app: "shots/screen-stills.tsx" },
@@ -28,13 +30,17 @@ await build({
 await writeFile(
   `${SITE}/index.html`,
   `<!doctype html><meta charset="utf-8"><title>Phone stills</title><link rel="stylesheet" href="/app.css">
-<style>body{margin:0;background:#141313}#root{display:flex}.lp-screen{border-radius:0!important}</style>
+<style>body{margin:0;background:#141313}#root{display:flex}.lp-screen{border-radius:0!important}
+/* The match screens under the site's own reset, as the live phone stands on the page. */
+@scope (${MATCH}) { ${(await readFile("node_modules/tailwindcss/preflight.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "")} }
+[data-screen="chat"] .lp-reveal{display:none}[data-screen="chat"] .lp-opener{top:148px}
+[data-screen="waved-97"] .lp-moment{background:rgba(13,12,12,.97)}[data-screen="waved-98"] .lp-moment{background:rgba(13,12,12,.98)}</style>
 <div id="root"></div><script type="module" src="/app.js"></script>`,
 );
 const server = await context({}).then((c) => c.serve({ servedir: SITE, host: "127.0.0.1", port: 8125 }));
 
 const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
-const page = await browser.newPage({ viewport: { width: 402 * 6, height: 874 }, deviceScaleFactor: 3 });
+const page = await browser.newPage({ viewport: { width: 402 * 9, height: 874 }, deviceScaleFactor: 3 });
 const hosts = new Set();
 const problems = [];
 const report = [];
@@ -59,13 +65,15 @@ for (const phone of await page.locator("[data-screen]").all()) {
   const png = await phone.screenshot();
   const { width } = await sharp(png).metadata();
   if (width !== 402 * 3) throw new Error(`${name} is ${width} px wide`);
-  for (const w of WIDTHS) await sharp(png).resize(w).avif({ quality: 50, effort: 7 }).toFile(`${OUT}/${name}-${w}.avif`);
-  await sharp(png).resize(FALLBACK).webp({ quality: 75, effort: 6 }).toFile(`${OUT}/${name}-${FALLBACK}.webp`);
-  for (const file of [...WIDTHS.map((w) => `${name}-${w}.avif`), `${name}-${FALLBACK}.webp`]) report.push(`${(await stat(`${OUT}/${file}`)).size}\t${file}`);
-  sheet.push(await sharp(`${OUT}/${name}-640.avif`).png().toBuffer());
+  const into = ALTERNATE.test(name) ? `${OUT}/alternates` : OUT;
+  for (const w of WIDTHS) await sharp(png).resize(w).avif({ quality: 50, effort: 7 }).toFile(`${into}/${name}-${w}.avif`);
+  await sharp(png).resize(FALLBACK).webp({ quality: 75, effort: 6 }).toFile(`${into}/${name}-${FALLBACK}.webp`);
+  for (const file of [...WIDTHS.map((w) => `${name}-${w}.avif`), `${name}-${FALLBACK}.webp`]) report.push(`${(await stat(`${into}/${file}`)).size}\t${file}`);
+  sheet.push(await sharp(`${into}/${name}-640.avif`).png().toBuffer());
 }
 const { height } = await sharp(sheet[0]).metadata();
 report.push(`height at 640: ${height}`);
+report.push(`roster still: ${await page.evaluate(() => { const [title, card] = [".lp-roomgrid-title", ".lp-face"].map((s) => document.querySelector(`[data-screen="roster"] ${s}`).getBoundingClientRect()); return `${card.top - title.bottom} from the heading to the cards`; })}`);
 await sharp({ create: { width: 640 * sheet.length, height, channels: 3, background: "#000" } })
   .composite(sheet.map((input, i) => ({ input, left: 640 * i, top: 0 })))
   .png()
