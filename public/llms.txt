@@ -1,6 +1,6 @@
 # Matrix Social Labs
 
-> Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find what’s on and meet the people who are there. Its flagship product, Blend’n (www.blendn.app), launches in India and Canada. The legal name is Matryx Social Labs Private Limited; it is one company, and Matrix Social Labs is its brand.
+> Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find what’s on and meet the people who are there. Its flagship product is Blend’n (www.blendn.app), an app for meeting people at events, starting in Bengaluru. The legal name is Matryx Social Labs Private Limited; it is one company, and Matrix Social Labs is its brand.
 
 ## The company
 
@@ -12,17 +12,16 @@
 
 ## Blend’n, the flagship
 
-Blend’n (also written Blendn) is a mobile app. It shows you events and places in your city, and lets you meet the people at the event you’re actually at without the risk of being turned down:
+Blend’n (also written Blendn) is a mobile app for adults 18 and over; we ask for a date of birth and refuse anyone younger. It shows you events and places in your city, and lets you meet the people at the event you’re at:
 
-- GPS check-in at the door: everyone in the room is really in the room.
-- A pseudonym by default ("Cosmic Panda") until you choose to reveal yourself.
-- A conversation opens only when both people have said yes.
-- A chat room scoped to the event; messages are checked automatically as they are sent.
-- Crews: friends go out together, and two crews who wave at each other at the same event get a room of their own (a Blend).
-- Go Live: be visible at a venue for a time you choose, then you’re gone.
-- Strictly 18+.
+- Check in at the event with GPS, and its room opens to you.
+- The app gives you a nickname, like Cosmic Panda. The room sees that until you choose to show more.
+- A private chat opens only when both people want it.
+- The room has one chat. Messages there and in private are checked automatically.
+- Crews: friends go out together, and two crews who wave at each other at the same event get a room of their own, a Mix.
+- Go Live: be visible at a venue for a time you choose.
 
-Blend’n is not a ticketing app. It is in beta on iPhone through TestFlight, with Android coming soon; see www.blendn.app. It launches in India and Canada, starting in Bengaluru. It is free to download and use. Running an event on Blend’n is free for organizers; deeper analytics, and Venue Pro for venues, are paid plans in the dashboard.
+Blend’n is in beta on iPhone through TestFlight, and Android is coming; see www.blendn.app. Bengaluru first, and Canada comes next. It is free. Running an event on Blend’n is free for organizers. Blend’n does not sell tickets.
 
 - [Blend’n website](https://www.blendn.app/)
 - [For organizers and venues](https://organizers.blendn.app/)

@@ -6,9 +6,8 @@ import { BLENDN_URL, SITE_URL } from "@/lib/site";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
-const title = "Matrix Social Labs: social discovery for the real world";
-const description =
-  "Matrix Social Labs is a Bengaluru company building social discovery for the real world. Its flagship app, Blend’n, launches in India and Canada.";
+const title = "Matrix Social Labs: the company behind Blend’n";
+const description = "Matrix Social Labs is the Bengaluru company behind Blend’n, a free app for meeting people at events. In beta on iPhone.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -59,13 +58,11 @@ const structuredData = {
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
       email: "contact@matrixsociallabs.com",
-      description,
+      description:
+        "Matrix Social Labs is a Bengaluru company building social discovery for the real world. It makes Blend’n, an app for meeting the people at the event you’re at.",
       foundingDate: "2025",
       foundingLocation: { "@type": "Place", name: "Bengaluru, India" },
-      areaServed: [
-        { "@type": "Country", name: "India" },
-        { "@type": "Country", name: "Canada" },
-      ],
+      areaServed: { "@type": "Country", name: "India" },
       knowsAbout: ["Social discovery", "Real-world connection", "Event-based social apps"],
       address: {
         "@type": "PostalAddress",
@@ -93,7 +90,8 @@ const structuredData = {
       name: "Blend’n",
       alternateName: "Blendn",
       url: BLENDN_URL,
-      description: "Blend’n shows you what’s on in your city and lets you meet the people at the event you’re at: GPS check-in, a pseudonym in the room, and a conversation only when you both say yes. Free to use.",
+      description:
+        "Blend’n shows you what’s on in your city and lets you meet the people at the event you’re at. You check in, the room sees a nickname, and a private chat opens only when you both want it. Free, for adults 18 and over.",
       applicationCategory: "SocialNetworkingApplication",
       operatingSystem: "iOS",
       publisher: { "@id": ORG_ID },
