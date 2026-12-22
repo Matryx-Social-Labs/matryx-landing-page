@@ -145,6 +145,35 @@ for (const path of [HOME, PARTS]) {
   for (const credit of ["https://openfreemap.org", "https://www.openmaptiles.org/", "https://www.openstreetmap.org/copyright"]) check(map.includes(`href="${credit}"`), `${path}: the map does not credit ${credit}`);
 }
 
+/* ---- The home page: a caption and its picture, headings, handles, the form ---- */
+
+const home = pages[HOME].replace(/<script\b[\s\S]*?<\/script>/g, "");
+const words = (markup) => decode(markup.replace(/<[^>]*>/g, "")).trim();
+
+// The caption beside the roster quotes what the roster shows; the still is drawn from this screen.
+const quote = home.match(/See what you have in common\.<\/h3><p[^>]*>“([^”]+?)\.?”/)?.[1];
+check(quote && read("components/live-phone/MatchScreen.tsx").includes(`'${quote}'`), `${HOME}: the caption quotes "${quote}", which the app's roster does not show`);
+
+// Crews, Go Live and Regulars stand under a heading named as the menu names it, not under the rules.
+const menu = [...(home.match(/<nav aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? "").matchAll(/<a\b[\s\S]*?<\/a>/g)].map(([link]) => words(link));
+const headings = [...home.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map(([, level, inside]) => ({ level, text: words(inside) }));
+for (const title of ["Crews", "Go Live", "Regulars"]) {
+  const at = headings.findIndex(({ text }) => text === title);
+  const over = headings.slice(0, at).findLast(({ level }) => level === "2")?.text;
+  check(at > 0 && menu.includes(over), `${HOME}: the heading over ${title} is "${over}", not one of the menu's (${menu.join(", ")})`);
+}
+
+// Two Instagram pictures look the same: the handle beside each says which is which, and is in the link's name.
+for (const [path, html] of Object.entries(pages))
+  for (const [link, handle] of html.matchAll(/<a\b[^>]*href="https:\/\/www\.instagram\.com\/([^/"]+)\/"[\s\S]*?<\/a>/g))
+    check(words(link) === handle && attribute(link, "aria-label")?.includes(handle), `${path}: the Instagram link does not show ${handle}`);
+
+const form = home.match(/<form\b[\s\S]*?<\/form>/)?.[0] ?? "";
+check(/^<form\b[^>]*><p\b[^>]*>All three fields are required\.<\/p>/.test(form), `${HOME}: the form does not start by saying which fields are required`);
+check(count(form, /\srequired=""/g) === 3, `${HOME}: ${count(form, /\srequired=""/g)} fields are required, not three`);
+const bare = home.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? "";
+check(words(bare) === "This form needs JavaScript. Without it, write to contact@matrixsociallabs.com." && bare.includes('href="mailto:contact@matrixsociallabs.com"'), `${HOME}: without a script nothing says that the form needs one, with the address`);
+
 if (problems.length) {
   console.error(`${problems.length} breaks of DESIGN.md:\n${problems.map((p) => `- ${p}`).join("\n")}`);
   process.exit(1);
