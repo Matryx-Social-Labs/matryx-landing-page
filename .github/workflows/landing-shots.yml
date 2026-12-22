@@ -227,7 +227,7 @@ jobs:
       fail-fast: false
       matrix:
         # hosts-before is main, where the check is expected to fail.
-        part: [hosts-before, hosts, pictures, motion, older]
+        part: [hosts-before, hosts, sections, pictures, motion, older]
     name: prove (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -277,7 +277,7 @@ jobs:
         run: |
           case "$PART" in
             hosts-before) SITE=http://127.0.0.1:3000 PATHS="/" node shots/prove.mjs hosts ;;
-            hosts) PATHS="/ /design" node shots/prove.mjs hosts ;;
+            hosts) PATHS="/ /design /nothing-here" node shots/prove.mjs hosts ;;
             *) node shots/prove.mjs "$PART" ;;
           esac
 

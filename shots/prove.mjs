@@ -1,6 +1,6 @@
 // The proof for the design system's pull request. The built site is served on the
 // runner's own localhost, never on a public address. One part a call:
-//   node shots/prove.mjs hosts|pictures|motion|older
+//   node shots/prove.mjs hosts|sections|pictures|motion|older
 // SITE is the build to look at, BEFORE the one it is compared with (older), BOARD the board.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -68,6 +68,122 @@ if (part === "hosts") {
   }
 }
 
+const beside = async (name, width, left, right, one = "Board", two = "Build") => {
+  const sheet = await browser.newPage({ viewport: { width: width * 2 + 60, height: 400 } });
+  const img = (buffer) => `<img src="data:image/png;base64,${buffer.toString("base64")}">`;
+  await sheet.setContent(`<style>body{margin:0;padding:20px;display:grid;grid-template-columns:auto auto;gap:8px 20px;justify-content:start;align-items:start;background:#fff;font:16px sans-serif}img{display:block}</style><b>${one}</b><b>${two}</b>${img(left)}${img(right)}`);
+  await sheet.screenshot({ path: `${out}/beside-${name}-${width}.png`, fullPage: true });
+  await sheet.close();
+};
+// Words over the map: the lightest thing behind them, against their own colour.
+const wordsOverMap = async (path, width) => {
+  const map = await open(SITE + path, [width, 900], { reducedMotion: "reduce" });
+  const found = await map.evaluate(() => [...document.querySelectorAll("[data-map] :is(h1, p)")].map((el) => ({ words: el.textContent.slice(0, 24), colour: getComputedStyle(el).color, box: el.getBoundingClientRect().toJSON() })));
+  await map.addStyleTag({ content: "[data-map] :is(h1, p), [data-map] :is(h1, p) *, header * { color: transparent !important; text-decoration-color: transparent !important }" });
+  const picture = (await map.screenshot({ fullPage: true })).toString("base64");
+  const least = await map.evaluate(async ({ picture, found }) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${picture}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+    const pen = canvas.getContext("2d");
+    pen.drawImage(image, 0, 0);
+    const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    return found.map(({ words, colour, box }) => {
+      const { data } = pen.getImageData(Math.ceil(box.x) + 1, Math.ceil(box.y) + 1, Math.floor(box.width) - 3, Math.floor(box.height) - 3); // inside the edge, which falls between two pixels
+      let most = 0;
+      for (let i = 0; i < data.length; i += 4) most = Math.max(most, light([data[i], data[i + 1], data[i + 2]]));
+      return [words, (light(colour.match(/\d+/g).slice(0, 3).map(Number)) + 0.05) / (most + 0.05)];
+    });
+  }, { picture, found });
+  for (const [words, ratio] of least) check(ratio >= (words.startsWith("It only") ? 3 : 4.5), `${path}, words over the map at ${width}: "${words}" ${ratio.toFixed(1)}:1 on the lightest pixel behind them`);
+  await map.close();
+};
+
+if (part === "sections") {
+  // Home, section by section: the board on the left, the build on the right, the same width.
+  const SECTIONS = [
+    ["1-hero", [".hero"], ["[data-map]"]],
+    ["2-blendn", ["#blendn"], ["#blendn"]],
+    ["3-rules", [".rules"], ["#blendn + section"]],
+    ["4-company", ["#about"], ["#about", "#about + section"]],
+    ["5-organizers", ["#organizers"], ["#organizers"]],
+    ["6-where-we-are", ["section:has(.stand)"], ["#organizers + section"]],
+    ["7-team", ["#team"], ["#team"]],
+    ["8-answers", ["#faq"], ["#faq"]],
+    ["9-contact", ["#contact"], ["#contact"]],
+    ["10-footer", ["footer"], ["footer"]],
+  ];
+  const still = { reducedMotion: "reduce" };
+  await Promise.all(
+    WIDTHS.map(async (size) => {
+      const [width] = size;
+      const [board, home, before] = await Promise.all([open(`${BOARD}?hero=a`, size, still), open(`${SITE}/`, size, still), open(`${BEFORE}/`, size, still)]);
+      await Promise.all([walk(board), walk(home), walk(before)]);
+      const cut = async (page, selectors) => {
+        const clip = await page.evaluate((list) => {
+          const boxes = list.map((selector) => document.querySelector(selector).getBoundingClientRect());
+          const y = Math.min(...boxes.map((b) => b.top)) + scrollY;
+          return { x: 0, y, width: innerWidth, height: Math.max(...boxes.map((b) => b.bottom)) + scrollY - y };
+        }, selectors);
+        return [await page.screenshot({ fullPage: true, clip }), Math.round(clip.height)];
+      };
+      for (const [name, left, right] of SECTIONS) {
+        const [[one, tall], [two, high]] = await Promise.all([cut(board, left), cut(home, right)]);
+        console.log(`     ${name} at ${width}: board ${tall} px, build ${high} px high`);
+        await beside(name, width, one, two);
+      }
+      await home.screenshot({ path: `${out}/home-${width}.png`, fullPage: true });
+      await before.screenshot({ path: `${out}/today-${width}.png`, fullPage: true });
+      for (const w of width === 390 ? [390, 320] : [width]) {
+        await home.setViewportSize({ width: w, height: size[1] });
+        const over = await home.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        check(over <= 0, `home at ${w}: runs ${over} px past the side`);
+      }
+      const lost = await open(`${SITE}/nothing-here`, size, still);
+      await lost.screenshot({ path: `${out}/lost-${width}.png` });
+    }),
+  );
+  for (const width of [390, 768, 1024, 1120, 1280, 1440]) await wordsOverMap("/", width);
+  for (const [width, scale] of [[390, 3], [412, 1.75], [768, 2], [1440, 1], [1440, 2]]) {
+    const map = await open(`${SITE}/`, [width, 900], { ...still, deviceScaleFactor: scale, isMobile: width < 700 });
+    console.log(`     ${width} px at ${scale}x takes ${await map.locator("[data-map] img").evaluate((el) => `${el.currentSrc.split("/").pop()} drawn ${Math.round(el.getBoundingClientRect().width)} px wide`)}`);
+    await map.close();
+  }
+
+  // Every word on the page, the answers that are closed too.
+  const page = await open(`${SITE}/`, WIDTHS[2], still);
+  writeFileSync(`${out}/words.txt`, await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d) => (d.open = true));
+    return [document.title, document.querySelector('meta[name="description"]').content, ...[...document.querySelectorAll("img[alt], [role=img]")].map((el) => el.alt || el.ariaLabel).filter(Boolean), document.body.innerText].join("\n");
+  }));
+  const reply = await page.request.get(`${SITE}/nothing-here`);
+  check(reply.status() === 404 && (await reply.text()).includes("noindex"), `a link that leads nowhere answers ${reply.status()} and stays out of search`);
+
+  // Links on the page itself land on what they name.
+  const targets = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href")))]);
+  for (const target of targets) check((await page.locator(target).count()) === 1, `${target} is on the page once`);
+
+  // The answers with a keyboard: the first is open, Enter opens another and closes it again.
+  const answers = await open(`${SITE}/`, WIDTHS[0], still);
+  const states = () => answers.evaluate(() => [...document.querySelectorAll("#faq details")].map((d) => d.open));
+  check((await states()).join() === "true,false,false,false,false,false", "the first answer is open, the rest are closed");
+  await answers.locator("#faq summary").nth(1).focus();
+  await answers.screenshot({ path: `${out}/answer-focus-390.png` });
+  await answers.keyboard.press("Enter");
+  check((await states())[1], "Enter opens an answer");
+  await answers.keyboard.press("Enter");
+  check(!(await states())[1], "and closes it");
+  const small = await answers.evaluate(() => [...document.querySelectorAll("a, button, summary, input, textarea")].filter((el) => !el.closest("dialog, [inert], p") && el.getBoundingClientRect().width > 1 && el.getBoundingClientRect().height < 44).map((el) => `${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().height)}`));
+  check(small.length === 0, `things to press under 44 px high: ${small.join(", ") || "none"}`);
+  // Without a script the page is all there.
+  const plain = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+  const bare = await plain.newPage();
+  await bare.goto(`${SITE}/`, { waitUntil: "load" });
+  await bare.waitForTimeout(1500);
+  await bare.screenshot({ path: `${out}/no-script-1440.png` });
+}
+
 if (part === "pictures") {
   // The same part on the board and in the build, side by side.
   const PARTS = [
@@ -83,22 +199,13 @@ if (part === "pictures") {
       const [width] = size;
       const [board, build, home] = await Promise.all([open(BOARD, size, still), open(`${SITE}/design`, size, still), open(`${SITE}/`, size, still)]);
       const shots = [["hero", await board.screenshot(), await build.screenshot()]];
-      const before = await open(`${BEFORE}/`, size, still);
-      await before.waitForTimeout(1500);
-      shots.push(["home-first-screen", await before.screenshot(), await home.screenshot(), "Home before", "Home after"]);
       await Promise.all([walk(board), walk(build), walk(home)]);
       for (const [name, left, right] of PARTS) shots.push([name, await board.locator(left).first().screenshot(), await build.locator(right).first().screenshot()]);
       for (const [name, page] of [["design", build], ["home", home]]) {
         await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         await page.screenshot({ path: `${out}/${name}-${width}.png`, fullPage: true });
       }
-      for (const [name, left, right, one = "Board", two = "Build"] of shots) {
-        const sheet = await browser.newPage({ viewport: { width: width * 2 + 60, height: 400 } });
-        const img = (buffer) => `<img src="data:image/png;base64,${buffer.toString("base64")}">`;
-        await sheet.setContent(`<style>body{margin:0;padding:20px;display:grid;grid-template-columns:auto auto;gap:8px 20px;justify-content:start;background:#fff;font:16px sans-serif}img{display:block}</style><b>${one}</b><b>${two}</b>${img(left)}${img(right)}`);
-        await sheet.screenshot({ path: `${out}/beside-${name}-${width}.png`, fullPage: true });
-        await sheet.close();
-      }
+      for (const [name, ...pair] of shots) await beside(name, width, ...pair);
       // Nothing runs past the side of the screen, at this width and at 320.
       for (const [name, page] of [["design", build], ["home", home]]) {
         for (const w of width === 390 ? [390, 320] : [width]) {
@@ -117,30 +224,7 @@ if (part === "pictures") {
     await map.close();
   }
 
-  // Words over the map: the lightest thing behind them, against their own colour.
-  for (const width of [390, 768, 1024, 1120, 1280, 1440]) {
-    const map = await open(`${SITE}/design`, [width, 900], still);
-    const found = await map.evaluate(() => [...document.querySelectorAll("[data-map] :is(h1, p)")].map((el) => ({ words: el.textContent.slice(0, 24), colour: getComputedStyle(el).color, box: el.getBoundingClientRect().toJSON() })));
-    await map.addStyleTag({ content: "[data-map] :is(h1, p), [data-map] :is(h1, p) *, header * { color: transparent !important; text-decoration-color: transparent !important }" });
-    const picture = (await map.screenshot({ fullPage: true })).toString("base64");
-    const least = await map.evaluate(async ({ picture, found }) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${picture}`;
-      await image.decode();
-      const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
-      const pen = canvas.getContext("2d");
-      pen.drawImage(image, 0, 0);
-      const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-      return found.map(({ words, colour, box }) => {
-        const { data } = pen.getImageData(Math.ceil(box.x) + 1, Math.ceil(box.y) + 1, Math.floor(box.width) - 3, Math.floor(box.height) - 3); // inside the edge, which falls between two pixels
-        let most = 0;
-        for (let i = 0; i < data.length; i += 4) most = Math.max(most, light([data[i], data[i + 1], data[i + 2]]));
-        return [words, (light(colour.match(/\d+/g).slice(0, 3).map(Number)) + 0.05) / (most + 0.05)];
-      });
-    }, { picture, found });
-    for (const [words, ratio] of least) check(ratio >= (words.startsWith("It only") ? 3 : 4.5), `words over the map at ${width}: "${words}" ${ratio.toFixed(1)}:1 on the lightest pixel behind them`);
-    await map.close();
-  }
+  for (const width of [390, 1024, 1440]) await wordsOverMap("/design", width);
 
   // What a hand and a keyboard do to the parts.
   const page = await open(`${SITE}/design`, WIDTHS[2], still);
@@ -176,7 +260,7 @@ if (part === "motion") {
     await sheet.close();
   };
   for (const size of [WIDTHS[0], WIDTHS[2]]) {
-    const page = await open(`${SITE}/design`, size);
+    const page = await open(`${SITE}/`, size);
     const shown = size[0] === 390 ? 260 : 480;
     const frames = [];
     for (const at of [0, 250, 350, 450, 600, 1220]) {
@@ -212,7 +296,7 @@ if (part === "motion") {
     await strip(`windows-${size[0]}`, wall, shown);
 
     // Reduced motion: lit from the first frame, and the same picture a second later.
-    const calm = await open(`${SITE}/design`, size, { reducedMotion: "reduce" });
+    const calm = await open(`${SITE}/`, size, { reducedMotion: "reduce" });
     const first = await calm.screenshot();
     await calm.waitForTimeout(1300);
     const later = await calm.screenshot();
