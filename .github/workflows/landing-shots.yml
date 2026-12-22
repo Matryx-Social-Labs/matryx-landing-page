@@ -7,7 +7,7 @@ name: Landing shots
 # the home page's map still, and nothing else: only when the scene has changed. One
 # with [screens] in it draws the phone screens the page shows as pictures. One with
 # [prove] in it builds main and the branch in BRANCH and proves the branch on the
-# runner's own localhost.
+# runner's own localhost; [speed] does the Lighthouse half of that alone.
 on:
   push:
     branches: [landing-lane/shots]
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   shots:
-    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') && !contains(github.event.head_commit.message, '[prove') && !contains(github.event.head_commit.message, '[phone-map]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') && !contains(github.event.head_commit.message, '[prove') && !contains(github.event.head_commit.message, '[phone-map]') && !contains(github.event.head_commit.message, '[speed]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -262,7 +262,7 @@ jobs:
           retention-days: 7
 
   prove-lighthouse:
-    if: ${{ contains(github.event.head_commit.message, '[prove') }}
+    if: ${{ contains(github.event.head_commit.message, '[prove') || contains(github.event.head_commit.message, '[speed]') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
