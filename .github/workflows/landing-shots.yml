@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   shots:
-    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') && !contains(github.event.head_commit.message, '[prove') && !contains(github.event.head_commit.message, '[phone-map]') && !contains(github.event.head_commit.message, '[speed]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') && !contains(github.event.head_commit.message, '[prove') && !contains(github.event.head_commit.message, '[phone-map]') && !contains(github.event.head_commit.message, '[speed]') && !contains(github.event.head_commit.message, '[card]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -193,6 +193,34 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  card:
+    if: ${{ contains(github.event.head_commit.message, '[card]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: shots
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: feat/lit-windows
+          path: after
+      - name: Draw the share card
+        run: |
+          npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1
+          node shots/node_modules/playwright/cli.js install --with-deps --only-shell chromium
+          nohup python3 -m http.server 8124 --bind 127.0.0.1 --directory after > /dev/null 2>&1 &
+          curl -sS -o /dev/null --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8124/
+          node shots/share-card.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: card
+          path: out-card
+          if-no-files-found: error
+          retention-days: 7
+
   prove:
     if: ${{ contains(github.event.head_commit.message, '[prove') }}
     strategy:
@@ -272,6 +300,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: shots
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
           ref: main
           path: before
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -294,6 +326,10 @@ jobs:
           npm install --prefix tools --no-save --no-package-lock --ignore-scripts lighthouse@13.9.1 > tools.log 2>&1 & three=$!
           for job in $one $two $three; do wait $job || { tail -n 40 *.log; exit 1; }; done
           for port in 3000 3001; do curl -sS -o /dev/null -w "$port %{http_code}\n" --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:$port/; done
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 1 -subj /CN=127.0.0.1 2> /dev/null
+          nohup node shots/h2.mjs 3443 3000 > h2.log 2>&1 &
+          nohup node shots/h2.mjs 3444 3001 >> h2.log 2>&1 &
+          for port in 3443 3444; do curl -sSk -o /dev/null -w "$port %{http_code} over HTTP/%{http_version}\n" --retry 20 --retry-connrefused --retry-delay 1 https://127.0.0.1:$port/; done
 
       - name: Measure, one run after another, the two builds in turn
         # One at a time, so that no run shares the processor with another.
@@ -302,7 +338,7 @@ jobs:
           echo "image $ImageVersion, $(google-chrome --version), lighthouse $(tools/node_modules/.bin/lighthouse --version)"
           measure() {
             report="reports/$1-$3.json"
-            tools/node_modules/.bin/lighthouse "$2" --quiet --chrome-flags=--headless=new --output=json --output-path="$report"
+            tools/node_modules/.bin/lighthouse "$2" --quiet --chrome-flags="--headless=new --ignore-certificate-errors" --output=json --output-path="$report"
             jq -r --arg name "$1" --arg run "$3" '
               def score: .score * 100 | round;
               [$name, $run, (.categories.performance | score), (.audits["largest-contentful-paint"].numericValue | round),
@@ -312,9 +348,11 @@ jobs:
           }
           echo 'page run performance lcp_ms cls tbt_ms accessibility seo best_practices kib cpu_benchmark' | tr ' ' '\t'
           for run in 1 2 3; do
-            measure home-before http://127.0.0.1:3000/ $run
-            measure home-after http://127.0.0.1:3001/ $run
-            measure design http://127.0.0.1:3001/design $run
+            measure home-before https://127.0.0.1:3443/ $run
+            measure home-after https://127.0.0.1:3444/ $run
+            measure design https://127.0.0.1:3444/design $run
+            measure home-before-http1 http://127.0.0.1:3000/ $run
+            measure home-after-http1 http://127.0.0.1:3001/ $run
           done
           echo 'Median of three'
           jq -rRs '[split("\n")[] | select(. != "") | split("\t")] | group_by(.[0])[] | [.[0][0], "median"] + (transpose[2:] | map(map(tonumber) | sort | .[1])) | @tsv' reports/runs.tsv | tee reports/medians.tsv
