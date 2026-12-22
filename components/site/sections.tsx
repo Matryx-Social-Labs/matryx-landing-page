@@ -6,10 +6,10 @@ import { ContactForm } from "./forms";
 import { SectionHeader } from "./section-header";
 import { StatusWindows, WindowCard, WindowPair, type StatusGroup } from "./windows";
 
-const PILLARS: [string, string][] = [
-  ["Real world first", "Every product has to end with people in the same place, not more time on a screen."],
-  ["Mutual by design", "Pseudonymous until both people say yes, and every message checked as it is sent."],
-  ["Built for cities", "Made in Bengaluru, launching in India and Canada, for the way people actually go out."],
+const FACTS: [string, string][] = [
+  ["You have to be there", "An event’s room opens to you when you check in at the event. That’s how we keep the app about the evening."],
+  ["It takes two", "A private chat opens when a wave comes back or a request is accepted. Messages are checked automatically."],
+  ["Bengaluru first", "Made in Bengaluru, and starting here. Canada comes next."],
 ];
 
 export function AboutSection() {
@@ -17,27 +17,27 @@ export function AboutSection() {
     <section id="about" className="wrap py-section">
       <SectionHeader title="What is Matrix Social Labs?">
         <p>
-          Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find what’s
-          on, and then meet the people who are there. Our legal name is Matryx Social Labs Private Limited.
+          Matrix Social Labs is a company in Bengaluru, India. We build products that help people find what’s on, and then meet the people who are there.
+          Our legal name is Matryx Social Labs Private Limited.
         </p>
         <p>
-          <strong>Our mission is more real-world connection.</strong> Cities are full of events, and people still struggle to walk over and say hello.
-          We are launching in India and Canada. Right now that means one product, Blend’n, built end to end by a founding team of three.
+          <strong>Our mission is more real-world connection.</strong> Cities are full of events, and it’s still hard to walk over to somebody and say
+          hello. Right now we’re three founders with one product, Blend’n.
         </p>
+        <ul role="list" className="mt-2 grid gap-6 text-body">
+          {FACTS.map(([title, body]) => (
+            <li key={title}>
+              <h3 className="mb-1 text-h3 text-strong">{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ul>
       </SectionHeader>
-      <ul role="list" className="mt-12 grid gap-x-12 gap-y-6 md:grid-cols-3">
-        {PILLARS.map(([title, body]) => (
-          <li key={title} className="border-t border-rule pt-4">
-            <h3 className="text-h3">{title}</h3>
-            <p className="mt-1 text-quiet">{body}</p>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
 
-// One belief, in the brand's own words (the About section's first principle).
+// One belief, in the brand's own words. The page's headline is the rule; this is the reason for it.
 export function ManifestoSection() {
   return (
     <section className="wrap pb-section">

@@ -12,10 +12,10 @@ export default function Home() {
       <SiteNav />
       <main id="main" className="text-body text-pretty">
         <Hero />
-        <AboutSection />
-        <ManifestoSection />
         <Flagship />
         <RulesBand />
+        <AboutSection />
+        <ManifestoSection />
         <OrganizersSection />
         <WhereWeAre />
         <TeamSection />
