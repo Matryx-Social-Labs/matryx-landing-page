@@ -77,7 +77,7 @@ const wordsOnCover = async (cover) => {
     const card = el.closest(".lp-eventcard, .lp-feature-card");
     if (!getComputedStyle(card).backgroundImage.includes("terrace-sessions")) return [];
     const range = document.createRange(); // the words themselves, not the pill or the row they stand in
-    range.selectNodeContents([...el.childNodes].findLast((node) => node.nodeType === Node.TEXT_NODE));
+    range.selectNodeContents(el);
     return { screen: el.closest("[data-screen]").dataset.screen, words: el.textContent.trim(), colour: getComputedStyle(el).color, box: range.getBoundingClientRect().toJSON() };
   }), COVERED);
   if (!found.some(({ words }) => words.startsWith("Terrace Sessions"))) throw new Error("The event's title is not on its cover");
