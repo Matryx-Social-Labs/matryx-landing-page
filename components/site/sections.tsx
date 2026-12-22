@@ -1,6 +1,5 @@
 import Image from "next/image";
-import { Mail } from "lucide-react";
-import { LinkedInIcon } from "@/components/ui/SocialIcons";
+import { ArrowUpRight } from "lucide-react";
 import { PITCH_URL } from "@/lib/site";
 import { ContactForm } from "./forms";
 import { SectionHeader } from "./section-header";
@@ -153,6 +152,7 @@ export const founders = [
     email: "sagar.kishore@matrixsociallabs.com",
     linkedIn: "https://www.linkedin.com/in/sagarkishore/",
     image: "/sagar.jpeg",
+    crop: { width: 750, height: 1000, left: 147, top: 209, across: 455 },
   },
   {
     name: "Hemanth Ramesh",
@@ -161,6 +161,7 @@ export const founders = [
     email: "hemanth.ramesh@matrixsociallabs.com",
     linkedIn: "https://www.linkedin.com/in/hemanthr04/",
     image: "/hemanth.jpeg",
+    crop: { width: 861, height: 1000, left: 70, top: 0, across: 714 },
   },
   {
     name: "Likhith Gowda",
@@ -169,29 +170,48 @@ export const founders = [
     email: "likhith.gowda@matrixsociallabs.com",
     linkedIn: "https://www.linkedin.com/in/likhith-gowda-hc/",
     image: "/likhith.jpeg",
+    crop: { width: 1000, height: 836, left: 263, top: 134, across: 561 },
   },
 ];
+
+/** A 4 by 5 cut of the picture: `across` of its pixels from `left`, `top`, so that the three heads are one size at one height. */
+function Portrait({ name, image, crop: { width, height, left, top, across } }: Pick<(typeof founders)[number], "name" | "image" | "crop">) {
+  const drawn = width / across; // how many frames wide the whole picture is
+  return (
+    <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
+      <Image
+        src={image}
+        alt={name}
+        width={width}
+        height={height}
+        sizes={`(min-width: 80rem) ${Math.round(25 * drawn)}rem, (min-width: 40rem) ${Math.round(33 * drawn)}vw, ${Math.round(100 * drawn)}vw`}
+        className="absolute max-w-none"
+        style={{ width: `${100 * drawn}%`, left: `${(-100 * left) / across}%`, top: `${(-80 * top) / across}%` }}
+      />
+    </div>
+  );
+}
 
 export function TeamSection() {
   return (
     <section id="team" className="wrap scroll-mt-12 pb-section">
       <h2 className="text-balance text-h2">Built end to end by three founders.</h2>
       <ul role="list" className="mt-12 grid gap-y-8 sm:grid-cols-3">
-        {founders.map((f) => (
+        {founders.map((f, i) => (
           <li key={f.name}>
-            <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
-              <Image src={f.image} alt={f.name} fill sizes="(min-width: 80rem) 25rem, (min-width: 40rem) 33vw, 100vw" className="object-cover" />
-            </div>
+            <Portrait {...f} />
             <div className="pr-6">
-              <h3 className="mt-4 text-h3 [overflow-wrap:anywhere]">{f.name}</h3>
+              <h3 id={`founder-${i}`} className="mt-4 text-h3">
+                {f.name}
+              </h3>
               <p className="text-small font-bold">{f.title}</p>
               <p className="mt-2 text-quiet">{f.line}</p>
-              <div className="mt-3 flex gap-3">
-                <a href={f.linkedIn} aria-label={`${f.name} on LinkedIn`} className="link-icon">
-                  <LinkedInIcon className="h-4 w-4" />
+              <div className="flex flex-wrap gap-x-6 font-bold">
+                <a href={f.linkedIn} id={`linkedin-${i}`} aria-labelledby={`linkedin-${i} founder-${i}`} className="link-alone">
+                  LinkedIn <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                 </a>
-                <a href={`mailto:${f.email}`} aria-label={`Email ${f.name}`} className="link-icon">
-                  <Mail aria-hidden="true" className="h-4 w-4" />
+                <a href={`mailto:${f.email}`} id={`email-${i}`} aria-labelledby={`email-${i} founder-${i}`} className="link-alone">
+                  Email
                 </a>
               </div>
             </div>
