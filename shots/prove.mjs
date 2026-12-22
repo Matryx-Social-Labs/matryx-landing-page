@@ -271,6 +271,13 @@ if (part === "sections") {
     const credit = box(document.querySelector("[data-map] .wrap > p"));
     return [...document.querySelectorAll("[data-map] h1, [data-map] .wrap > div p, [data-map] .wrap > div a")].filter((el) => { const b = box(el); return b.left < credit.right && b.right > credit.left && b.top < credit.bottom && b.bottom > credit.top; }).map((el) => el.textContent.trim().slice(0, 40));
   });
+  // The footer's handles at twice the size on a phone: inside the page.
+  const large = await open(`${SITE}/`, WIDTHS[0], still);
+  await large.addStyleTag({ content: "html { font-size: 200% !important }" });
+  const pills = await large.evaluate(() => [...document.querySelectorAll('footer a[href*="instagram"]')].map((a) => a.getBoundingClientRect()).map((b) => [Math.round(b.left), Math.round(b.right), Math.round(b.height)]));
+  check(pills.every(([left, right, high]) => left >= 0 && right <= 390 && high >= 44), `the Instagram links at 390 with text at 200%: left, right, height ${pills.join(" | ")}`);
+  await large.locator("footer").screenshot({ path: `${out}/text-200-footer-390.png` });
+  await large.close();
   const past = (pg) => pg.evaluate(() => [document.documentElement.scrollWidth - document.documentElement.clientWidth, [...document.querySelectorAll("header *, main *, footer *")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1 && !el.closest("[aria-hidden=true], [data-map] picture, .window, dialog, #team") && el.checkVisibility()).slice(0, 5).map((el) => `${el.tagName.toLowerCase()} ${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().right)}`)]);
   for (const [name, size, css] of [
     ["text-200-1440", [1440, 900], "html { font-size: 200% !important }"],
