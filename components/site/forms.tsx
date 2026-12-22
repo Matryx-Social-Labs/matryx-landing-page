@@ -84,7 +84,7 @@ export function ContactFormView({ state, ref, onSubmit }: { state: FormState; re
         </p>
       </div>
       {/* Always in the page, so a screen reader is already listening when the words arrive. */}
-      <p role="status" className={`text-small font-bold sm:col-span-2 ${status === "error" ? "text-ember-deep" : ""} ${said ? "" : "-mt-6"}`}>
+      <p role="status" className={`scroll-mb-6 text-small font-bold sm:col-span-2 ${status === "error" ? "text-ember-deep" : ""} ${said ? "" : "-mt-6"}`}>
         {status === "sending" ? <span className="sr-only">Sending…</span> : said}
       </p>
     </form>
