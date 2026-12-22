@@ -96,6 +96,8 @@ export function RulesBand() {
             ))}
           </ol>
         </div>
+        {/* Not one of the five rules: a heading of their own, named as in the menu. */}
+        <h2 className="sr-only">Blend’n</h2>
         <ul role="list" className="mt-18 grid gap-x-12 gap-y-8 md:grid-cols-3">
           {FEATURES.map(({ title, status, body }) => (
             <li key={title}>
