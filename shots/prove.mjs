@@ -294,8 +294,52 @@ if (part === "sections") {
     const edge = await pg.evaluate(() => Math.min(...[...document.querySelectorAll("#blendn li h3")].map((el) => el.getBoundingClientRect().left)));
     check(edge >= 16, `${name}: the words under the windows start ${Math.round(edge)} px from the edge`);
     const on = await overlaps(pg);
-    check(!on.length, `${name}: the map's credit stands on ${on.join(" | ") || "nothing"}`);
+    check(!on.length, `${name}: the line on invented events stands on ${on.join(" | ") || "nothing"}`);
     await pg.screenshot({ path: `${out}/${name}.jpg`, fullPage: true, type: "jpeg", quality: 80 });
+    await pg.close();
+  }
+}
+
+if (part === "credit") {
+  // The map's credit: once on a page, in the footer, read without opening anything, at every width.
+  const NAMES = { OpenFreeMap: "https://openfreemap.org/", OpenMapTiles: "https://www.openmaptiles.org/", OpenStreetMap: "https://www.openstreetmap.org/copyright" };
+  for (const path of ["/", "/design", "/nothing-here"]) {
+    for (const width of [320, 390, 768, 1024, 1440, 2560]) {
+      const pg = await open(SITE + path, [width, 900], { reducedMotion: "reduce" });
+      await walk(pg);
+      const found = await pg.evaluate(() => {
+        const TEXT = "Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors";
+        const lines = [...document.querySelectorAll("footer p")].filter((p) => p.textContent.trim() === TEXT);
+        const elsewhere = [...document.querySelectorAll("p, a, li, span")].filter((el) => !el.closest("footer") && /OpenFreeMap|OpenMapTiles|OpenStreetMap/.test(el.textContent)).length;
+        const invented = [...document.querySelectorAll("[data-map] p")].find((p) => p.textContent.trim() === "The events on the map are invented.");
+        const [line] = lines;
+        if (!line) return { count: 0, elsewhere };
+        line.scrollIntoView({ block: "center", behavior: "instant" });
+        const light = (colour) => colour.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        let ground = line;
+        while (getComputedStyle(ground).backgroundColor === "rgba(0, 0, 0, 0)") ground = ground.parentElement;
+        const behind = light(getComputedStyle(ground).backgroundColor);
+        const box = line.getBoundingClientRect();
+        const one = (el) => {
+          const [{ x, y, width: w, height: h }] = el.getClientRects();
+          const top = document.elementFromPoint(x + w / 2, y + h / 2);
+          return { text: el.textContent, href: el.href, size: parseFloat(getComputedStyle(el).fontSize), ratio: (light(getComputedStyle(el).color) + 0.05) / (behind + 0.05), seen: el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (top === el || el.contains(top)) };
+        };
+        return { count: lines.length, elsewhere, folded: Boolean(line.closest("details, dialog, [inert], [aria-hidden=true]")), left: box.left, right: box.right, rows: Math.round(box.height / parseFloat(getComputedStyle(line).lineHeight)), line: one(line), links: [...line.querySelectorAll("a")].map(one), invented: invented ? { rows: Math.round(invented.getBoundingClientRect().height / parseFloat(getComputedStyle(invented).lineHeight)), left: Math.round(invented.getBoundingClientRect().left) } : null };
+      });
+      const parts = [found.line, ...(found.links ?? [])];
+      const least = (key) => Math.min(...parts.map((p) => p?.[key] ?? 0));
+      const linked = Object.entries(NAMES).every(([name, href]) => found.links?.some((a) => a.text === name && a.href === href));
+      check(found.count === 1 && !found.elsewhere && !found.folded && linked && parts.every((p) => p?.seen) && least("size") >= 11 && least("ratio") >= 4.5 && found.left >= 0 && found.right <= width, `${path} at ${width}: the credit ${found.count} time(s) in the footer, ${found.elsewhere} elsewhere, 3 names linked: ${linked}, in sight: ${parts.every((p) => p?.seen)}, ${least("size")} px, ${least("ratio").toFixed(1)}:1, ${found.rows} row(s)`);
+      if (path !== "/nothing-here") check(found.invented?.rows === 1, `${path} at ${width}: "The events on the map are invented." on ${found.invented?.rows} row(s), ${found.invented?.left} px from the left`);
+      await pg.close();
+    }
+  }
+  for (const [width, height] of WIDTHS) {
+    const pg = await open(`${SITE}/`, [width, height], { reducedMotion: "reduce", deviceScaleFactor: 2 });
+    await pg.screenshot({ path: `${out}/hero-${width}.png` });
+    await walk(pg);
+    await pg.locator("footer").screenshot({ path: `${out}/footer-${width}.png` });
     await pg.close();
   }
 }

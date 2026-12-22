@@ -233,7 +233,7 @@ jobs:
       fail-fast: false
       matrix:
         # hosts-before is main, where the check is expected to fail.
-        part: ${{ fromJSON(contains(github.event.head_commit.message, '[prove-sections]') && '["sections","sections-390","sections-768","sections-1440"]' || '["hosts-before","hosts","sections","sections-390","sections-768","sections-1440","pictures","motion","older"]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[prove-sections]') && '["sections","sections-390","sections-768","sections-1440"]' || '["hosts-before","hosts","sections","sections-390","sections-768","sections-1440","pictures","motion","older","credit"]') }}
     name: prove (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -286,6 +286,11 @@ jobs:
             hosts-before) SITE=http://127.0.0.1:3000 PATHS="/" node shots/prove.mjs hosts ;;
             hosts) PATHS="/ /design /nothing-here" node shots/prove.mjs hosts ;;
             sections-*) node shots/prove.mjs sections "${PART#sections-}" ;;
+            credit)
+              node shots/prove.mjs credit && status=0 || status=1
+              rsync -a --exclude node_modules after/ broken/
+              (cd broken && node ../shots/credit-breaks.mjs) 2>&1 | tee out-credit/breaks.txt
+              exit $((status | PIPESTATUS[0])) ;;
             *) node shots/prove.mjs "$PART" ;;
           esac
 
