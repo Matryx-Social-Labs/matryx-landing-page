@@ -65,9 +65,9 @@ lockup.
 
 **Generated 2026-09-21** and served by Next's file conventions: `app/icon.png`
 (512, paper rounded square), `app/apple-icon.png` (180), `app/favicon.ico`
-(16/32/48), `app/opengraph-image.png` + `app/twitter-image.png` (1200×630,
-lockup + tagline + pulse line). Source HTML for the renders is in the commit
-that added them; re-render rather than edit the PNGs.
+(16/32/48). Source HTML for the renders is in the commit that added them;
+re-render rather than edit the PNGs. The share card, `app/opengraph-image.jpg`
++ `app/twitter-image.jpg` (1200×630), is the first screen: see `DESIGN.md`.
 
 ### Still to export by hand
 
@@ -75,7 +75,6 @@ that added them; re-render rather than edit the PNGs.
 |---|---|---|
 | Favicon | 16, 32, 48 | `favicon.ico`, `icon.svg` |
 | Apple touch | 180 | `apple-touch-icon.png`, ink on paper, 20% padding |
-| OG / social | 1200×630 | lockup on paper, pulse line under it |
 | LinkedIn company | 400×400 | mark on paper |
 | Instagram | 320×320 | mark, ember on night |
 | App Store Connect team | 1024×1024 | mark on paper |
