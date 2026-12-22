@@ -132,7 +132,7 @@ if (part === "pictures") {
       pen.drawImage(image, 0, 0);
       const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
       return found.map(({ words, colour, box }) => {
-        const { data } = pen.getImageData(box.x, box.y, box.width, box.height);
+        const { data } = pen.getImageData(Math.ceil(box.x) + 1, Math.ceil(box.y) + 1, Math.floor(box.width) - 3, Math.floor(box.height) - 3); // inside the edge, which falls between two pixels
         let most = 0;
         for (let i = 0; i < data.length; i += 4) most = Math.max(most, light([data[i], data[i + 1], data[i + 2]]));
         return [words, (light(colour.match(/\d+/g).slice(0, 3).map(Number)) + 0.05) / (most + 0.05)];
