@@ -81,7 +81,7 @@ All in `components/site/`.
 | Window card, pair | `windows.tsx` | A claim in a lit window |
 | Status windows | `windows.tsx` | Lit when it works, half lit in testing, dark until it is next |
 | Phone frame | `phone-frame.tsx` | 9:19.5. It only ever holds a real Blend’n screen, never a mock-up, and its people and events are invented |
-| Field, form | `forms.tsx` | One line first says which fields are required. The label above, the error under the field and read with it. The field to correct takes focus |
+| Field, form | `forms.tsx` | One line first says which fields are required. The label above, the error under the field and read with it. The field to correct takes focus. Without a script a line with the address stands in the form’s place |
 | Answers | `faq.tsx` | Native `<details>` on ruled rows, the first one open, a plus that becomes a minus. The FAQPage markup is built from the same list |
 | Portraits | `sections.tsx` | Three in one frame, flush, 4 by 5. Each is cut so that the heads are one size at one height; a new picture needs its own `crop` |
 | Footer | `footer.tsx` | |
