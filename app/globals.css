@@ -37,7 +37,6 @@
   --color-strong: var(--strong);
   --color-quiet: var(--quiet);
   --color-rule: var(--rule);
-  --color-wash: var(--wash);
 
   /* The phone's body, and pages not rebuilt yet. */
   --color-night-surface: #272525;
