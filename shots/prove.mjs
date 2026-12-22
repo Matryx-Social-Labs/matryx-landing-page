@@ -194,13 +194,14 @@ if (part === "sections") {
   for (const [width, height] of [WIDTHS[2], WIDTHS[0]]) {
     await bare.setViewportSize({ width, height });
     await bare.locator("#contact").screenshot({ path: `${out}/no-script-contact-${width}.png` });
-    const line = bare.getByText("This form needs JavaScript. Without it, write to contact@matrixsociallabs.com.");
-    check(await line.isVisible(), `without a script at ${width}: the line stands in the form's place`);
+    // Playwright's own text search leaves out what is in a <noscript>.
+    const line = await bare.locator("#contact noscript p").evaluate((p) => p.checkVisibility() && p.innerText).catch(() => "nothing");
+    check(line === "This form needs JavaScript. Without it, write to contact@matrixsociallabs.com.", `without a script at ${width}: the line stands in the form's place`);
     check((await bare.locator("#contact").getByRole("link", { name: "contact@matrixsociallabs.com" }).count()) === 2, `without a script at ${width}: its address is a mail link`);
     const left = await bare.locator("#contact").locator("input, textarea, button").evaluateAll((all) => all.filter((el) => el.checkVisibility()).length);
     check(left === 0, `without a script at ${width}: ${left} fields and buttons are shown`);
   }
-  check((await page.getByText("This form needs JavaScript").count()) === 0 || !(await page.getByText("This form needs JavaScript").isVisible()), "with a script that line is not shown");
+  check(!(await page.locator("#contact noscript").evaluate((el) => el.checkVisibility())) && (await page.locator("#contact form").isVisible()), "with a script that line is not shown, and the form is");
   // Sent before the script is ready: the words must not end up in the address.
   const slow = await browser.newPage();
   await slow.route(/\.js(\?|$)/, (route) => route.abort());
