@@ -24,7 +24,7 @@ export function SiteFooter({ home = "" }: { home?: string }) {
     <footer className="bg-night pt-18 pb-8 text-body text-night-text">
       <div className="wrap">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div>
+          <div className="min-w-0">
             <Brand home={home} />
             <p className="mt-4 max-w-[22rem] text-quiet">A Bengaluru company building social discovery for the real world.</p>
             <ul role="list" className="mt-6 flex flex-wrap gap-3">
