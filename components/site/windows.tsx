@@ -39,7 +39,7 @@ export function Panes({ panes }: { panes: readonly [Pane, Pane, Pane] }) {
     <ol role="list" className="wall grid lg:grid-cols-[1.3fr_1fr_1fr]">
       {panes.map(({ screen, crop, title, body }, i) => (
         // The words come first in the source, so that the picture is read as part of its own step.
-        <li key={title} className="flex flex-col">
+        <li key={title} className="flex min-w-0 flex-col">
           <div className={`grid content-start gap-3 px-gutter pt-6 pb-12 lg:px-8 ${EDGE[i]}`}>
             <h3 className="text-balance text-h3">{title}</h3>
             <p className="max-w-[30rem] text-quiet">{body}</p>
