@@ -59,12 +59,12 @@ input,textarea{caret-color:var(--ember-deep)}
 .btn--main{background:var(--ember);color:var(--ink)}
 .btn--main:hover{background:var(--ember-lit)}
 .btn--main:focus-visible{outline-color:var(--ink)}
-.night .btn--main:focus-visible{outline-color:var(--on-night)}
+:is(.night,.menu nav) .btn--main:focus-visible{outline-color:var(--on-night)}
 .btn--line{border-color:var(--edge)}
 .btn--line:hover{background:var(--paper-2)}
 .night .btn--line{border-color:var(--night-edge)}
 .btn--small{min-height:2.75rem;padding:.5rem 1.125rem;font-size:var(--t-small)}
-.quiet{display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;font-weight:700}
+.quiet{overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;font-weight:700}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5)}
 .ico{flex:none}
 @media(max-width:39.99rem){.hero .acts{gap:var(--s3)}.hero .btn{flex:1 1 100%}}
@@ -141,7 +141,7 @@ input,textarea{caret-color:var(--ember-deep)}
 .field ::placeholder{color:var(--ink-2);opacity:1}
 .form__foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4) var(--s5);font-size:var(--t-small);color:var(--ink-2)}
 .form__foot span{flex:1 1 16rem}
-.form__said:empty{display:none}
+.form__said:empty{margin-top:calc(-1*var(--s5))}
 .form__said{font-weight:700}
 @media(min-width:40rem){.form{grid-template-columns:1fr 1fr}.field--wide,.form__foot,.form__said{grid-column:1/-1}}
 
@@ -227,7 +227,7 @@ h3{font-size:1.25rem;line-height:1.35;font-weight:700}
 @media(min-width:64rem){.two{grid-template-columns:var(--cols);gap:var(--s7) var(--s8)}.rows li{grid-template-columns:var(--cols);gap:var(--s5) var(--s8);align-items:baseline}}
 .about .rows{margin-top:var(--s7)}
 
-/* dusk: the belief, half in day and half in night; night takes the page as it is read */
+/* dusk: the belief, half in day and half in night; it holds while it is read, then night takes the page */
 .dusk{display:grid;min-height:min(78svh,44rem)}
 .dusk>div{grid-area:1/1;display:grid;align-items:center;padding-block:var(--s8)}
 .dusk__night{background:var(--night);color:var(--on-night);clip-path:inset(0 0 0 var(--cut))}
@@ -237,23 +237,25 @@ h3{font-size:1.25rem;line-height:1.35;font-weight:700}
 .app .lede{margin-top:var(--s5)}
 .steps{--w:18.5rem;margin-top:var(--s7);border-top:1px solid var(--night-rule)}
 .step{border-bottom:1px solid var(--night-rule);padding-block:var(--s5)}
-.step input{display:none}
-.step label{display:grid;gap:var(--s2)}
-.step label>b{font:600 1.75rem/1.2 var(--display);letter-spacing:-.01em}
-.step label>span{color:var(--on-night-2);max-width:32rem}
-.step label strong{color:var(--on-night)}
+.step input,.pick{display:none}
+.step__say{display:grid;gap:var(--s2)}
+.step h3{font:600 1.75rem/1.2 var(--display);letter-spacing:-.01em}
+.step__say p{color:var(--on-night-2);max-width:32rem}
+.step__say strong{color:var(--on-night)}
 .step .crop{height:19rem;margin-top:var(--s5);background:var(--night-2)}
 .get{display:grid;justify-items:start;gap:var(--s4);margin-top:var(--s6)}
 .app .cap{margin-top:var(--s5)}
 @media(min-width:64rem){
   .app__grid{position:relative;min-height:calc(18.5rem*2.17);padding-right:calc(18.5rem + var(--s9))}
+  .steps .pick{display:inline}
   .step input{display:block;position:absolute;opacity:0;width:1px;height:1px}
   .step{padding:0;position:static}
-  .step label{padding-block:var(--s5);cursor:pointer;position:relative}
-  .step label>b{color:var(--on-night-2);transition:color var(--calm)}
-  .step label:hover>b,.step input:checked+label>b{color:var(--on-night)}
-  .step input:checked+label::before{content:"";position:absolute;inset:-1px 0 auto;height:3px;background:var(--ember)}
-  .step input:focus-visible+label{outline:3px solid var(--on-night);outline-offset:-3px}
+  .step__say{padding-block:var(--s5);position:relative}
+  .step label::after{content:"";position:absolute;inset:0;cursor:pointer}
+  .step h3{color:var(--on-night-2);transition:color var(--calm)}
+  .step__say:hover h3,.step input:checked+.step__say h3{color:var(--on-night)}
+  .step input:checked+.step__say::before{content:"";position:absolute;inset:-1px 0 auto;border-top:3px solid var(--ember)}
+  .step input:focus-visible+.step__say{outline:3px solid var(--on-night);outline-offset:-3px}
   .step .crop{position:absolute;right:0;top:0;height:auto;margin:0;background:none;overflow:visible;visibility:hidden;opacity:0;transition:opacity var(--calm),visibility var(--calm)}
   .step input:checked~.crop{visibility:visible;opacity:1}
 }
@@ -261,7 +263,7 @@ h3{font-size:1.25rem;line-height:1.35;font-weight:700}
 /* rules */
 .night .rows h3{font-weight:500}
 .more{display:grid;gap:var(--s6);margin-top:var(--s8)}
-.more li{display:grid;gap:var(--s2);align-content:start}
+.more li{display:grid;gap:var(--s2);align-content:start;padding-top:var(--s5);border-top:1px solid var(--night-rule)}
 .more h3{font:600 1.75rem/1.2 var(--display)}
 .more p{color:var(--on-night-2)}
 .more .status{color:var(--ember-lit);font-weight:700}
@@ -314,7 +316,7 @@ h3{font-size:1.25rem;line-height:1.35;font-weight:700}
   @keyframes beat{from{stroke-dashoffset:1}}
   @media(min-width:64rem){.hero__night{animation:settle var(--slow) var(--ease) both}.hero__stage .phone{animation-name:drop}@keyframes settle{from{clip-path:inset(0 0 0 63%)}}@keyframes drop{from{transform:translateY(-1.75rem)}}}
   @supports(animation-timeline:view()){
-    .dusk__night{animation:nightfall linear both;animation-timeline:view();animation-range:cover 30% cover 58%}
+    .dusk__night{animation:nightfall linear both;animation-timeline:view();animation-range:cover 56% cover 84%}
     @keyframes nightfall{from{clip-path:inset(0 0 0 56%)}to{clip-path:inset(0)}}
   }
 }
@@ -350,10 +352,10 @@ h3{font-size:1.25rem;line-height:1.35;font-weight:700}
 <section class="sec night app" id="blendn"><div class="wrap">
   <div class="app__grid">
     <h2>Talk to the room you walked&nbsp;into.</h2><p class="lede">Blend'n is our app. It shows you what's on in your city, and who else is at the event once you check in. Walking up to a stranger is the hard part, so you can wave first.</p>
-    <fieldset class="steps"><legend class="vh">Three steps. Choose one to see its screen.</legend><ol role="list">
-    <li class="step"><input type="radio" name="step" id="s0" checked><label for="s0"><b>Check in. You get a nickname.</b><span>Check in at the event and its room opens to you. The room knows you as <strong>Cosmic Panda</strong> until you choose to show more.</span></label><div class="crop crop--end"><div class="phone" role="img" aria-label="Checked in to an invented event, under the nickname Cosmic Panda."><div class="scr scr--in"><div class="pass"><small>Terrace Sessions: Live Jazz</small><strong>You're in.</strong><span class="who"><b class="disc disc--s" style="--h:#3e5c76,#4a7391">CP</b>You · Cosmic Panda</span></div></div></div></div></li>
-    <li class="step"><input type="radio" name="step" id="s1"><label for="s1"><b>See what you have in common.</b><span>“1 shared · Jazz.” People in the room see the interests you share. Your name stays off the card until you choose to show it.</span></label><div class="crop crop--start"><div class="phone" role="img" aria-label="The people in an event room, each under a nickname, with the interests you share. The people are invented."><div class="scr scr--room"><strong>Everyone here</strong><div class="faces"><span class="face"><b class="disc " style="--h:#7a4a55,#9a5a68">VH</b><b>Velvet Heron</b><small>1 shared · Jazz</small></span><span class="face"><b class="disc " style="--h:#2f6b5e,#3a7d6b">SO</b><b>Silent Otter</b><small>Here 40 min</small></span><span class="face"><b class="disc " style="--h:#7a5a2f,#8a6a35">AF</b><b>Amber Fox</b><small>1 shared · Vinyl</small></span><span class="face"><b class="disc " style="--h:#5b4b8a,#775ca3">LO</b><b>Lunar Owl</b><small>Here 1 hr</small></span></div></div></div></div></li>
-    <li class="step"><input type="radio" name="step" id="s2"><label for="s2"><b>You both wave, then talk.</b><span>When a wave comes back, a private chat opens for the two of you. You keep your nicknames until you both tap Swap names.</span></label><div class="crop crop--mid"><div class="phone" role="img" aria-label="Two people who have just waved at each other in Blend'n, still under nicknames. The people are invented."><div class="scr scr--wave"><div class="pair"><b class="disc disc--l" style="--h:#3e5c76,#4a7391">CP</b><b class="disc disc--l" style="--h:#7a4a55,#9a5a68">VH</b></div><strong>You both waved</strong><small>1 shared · Jazz</small><em>Say hi</em></div></div></div></li>
+    <fieldset class="steps"><legend class="vh">Three steps.<span class="pick"> Choose one to see its screen.</span></legend><ol role="list">
+    <li class="step"><input type="radio" name="step" id="s0" aria-describedby="s0p" checked><div class="step__say"><h3><label for="s0">Check in. You get a nickname.</label></h3><p id="s0p">Check in at the event and its room opens to you. The room knows you as <strong>Cosmic Panda</strong> until you choose to show more.</p></div><div class="crop crop--end"><div class="phone" role="img" aria-label="Checked in to an invented event, under the nickname Cosmic Panda."><div class="scr scr--in"><div class="pass"><small>Terrace Sessions: Live Jazz</small><strong>You're in.</strong><span class="who"><b class="disc disc--s" style="--h:#3e5c76,#4a7391">CP</b>You · Cosmic Panda</span></div></div></div></div></li>
+    <li class="step"><input type="radio" name="step" id="s1" aria-describedby="s1p"><div class="step__say"><h3><label for="s1">See what you have in common.</label></h3><p id="s1p">“1 shared · Jazz.” People in the room see the interests you share. Your name stays off the card until you choose to show it.</p></div><div class="crop crop--start"><div class="phone" role="img" aria-label="The people in an event room, each under a nickname, with the interests you share. The people are invented."><div class="scr scr--room"><strong>Everyone here</strong><div class="faces"><span class="face"><b class="disc " style="--h:#7a4a55,#9a5a68">VH</b><b>Velvet Heron</b><small>1 shared · Jazz</small></span><span class="face"><b class="disc " style="--h:#2f6b5e,#3a7d6b">SO</b><b>Silent Otter</b><small>Here 40 min</small></span><span class="face"><b class="disc " style="--h:#7a5a2f,#8a6a35">AF</b><b>Amber Fox</b><small>1 shared · Vinyl</small></span><span class="face"><b class="disc " style="--h:#5b4b8a,#775ca3">LO</b><b>Lunar Owl</b><small>Here 1 hr</small></span></div></div></div></div></li>
+    <li class="step"><input type="radio" name="step" id="s2" aria-describedby="s2p"><div class="step__say"><h3><label for="s2">You both wave, then talk.</label></h3><p id="s2p">When a wave comes back, a private chat opens for the two of you. You keep your nicknames until you both tap Swap names.</p></div><div class="crop crop--mid"><div class="phone" role="img" aria-label="Two people who have just waved at each other in Blend'n, still under nicknames. The people are invented."><div class="scr scr--wave"><div class="pair"><b class="disc disc--l" style="--h:#3e5c76,#4a7391">CP</b><b class="disc disc--l" style="--h:#7a4a55,#9a5a68">VH</b></div><strong>You both waved</strong><small>1 shared · Jazz</small><em>Say hi</em></div></div></div></li>
     </ol></fieldset>
     <p class="cap">A preview of the app. The events and people are invented.</p><div class="get"><p class="status">In beta on iPhone, Bengaluru first. Android is coming.</p><a class="btn btn--main" href="https://www.blendn.app">Get Blend'n at blendn.app <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </div>
@@ -400,6 +402,9 @@ h3{font-size:1.25rem;line-height:1.35;font-weight:700}
 <script>
 if(new URLSearchParams(location.search).get("hero")==="long"){const w={"line":"Matryx Social Labs Private Limited · Bengaluru, Karnataka, India","h":"We make Blend'n, an app for meeting people <span class=\"last\">at events.</span>","p":"Check in at an event and its room opens. You can talk to the other people there under a nickname. It's in beta on iPhone, Bengaluru first."};for(const[k,v]of Object.entries(w))document.querySelectorAll("[data-"+k+"]").forEach(e=>e.innerHTML=v)}
 document.querySelector("[data-form]").addEventListener("submit",e=>{e.preventDefault();e.target.querySelector("[role=status]").textContent="This is a design board, so nothing was sent."});
+const menu=document.querySelector(".menu"),shut=()=>{menu.open=false};
+document.addEventListener("focusin",e=>{if(!menu.contains(e.target))shut()});
+menu.addEventListener("click",e=>{if(e.target.closest("a"))shut()});
 (()=>{const[kind,at]=(new URLSearchParams(location.search).get("still")||"").split(":");if(!kind)return;
 if(kind==="reduced")document.documentElement.classList.add("reduced");
 const hold=()=>document.getAnimations().filter(a=>a.timeline===document.timeline).forEach(a=>{if(kind==="hero"){a.pause();a.currentTime=+at}else a.finish()});

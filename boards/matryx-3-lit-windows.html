@@ -58,12 +58,12 @@ input,textarea{caret-color:var(--ember-deep)}
 .btn--main{background:var(--ember);color:var(--ink)}
 .btn--main:hover{background:var(--ember-lit)}
 .btn--main:focus-visible{outline-color:var(--ink)}
-.night .btn--main:focus-visible{outline-color:var(--on-night)}
+:is(.night,.menu nav) .btn--main:focus-visible{outline-color:var(--on-night)}
 .btn--line{border-color:var(--edge)}
 .btn--line:hover{background:var(--paper-2)}
 .night .btn--line{border-color:var(--night-edge)}
 .btn--small{min-height:2.75rem;padding:.5rem 1.125rem;font-size:var(--t-small)}
-.quiet{display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;font-weight:700}
+.quiet{overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;font-weight:700}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5)}
 .ico{flex:none}
 @media(max-width:39.99rem){.hero .acts{gap:var(--s3)}.hero .btn{flex:1 1 100%}}
@@ -140,7 +140,7 @@ input,textarea{caret-color:var(--ember-deep)}
 .field ::placeholder{color:var(--ink-2);opacity:1}
 .form__foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4) var(--s5);font-size:var(--t-small);color:var(--ink-2)}
 .form__foot span{flex:1 1 16rem}
-.form__said:empty{display:none}
+.form__said:empty{margin-top:calc(-1*var(--s5))}
 .form__said{font-weight:700}
 @media(min-width:40rem){.form{grid-template-columns:1fr 1fr}.field--wide,.form__foot,.form__said{grid-column:1/-1}}
 
@@ -198,7 +198,7 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 }
 
 /* three windows on one wall. The picture lights up; the words under it are always lit. */
-.app{padding-bottom:0}
+.app{padding-bottom:1px}
 .app .lede{margin-top:var(--s5)}
 .panes{display:grid;margin-top:var(--s8)}
 .pane .crop{--w:17rem;height:25rem;background:var(--on)}
@@ -227,11 +227,11 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 .facts p{color:var(--ink-2);max-width:38rem}
 .say{max-width:17em;margin-top:var(--s9);font-weight:700;font-size:clamp(2.25rem,1.2rem + 4.2vw,4.75rem);line-height:1.05;letter-spacing:-.04em;text-wrap:balance}
 
-/* organizers: two windows, one lit */
+/* organizers: two windows, both lit */
 .org__acts{margin-top:var(--s5)}
 .duo{display:grid;margin-top:var(--s8)}
 .duo li{display:grid;align-content:end;gap:var(--s3);min-height:20rem;padding:var(--s6) var(--s5);background:var(--w2);color:var(--ink)}
-.duo li+li{background:var(--night);color:var(--on-night)}
+.duo li+li{background:var(--w1)}
 .duo h3{font-size:clamp(1.75rem,1.2rem + 1.7vw,2.75rem);line-height:1.05;letter-spacing:-.035em}
 .duo p{max-width:32rem}
 .does{margin-top:var(--s6)}
@@ -241,15 +241,15 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 @media(min-width:64rem){.duo{grid-template-columns:1.3fr 1fr}.duo li{min-height:26rem;padding:var(--s7)}.does,.ends{display:grid;grid-template-columns:var(--cols);column-gap:var(--s7)}.ends strong{grid-column:1/-1}}
 
 /* where we are: one window for each thing, lit when it works */
-.stand{display:grid;gap:var(--s6);margin-top:var(--s7)}
+.stand{display:grid;gap:var(--s6) var(--s2);margin-top:var(--s7)}
 .stand h3{margin-bottom:var(--s4)}
 .stand ul{display:grid;gap:var(--s4) var(--s2);grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,45%),1fr))}
 .stand li{font-size:var(--t-small);line-height:1.4}
-.stand li::before{content:"";display:block;height:3.5rem;margin-bottom:var(--s2);background:var(--night)}
+.stand li::before{content:"";display:block;height:clamp(3.5rem,6vw,5.5rem);margin-bottom:var(--s2);background:var(--night)}
 .built li::before{background:var(--w2)}
 .now li::before{background:linear-gradient(90deg,var(--w2) 50%,var(--night) 50%)}
 .end{margin-top:var(--s6);font-weight:700}
-@media(min-width:64rem){.stand{grid-template-columns:3fr 1fr;gap:var(--s6) var(--s2)}.built{grid-row:span 2}.built{display:grid;grid-template-rows:auto 1fr}.built ul{grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr}.built li{display:grid;grid-template-rows:1fr 2.8em}.built li::before{height:auto}.stand>:not(.built) ul{grid-template-columns:1fr}}
+@media(min-width:40rem){.stand,.built ul{grid-template-columns:repeat(4,1fr)}.built{grid-column:1/-1}.now ul{grid-template-columns:1fr}.now+div{grid-column:span 3}.now+div ul{grid-template-columns:repeat(3,1fr)}}
 
 /* founders: one frame, three people */
 .team h2{margin-bottom:var(--s7)}
@@ -349,6 +349,9 @@ h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.015em}
 <script>
 if(new URLSearchParams(location.search).get("hero")==="long"){const w={"line":"Matryx Social Labs Private Limited · Bengaluru, Karnataka, India","h":"We make Blend'n, an app for meeting people <span class=\"last\">at events.</span>","p":"Check in at an event and its room opens. You can talk to the other people there under a nickname. It's in beta on iPhone, Bengaluru first."};for(const[k,v]of Object.entries(w))document.querySelectorAll("[data-"+k+"]").forEach(e=>e.innerHTML=v)}
 document.querySelector("[data-form]").addEventListener("submit",e=>{e.preventDefault();e.target.querySelector("[role=status]").textContent="This is a design board, so nothing was sent."});
+const menu=document.querySelector(".menu"),shut=()=>{menu.open=false};
+document.addEventListener("focusin",e=>{if(!menu.contains(e.target))shut()});
+menu.addEventListener("click",e=>{if(e.target.closest("a"))shut()});
 (()=>{const[kind,at]=(new URLSearchParams(location.search).get("still")||"").split(":");if(!kind)return;
 if(kind==="reduced")document.documentElement.classList.add("reduced");
 const hold=()=>document.getAnimations().filter(a=>a.timeline===document.timeline).forEach(a=>{if(kind==="hero"){a.pause();a.currentTime=+at}else a.finish()});
