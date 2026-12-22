@@ -4,7 +4,8 @@ name: Landing shots
 # and the HTML in boards/, and uploads PNGs. No secrets, no deploy.
 # A push takes the shots. A push whose last commit message has [lighthouse] in it
 # measures instead (git commit --allow-empty is enough). One with [map] in it draws
-# the home page's map still, and nothing else: only when the scene has changed.
+# the home page's map still, and nothing else: only when the scene has changed. One
+# with [screens] in it draws the phone screens the page shows as pictures.
 on:
   push:
     branches: [landing-lane/shots]
@@ -15,7 +16,7 @@ permissions:
 
 jobs:
   shots:
-    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -129,5 +130,36 @@ jobs:
         with:
           name: map
           path: out-map
+          if-no-files-found: error
+          retention-days: 7
+
+  screens:
+    if: ${{ contains(github.event.head_commit.message, '[screens]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            shots
+            components/live-phone
+            public/live-phone
+
+      - name: Install the site's own packages, Playwright and esbuild
+        run: |
+          npm ci --ignore-scripts
+          npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 esbuild@0.28.2
+          node shots/node_modules/playwright/cli.js install --with-deps --only-shell chromium
+
+      - name: Draw the screens
+        timeout-minutes: 8
+        run: node shots/screen-stills.mjs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: screens
+          path: out-screens
           if-no-files-found: error
           retention-days: 7
