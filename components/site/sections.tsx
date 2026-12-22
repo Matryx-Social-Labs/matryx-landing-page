@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { PITCH_URL } from "@/lib/site";
 import { ContactForm } from "./forms";
 import { SectionHeader } from "./section-header";
 import { StatusWindows, WindowCard, WindowPair, type StatusGroup } from "./windows";
@@ -225,28 +224,15 @@ export function TeamSection() {
 export function ContactSection() {
   return (
     <section id="contact" className="bg-paper-2 py-section">
-      <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="wrap two-cols">
         <div>
-          <h2 className="text-balance text-h2">Let’s build what’s next.</h2>
-          <p className="mt-6 max-w-[38rem] text-lede text-quiet">If you run events, own a venue, want to partner, or write about how people meet — we’d like to talk.</p>
-          <dl className="mt-6 grid gap-3">
-            <div>
-              <dt className="text-small font-bold">Organizers &amp; venues</dt>
-              <dd>
-                <a href="mailto:contact@matrixsociallabs.com" className="link-alone text-quiet">
-                  contact@matrixsociallabs.com
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-small font-bold">Investors</dt>
-              <dd>
-                <a href={PITCH_URL} className="link-alone text-quiet">
-                  pitch.matrixsociallabs.com
-                </a>
-              </dd>
-            </div>
-          </dl>
+          <h2 className="text-balance text-h2">Talk to us.</h2>
+          <p className="mt-6 mb-4 max-w-[38rem] text-lede text-quiet">
+            If you run events, own a venue, want to partner, or write about how people meet, we’d like to hear from you.
+          </p>
+          <a href="mailto:contact@matrixsociallabs.com" className="link-alone font-bold">
+            contact@matrixsociallabs.com
+          </a>
         </div>
         <ContactForm />
       </div>
