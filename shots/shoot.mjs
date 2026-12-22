@@ -1,0 +1,148 @@
+// Shoots every URL in shots/urls.txt and every boards/*.html at three widths: the
+// full page, and one PNG per top-level section. Run by landing-shots.yml.
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const WIDTHS = [
+  { width: 390, height: 844, dpr: 2 },
+  { width: 768, height: 1024, dpr: 1 },
+  { width: 1440, height: 900, dpr: 1 },
+];
+const BOARDS = "http://127.0.0.1:8123/";
+const NOT_FOUND = "/no-such-page"; // the one path that should answer 404
+const WORKERS = 6;
+const SETTLE_MS = 700;
+const MAX_PX = 16000; // Chromium repeats the picture past 16384 px, so taller shots are cut in parts
+const HIDE_CURSOR = '[style*="position: fixed"][style*="pointer-events: none"]{display:none!important}'; // the organizers site draws its own
+const HIDE_FIXED = "[data-shot-fixed]{display:none!important}"; // or the fixed header covers the top of every section
+
+const safe = (text) => text.replace(/[^\w.-]+/g, "_").slice(0, 80);
+
+// Runs in the page.
+async function scrollThrough() {
+  for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.7) {
+    scrollTo({ top: y, behavior: "instant" });
+    await new Promise((done) => setTimeout(done, 200));
+  }
+  await document.fonts.ready;
+  const images = [...document.images].filter((img) => img.getClientRects().length);
+  const decoded = Promise.all(images.map((img) => img.decode().catch(() => {})));
+  await Promise.race([decoded, new Promise((done) => setTimeout(done, 10_000))]);
+  scrollTo({ top: 0, behavior: "instant" });
+  const fonts = [...document.fonts];
+  return {
+    blankImages: images.filter((img) => !img.naturalWidth).map((img) => img.currentSrc || img.src),
+    fontsLoaded: fonts.filter((font) => font.status === "loaded").length,
+    fontsFailed: fonts.filter((font) => font.status === "error").map((font) => font.family),
+  };
+}
+
+// Runs in the page. A section is an outermost section, article, header or footer.
+// A page whose <main> holds fewer than two of them is a document: <main> is one section.
+function markSections() {
+  const parts = "section, article, header, footer";
+  const main = document.querySelector("main");
+  const outer = [...document.querySelectorAll(parts)].filter((el) => !el.parentElement.closest(parts));
+  const isDocument = main && outer.filter((el) => main.contains(el)).length < 2;
+  const picked = isDocument ? [main, ...outer.filter((el) => !main.contains(el))] : outer;
+  for (const el of picked.length ? picked : [document.body]) el.dataset.shot = "";
+  for (const el of document.querySelectorAll("body *")) {
+    if (getComputedStyle(el).position === "fixed") el.dataset.shotFixed = "";
+  }
+  return { x: 0, y: 0, width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight };
+}
+
+// Runs in the page.
+async function bringIntoView(el, settleMs) {
+  el.scrollIntoView({ block: el.offsetHeight > innerHeight ? "start" : "center", behavior: "instant" });
+  await new Promise((done) => setTimeout(done, settleMs));
+  const box = el.getBoundingClientRect();
+  return {
+    rect: { x: Math.floor(box.x + scrollX), y: Math.floor(box.y + scrollY), width: Math.ceil(box.width), height: Math.ceil(box.height) },
+    isFixed: "shotFixed" in el.dataset,
+    name: el.id || el.tagName.toLowerCase(),
+  };
+}
+
+async function shoot(page, file, rect, { style, scale, dpr = 1 }) {
+  const step = Math.floor(MAX_PX / dpr);
+  const rows = [];
+  for (let top = 0; top < rect.height; top += step) {
+    const clip = { ...rect, y: rect.y + top, height: Math.min(step, rect.height - top) };
+    const path = rect.height > step ? `${file}.part${top / step + 1}.png` : `${file}.png`;
+    await page.screenshot({ path: `out/${path}`, fullPage: true, clip, style, scale });
+    rows.push([path, `${clip.width}x${clip.height}`]);
+  }
+  return rows;
+}
+
+async function shootPage(browser, url, { width, height, dpr }) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, reducedMotion: "no-preference" });
+  try {
+    // Read only: no form post, beacon or page-view count leaves the runner.
+    let blocked = 0;
+    await context.route("**/*", (route) => (route.request().method() === "GET" ? route.continue() : (blocked++, route.abort())));
+    const page = await context.newPage();
+    const status = (await page.goto(url, { timeout: 45_000 })).status();
+    if (status >= 400 && !url.endsWith(NOT_FOUND)) throw new Error(`HTTP ${status}`);
+    const seen = await page.evaluate(scrollThrough);
+    const fullRect = await page.evaluate(markSections);
+    await page.waitForTimeout(SETTLE_MS);
+
+    const { host, pathname } = new URL(url);
+    const site = url.startsWith(BOARDS) ? "boards" : host;
+    const dir = `${site}/${safe(decodeURIComponent(pathname).replace(/^\/|\/$|\.html$/g, "")) || "home"}`;
+    await mkdir(`out/${dir}`, { recursive: true });
+    const shots = await shoot(page, `${dir}/${width}-full`, fullRect, { style: HIDE_CURSOR, scale: "css" });
+
+    const sections = page.locator("[data-shot]");
+    for (let i = 0; i < (await sections.count()); i++) {
+      const { rect, isFixed, name } = await sections.nth(i).evaluate(bringIntoView, SETTLE_MS);
+      if (!rect.width || !rect.height) continue;
+      const style = isFixed ? HIDE_CURSOR : HIDE_CURSOR + HIDE_FIXED;
+      const file = `${dir}/${width}-${String(i + 1).padStart(2, "0")}-${safe(name)}`;
+      shots.push(...(await shoot(page, file, rect, { style, scale: "device", dpr })));
+    }
+    const notes = [
+      `fonts ${seen.fontsLoaded}`,
+      `blocked ${blocked}`,
+      ...seen.fontsFailed.map((family) => `FONT FAILED ${family}`),
+      ...seen.blankImages.map((src) => `BLANK IMAGE ${src.slice(0, 120)}`),
+    ].join("; ");
+    return shots.map(([file, size]) => [file, url, width, size, status, notes].join("\t"));
+  } finally {
+    await context.close();
+  }
+}
+
+const listed = (await readFile("shots/urls.txt", "utf8")).split("\n").map((line) => line.trim());
+const boards = (await readdir("boards")).filter((name) => name.endsWith(".html")).sort();
+const urls = [...listed.filter((line) => line && !line.startsWith("#")), ...boards.map((name) => BOARDS + encodeURIComponent(name))];
+if (!urls.length) throw new Error("Nothing to shoot: shots/urls.txt has no URL and boards/ has no .html");
+
+const queue = urls.flatMap((url) => WIDTHS.map((size) => ({ url, size })));
+const total = queue.length;
+const rows = [];
+const failures = [];
+const browser = await chromium.launch();
+await mkdir("out", { recursive: true });
+
+async function worker() {
+  for (let job = queue.shift(); job; job = queue.shift()) {
+    try {
+      rows.push(...(await shootPage(browser, job.url, job.size)));
+    } catch (error) {
+      failures.push([job.url, job.size.width, String(error.message).split("\n")[0]].join("\t"));
+    }
+  }
+}
+await Promise.all(Array.from({ length: WORKERS }, worker));
+await browser.close();
+
+await writeFile("out/index.tsv", ["file\tpage\twidth\tcss size\thttp\tnotes", ...rows.sort()].join("\n") + "\n");
+await writeFile("out/failures.tsv", failures.join("\n"));
+console.log(`${total} page loads, ${rows.length} files, ${failures.length} failed`);
+if (failures.length) {
+  console.error(failures.join("\n"));
+  process.exit(1);
+}
