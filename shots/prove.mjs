@@ -185,19 +185,52 @@ if (part === "sections") {
   check(!(await states())[1], "and closes it");
   const small = await answers.evaluate(() => [...document.querySelectorAll("a, button, summary, input, textarea")].filter((el) => !el.closest("dialog, [inert], [aria-hidden=true], p") && el.getBoundingClientRect().width > 1 && el.getBoundingClientRect().height < 44).map((el) => `${el.textContent.trim().slice(0, 30)} ${Math.round(el.getBoundingClientRect().height)}`));
   check(small.length === 0, `things to press under 44 px high: ${small.join(", ") || "none"}`);
-  // Without a script the page is all there.
+  // Without a script the page is all there, but for the form: in its place, a line with the address.
   const plain = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
   const bare = await plain.newPage();
   await bare.goto(`${SITE}/`, { waitUntil: "load" });
   await bare.waitForTimeout(1500);
   await bare.screenshot({ path: `${out}/no-script-1440.png` });
+  for (const [width, height] of [WIDTHS[2], WIDTHS[0]]) {
+    await bare.setViewportSize({ width, height });
+    await bare.locator("#contact").screenshot({ path: `${out}/no-script-contact-${width}.png` });
+    const line = bare.getByText("This form needs JavaScript. Without it, write to contact@matrixsociallabs.com.");
+    check(await line.isVisible(), `without a script at ${width}: the line stands in the form's place`);
+    check((await bare.locator("#contact").getByRole("link", { name: "contact@matrixsociallabs.com" }).count()) === 2, `without a script at ${width}: its address is a mail link`);
+    const left = await bare.locator("#contact").locator("input, textarea, button").evaluateAll((all) => all.filter((el) => el.checkVisibility()).length);
+    check(left === 0, `without a script at ${width}: ${left} fields and buttons are shown`);
+  }
+  check((await page.getByText("This form needs JavaScript").count()) === 0 || !(await page.getByText("This form needs JavaScript").isVisible()), "with a script that line is not shown");
   // Sent before the script is ready: the words must not end up in the address.
-  await bare.getByRole("textbox", { name: "Name" }).fill("Test Person");
-  await bare.getByRole("textbox", { name: "Email" }).fill("test@example.com");
-  await bare.getByRole("textbox", { name: "Message" }).fill("Ten letters or more.");
-  await bare.getByRole("button", { name: "Send" }).click();
-  await bare.waitForLoadState("load");
-  check(!/Test|example|letters/.test(bare.url()), `without a script the form leaves the address at ${bare.url()}`);
+  const slow = await browser.newPage();
+  await slow.route(/\.js(\?|$)/, (route) => route.abort());
+  await slow.goto(`${SITE}/`, { waitUntil: "load" });
+  await slow.getByRole("textbox", { name: "Name" }).fill("Test Person");
+  await slow.getByRole("textbox", { name: "Email" }).fill("test@example.com");
+  await slow.getByRole("textbox", { name: "Message" }).fill("Ten letters or more.");
+  await slow.getByRole("button", { name: "Send" }).click();
+  await slow.waitForLoadState("load");
+  check(!/Test|example|letters/.test(slow.url()), `sent before the script is ready the form leaves the address at ${slow.url()}`);
+
+  // The first window: "Hold the pass below to check in" ends 328 px down the still (640 by 1391) and is cut off; "You’re in." is whole.
+  for (const width of [320, 390, 768, 1023, 1024, 1120, 1280, 1440, 1920, 2560]) {
+    const pg = await open(`${SITE}/`, [width, 900], still);
+    const { line, said, high } = await pg.locator("#blendn .window").first().evaluate((el) => {
+      const [frame, img] = [el.getBoundingClientRect(), el.querySelector("img").getBoundingClientRect()];
+      const scale = Math.max(img.width / 640, img.height / 1391);
+      const at = (y) => Math.round(img.top + (img.height - 1391 * scale) / 2 + y * scale - frame.top);
+      return { line: at(328), said: [at(1009), at(1343)], high: Math.round(frame.height) };
+    });
+    check(line < 0 && said[0] > 0 && said[1] < high, `the first window at ${width}: the line on the pass ends ${line} px from its top edge, “You’re in.” stands at ${said.join(" to ")} of ${high} px`);
+    if ([390, 768, 1024, 1440].includes(width)) await pg.locator("#blendn .window").first().screenshot({ path: `${out}/window-1-${width}.png` });
+    await pg.close();
+  }
+
+  // The headings as a screen reader lists them, and what the footer's links are called.
+  writeFileSync(`${out}/outline.txt`, (await page.evaluate(() => [
+    ...[...document.querySelectorAll("h1, h2, h3")].map((h) => `${"  ".repeat(h.tagName[1] - 1)}${h.tagName} ${h.textContent.trim()}${h.classList.contains("sr-only") ? "   (not shown on screen)" : ""}`),
+    "", ...[...document.querySelectorAll("footer ul a[aria-label]")].map((a) => `link "${a.ariaLabel}", on screen "${a.textContent.trim()}"`),
+  ])).join("\n"));
 
   // Print shows every answer.
   await page.evaluate(() => document.querySelectorAll("details").forEach((d, i) => (d.open = i === 0)));
