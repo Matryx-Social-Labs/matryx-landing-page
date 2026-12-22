@@ -81,7 +81,7 @@ function Actions({ ground }: { ground: string }) {
         </a>
       </State>
       <State name="Link alone">
-        <a href="#actions" className="link-alone font-bold">
+        <a href="#actions" className="link link-alone font-bold">
           LinkedIn <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
         </a>
       </State>

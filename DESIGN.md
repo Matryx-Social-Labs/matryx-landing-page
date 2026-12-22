@@ -72,7 +72,7 @@ All in `components/site/`.
 
 | Part | File | Notes |
 |---|---|---|
-| Buttons and links | `globals.css` | `btn btn-ember` (one a view, never on a lit window, where it is lost), `btn btn-outline`, `btn-small`; `link` in a sentence, `link-alone` on its own, `link-icon` for a picture. 44 px or more to press, except a link in a sentence. A busy button is `aria-disabled`, so the keyboard keeps its place |
+| Buttons and links | `globals.css` | `btn btn-ember` (one a view, never on a lit window, where it is lost), `btn btn-outline`, `btn-small`; `link` in a sentence, `link-alone` on its own (`link link-alone` among text), `link-icon` for a picture. 44 px or more to press, except a link in a sentence. A busy button is `aria-disabled`, so the keyboard keeps its place |
 | Bar and menu | `nav.tsx` | On night, over the first screen. Below 1024 px the links are in a native modal `<dialog>`: focus stays inside, Escape closes it, focus goes back to its button |
 | Section header | `section-header.tsx` | The heading, and what follows beside it |
 | Map hero | `map-hero.tsx` | See below |

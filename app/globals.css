@@ -247,7 +247,8 @@
   }
 }
 
-/* A link that stands alone: 44 px to press, underlined when it is pointed at. */
+/* A link that stands alone: 44 px to press, underlined when it is pointed at. Among
+   text, where nothing else says it is a link, it takes `link` as well. */
 @utility link-alone {
   display: inline-flex;
   align-items: center;

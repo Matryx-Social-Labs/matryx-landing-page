@@ -156,7 +156,7 @@ export const founders = [
   {
     name: "Hemanth Ramesh",
     title: "Co-founder & CTO",
-    line: "Architecture, data systems, real-time infrastructure.",
+    line: <>Architecture, data systems, <span className="whitespace-nowrap">real-time</span> infrastructure.</>,
     email: "hemanth.ramesh@matrixsociallabs.com",
     linkedIn: "https://www.linkedin.com/in/hemanthr04/",
     image: "/hemanth.jpeg",
@@ -206,10 +206,10 @@ export function TeamSection() {
               <p className="text-small font-bold">{f.title}</p>
               <p className="mt-2 text-quiet">{f.line}</p>
               <div className="flex flex-wrap gap-x-6 font-bold">
-                <a href={f.linkedIn} id={`linkedin-${i}`} aria-labelledby={`linkedin-${i} founder-${i}`} className="link-alone">
+                <a href={f.linkedIn} id={`linkedin-${i}`} aria-labelledby={`linkedin-${i} founder-${i}`} className="link link-alone">
                   LinkedIn <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                 </a>
-                <a href={`mailto:${f.email}`} id={`email-${i}`} aria-labelledby={`email-${i} founder-${i}`} className="link-alone">
+                <a href={`mailto:${f.email}`} id={`email-${i}`} aria-labelledby={`email-${i} founder-${i}`} className="link link-alone">
                   Email
                 </a>
               </div>
@@ -230,7 +230,7 @@ export function ContactSection() {
           <p className="mt-6 mb-4 max-w-[38rem] text-lede text-quiet">
             If you run events, own a venue, want to partner, or write about how people meet, we’d like to hear from you.
           </p>
-          <a href="mailto:contact@matrixsociallabs.com" className="link-alone font-bold">
+          <a href="mailto:contact@matrixsociallabs.com" className="link link-alone font-bold">
             contact@matrixsociallabs.com
           </a>
         </div>

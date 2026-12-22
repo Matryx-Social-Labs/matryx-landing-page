@@ -54,7 +54,7 @@ export function Panes({ panes }: { panes: readonly [Pane, Pane, Pane] }) {
 
 const STATE = {
   built: { group: "sm:col-span-4", list: "sm:grid-cols-4", window: "bg-window-2" },
-  testing: { group: "", list: "", window: "bg-linear-to-r from-window-2 from-50% to-night to-50%" },
+  testing: { group: "", list: "sm:grid-cols-1", window: "bg-linear-to-r from-window-2 from-50% to-night to-50%" },
   next: { group: "sm:col-span-3", list: "sm:grid-cols-3", window: "bg-night" },
 };
 export type StatusGroup = { state: keyof typeof STATE; title: string; items: readonly string[] };

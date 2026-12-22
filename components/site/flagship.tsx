@@ -32,7 +32,7 @@ const STEPS: [Pane, Pane, Pane] = [
 /** Blend’n, the flagship: the three steps of a night, each a window with the app’s screen in it. */
 export function Flagship() {
   return (
-    <section id="blendn" className="bg-night py-section text-night-text">
+    <section id="blendn" className="bg-night pt-section text-night-text">
       <div className="wrap">
         <h2 className="text-balance text-h2">Talk to the room you walked&nbsp;into.</h2>
         <p className="mt-6 max-w-[38rem] text-lede text-quiet">
