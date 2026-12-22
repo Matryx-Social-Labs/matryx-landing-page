@@ -117,6 +117,31 @@ if (part === "pictures") {
     await map.close();
   }
 
+  // Words over the map: the lightest thing behind them, against their own colour.
+  for (const width of [390, 768, 1024, 1120, 1280, 1440]) {
+    const map = await open(`${SITE}/design`, [width, 900], still);
+    const found = await map.evaluate(() => [...document.querySelectorAll("[data-map] :is(h1, p)")].map((el) => ({ words: el.textContent.slice(0, 24), colour: getComputedStyle(el).color, box: el.getBoundingClientRect().toJSON() })));
+    await map.addStyleTag({ content: "[data-map] :is(h1, p), [data-map] :is(h1, p) *, header * { color: transparent !important; text-decoration-color: transparent !important }" });
+    const picture = (await map.screenshot({ fullPage: true })).toString("base64");
+    const least = await map.evaluate(async ({ picture, found }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${picture}`;
+      await image.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+      const pen = canvas.getContext("2d");
+      pen.drawImage(image, 0, 0);
+      const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+      return found.map(({ words, colour, box }) => {
+        const { data } = pen.getImageData(box.x, box.y, box.width, box.height);
+        let most = 0;
+        for (let i = 0; i < data.length; i += 4) most = Math.max(most, light([data[i], data[i + 1], data[i + 2]]));
+        return [words, (light(colour.match(/\d+/g).slice(0, 3).map(Number)) + 0.05) / (most + 0.05)];
+      });
+    }, { picture, found });
+    for (const [words, ratio] of least) check(ratio >= (words.startsWith("It only") ? 3 : 4.5), `words over the map at ${width}: "${words}" ${ratio.toFixed(1)}:1 on the lightest pixel behind them`);
+    await map.close();
+  }
+
   // What a hand and a keyboard do to the parts.
   const page = await open(`${SITE}/design`, WIDTHS[2], still);
   const actions = page.locator("#actions");
@@ -277,6 +302,8 @@ if (part === "motion") {
   const said = await form.locator("form [role=status]").textContent();
   check(said.startsWith("That didn’t send."), `what the page says when it cannot send: ${said}`);
   check((await form.getByLabel("Message", { exact: true }).inputValue()) !== "", "the message is still there after an error");
+  const box = await form.locator("form [role=status]").boundingBox();
+  check(box.y >= 0 && box.y + box.height <= 844, `and it is on the screen (${Math.round(box.y)} to ${Math.round(box.y + box.height)} of 844 px)`);
   await form.screenshot({ path: `${out}/form-failed-390.png` });
 }
 
