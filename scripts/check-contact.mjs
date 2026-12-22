@@ -33,7 +33,7 @@ async function send(body, type = "application/json") {
 }
 
 const ONE = { name: "Markname Markson", email: "markmail@example.com", message: "Markmessage, a first message.", contact_ref: "" };
-const TWO = { name: "Zed", email: "other@example.org", message: "Something else, and much longer.\nOver two lines, https://example.net/marklink", contact_ref: "" };
+const TWO = { name: "Zed", email: "other@example.org", message: "Something else, and much longer.\nOver two lines, marktwo.", contact_ref: "" };
 const one = await send(JSON.stringify(ONE));
 const two = await send(JSON.stringify(TWO));
 
@@ -52,9 +52,13 @@ for (const part of ["subject", "html", "text"]) {
   });
   test(`the acknowledgement's ${part} repeats no typed field`, () => {
     for (const typed of ["markname", "markson", "markmail", "markmessage"]) assert.ok(!one.mails[1][part].toLowerCase().includes(typed), `${typed} is in the ${part}`);
-    for (const typed of ["other@", "something else", "marklink"]) assert.ok(!two.mails[1][part].toLowerCase().includes(typed), `${typed} is in the ${part}`);
+    for (const typed of ["other@", "something else", "marktwo"]) assert.ok(!two.mails[1][part].toLowerCase().includes(typed), `${typed} is in the ${part}`);
   });
 }
+
+test("the rest of the acknowledgement is the same too, but for who it goes to", () => {
+  assert.deepEqual({ ...one.mails[1], to: null }, { ...two.mails[1], to: null });
+});
 
 test("the mail to our own inbox still carries every field", () => {
   const [ours] = one.mails;

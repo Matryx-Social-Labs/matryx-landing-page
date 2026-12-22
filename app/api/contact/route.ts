@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => null);
-    if (body === null) return NextResponse.json({ error: "The body is not valid JSON." }, { status: 400 });
+    if (body === null) return NextResponse.json({ error: "The body is not a JSON object." }, { status: 400 });
     // A bot gets the same answer as a person, so it has nothing to tune against.
     if (isHoneypotFilled(body)) {
       console.warn("contact: honeypot filled, nothing sent");
