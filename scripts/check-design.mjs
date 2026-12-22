@@ -48,7 +48,7 @@ for (const path of sources.filter((path) => !SHARED.has(basename(path)))) {
 for (const [path, html] of Object.entries(pages)) {
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]);
   const fonts = links.filter((link) => /rel="preload"/.test(link) && /as="font"/.test(link));
-  check(fonts.length === 1, `${path}: preloads ${fonts.length} fonts, not one`);
+  if (path !== LOST) check(fonts.length === 1, `${path}: preloads ${fonts.length} fonts, not one`); // Next preloads none on its not-found page
   const outside = links.filter((link) => /rel="(?:stylesheet|preload|preconnect|dns-prefetch|modulepreload)"/.test(link) && /href="(?:https?:)?\/\//.test(link));
   check(outside.length === 0, `${path}: asks another host for ${outside.join(" ")}`);
   for (const [, file] of html.matchAll(/\ssrc(?:set)?="((?:https?:)?\/\/[^"]+)"/gi)) problems.push(`${path}: asks another host for ${file}`);
