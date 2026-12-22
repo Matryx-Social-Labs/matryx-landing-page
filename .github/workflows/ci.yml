@@ -41,6 +41,8 @@ jobs:
         run: npm run check:gates
       - name: The acknowledgement mail no longer repeats the message; the contact route takes JSON only
         run: npm run check:contact
+      - name: The live phone draws the app's approved faces, and its cover is credited
+        run: npm run check:phone
 
       - name: Build (same as Vercel)
         # Catches Next.js prerender / type errors before Vercel does. Lint is
