@@ -7,7 +7,7 @@
  *
  *   npm run sync                       # client + admin at origin/dev
  *   CLIENT_REF=origin/main npm run sync
- *   ONLY=faces CLIENT_REF=<sha> npm run sync   # the anonymous faces alone
+ *   ONLY=faces CLIENT_REF=<sha> npm run sync:live-phone   # the anonymous faces alone
  *
  * Reads with `git show <ref>:<path>`, so no checkout is touched. Every
  * extraction fails loudly when its anchor moves.

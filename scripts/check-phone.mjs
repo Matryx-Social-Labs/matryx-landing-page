@@ -45,8 +45,9 @@ for (const path of sources) {
 check(/dangerouslySetInnerHTML=\{\{ __html: body \}\}/.test(read(`${PHONE}/parts.tsx`)) && /faceMarkup\(/.test(read(`${PHONE}/parts.tsx`)), `${PHONE}/parts.tsx: does not draw the app's markup as it is`);
 
 check(existsSync(COVER) && statSync(COVER).size <= COVER_LIMIT, `${COVER}: missing, or over ${COVER_LIMIT / 1024} KB`);
+check(read(`${PHONE}/demoData.ts`).includes(`'${COVER.replace("public", "")}'`) && read(`${PHONE}/parts.tsx`).includes("url(${cover})"), `${PHONE}: the event's cover is not drawn`);
 const credits = read("public/live-phone/CREDITS.md");
-for (const line of ["Source: https://", "Author: ", "Licence: ", "Read on: "]) check(credits.includes(line), `public/live-phone/CREDITS.md: no "${line.trim()}" line for the cover`);
+for (const line of [/^- Source: https:\/\/\S/m, /^- Author: \S/m, /^- Licence: \S/m, /^- Read on: \d{4}-\d\d-\d\d$/m]) check(line.test(credits), `public/live-phone/CREDITS.md: the cover's record has no ${line.source.match(/[A-Z][a-z ]+/)[0]}`);
 
 if (problems.length) {
   console.error(`${problems.length} break${problems.length > 1 ? "s" : ""} on the live phone:\n- ${problems.join("\n- ")}`);

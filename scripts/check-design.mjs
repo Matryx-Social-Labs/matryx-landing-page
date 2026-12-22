@@ -168,7 +168,7 @@ for (const path of [HOME, PARTS]) {
   if (credit.length !== 1) continue;
   const [[line]] = credit;
   for (const [name, href] of Object.entries(SOURCES)) check(new RegExp(`<a\\b[^>]*\\shref="${href}"[^>]*>${name}</a>`).test(line), `${path}: in the footer's credit ${name} is not a link to ${href}`);
-  const tags = [...around(footer, credit[0].index), ...line.match(/<(?:p|a)\b[^>]*>/g)];
+  const tags = [...around(footer, credit[0].index), ...line.match(/<[a-z][^>]*>/g)];
   const classes = tags.map((tag) => attribute(tag, "class") ?? "").join(" ");
   check(!UNSEEN.test(classes) && !tags.some((tag) => /\s(?:hidden|aria-hidden|style)=/.test(tag)), `${path}: the footer's credit can be hidden: ${classes}`);
   // Its two colours are held to AA on night above (PAIRS and the line on quiet text).
