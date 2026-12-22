@@ -279,7 +279,7 @@ export default function DesignPage() {
               <ContactForm />
             </div>
             {/* Pictures of the states: inert, so none of them can be sent. */}
-            <div inert className="grid gap-12 lg:grid-cols-2">
+            <div className="grid gap-12 lg:grid-cols-2">
               <FormState name="Sending">
                 <ContactFormView state={{ status: "sending" }} />
               </FormState>
@@ -310,6 +310,6 @@ export default function DesignPage() {
 const FormState = ({ name, children }: { name: string; children: ReactNode }) => (
   <div>
     <h3 className="mb-6 text-h3">{name}</h3>
-    {children}
+    <div inert>{children}</div>
   </div>
 );

@@ -84,7 +84,7 @@ export function ContactFormView({ state, ref, onSubmit }: { state: FormState; re
       </div>
       {/* Always in the page, so a screen reader is already listening when the words arrive. */}
       <p role="status" className={`text-small font-bold sm:col-span-2 ${status === "error" ? "text-ember-deep" : ""} ${said ? "" : "-mt-6"}`}>
-        {said}
+        {status === "sending" ? <span className="sr-only">Sending…</span> : said}
       </p>
     </form>
   );
@@ -94,12 +94,14 @@ export function ContactForm() {
   const form = useRef<HTMLFormElement>(null);
   const [state, setState] = useState<FormState>({ status: "idle" });
 
-  // The field that needs correcting takes focus, once its error is there to be read.
+  // Once the answer is on the page: the field to correct takes focus, or what we say comes into view.
   useEffect(() => {
+    if (state.status !== "sent" && state.status !== "error") return;
     const field = state.error?.field && form.current?.elements.namedItem(state.error.field);
-    if (!(field instanceof HTMLElement)) return;
-    field.blur(); // it may have focus already (Enter was pressed in it), and then nothing would be read out
-    field.focus();
+    if (field instanceof HTMLElement) {
+      field.blur(); // it may have focus already (Enter was pressed in it), and then nothing would be read out
+      field.focus();
+    } else form.current?.querySelector("[role=status]")?.scrollIntoView({ block: "nearest" });
   }, [state]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {

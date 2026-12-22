@@ -72,7 +72,7 @@ export function StatusWindows({ groups }: { groups: readonly StatusGroup[] }) {
           <ul role="list" className={`mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(9.5rem,45%),1fr))] gap-x-2 gap-y-4 text-small ${STATE[state].list}`}>
             {items.map((item) => (
               <li key={item}>
-                <span aria-hidden="true" className={`mb-2 block h-[clamp(3.5rem,6vw,5.5rem)] ${STATE[state].window}`} />
+                <span aria-hidden="true" className={`mb-2 block h-[clamp(3.5rem,6vw,5.5rem)] forced-color-adjust-none forced-colors:border forced-colors:border-[CanvasText] ${STATE[state].window}`} />
                 {item}
               </li>
             ))}
