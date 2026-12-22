@@ -97,6 +97,7 @@ function declarations(source) {
   }
   return found;
 }
+check(declarations(css).some(({ inside, property, value }) => /\.bg-night\b/.test(inside) && property === "--quiet" && value === "var(--color-night-text-2)"), "app/globals.css: quiet text on night is not night-text-2, the colour held to AA above");
 const MOVES = /\b(?:all|transform|translate|scale|rotate|left|right|top|bottom|width|height|margin|padding|inset|clip-path)\b/;
 const DRAWN = ["seam-draw"]; // the older stage draws its line
 for (const { inside, property, value } of declarations(css)) {
@@ -170,7 +171,7 @@ for (const path of [HOME, PARTS]) {
   const tags = [...around(footer, credit[0].index), ...line.match(/<(?:p|a)\b[^>]*>/g)];
   const classes = tags.map((tag) => attribute(tag, "class") ?? "").join(" ");
   check(!UNSEEN.test(classes) && !tags.some((tag) => /\s(?:hidden|aria-hidden|style)=/.test(tag)), `${path}: the footer's credit can be hidden: ${classes}`);
-  // Its two colours are held to AA on night above (PAIRS).
+  // Its two colours are held to AA on night above (PAIRS and the line on quiet text).
   check((classes.match(/\bbg-\S+/g) ?? []).join() === "bg-night", `${path}: the footer's credit does not stand on night alone: ${classes}`);
   for (const [, style] of classes.matchAll(/\btext-(\S+)/g)) {
     const size = Number(css.match(new RegExp(`--text-${style.replace(/\W/g, "\\$&")}:\\s*([\\d.]+)rem`))?.[1]) * 16;

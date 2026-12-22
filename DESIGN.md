@@ -99,7 +99,7 @@ The hero's map is a still (`public/map/`, AVIF with one WebP), never live tiles:
 
 ### The app's screens
 
-`public/screens/` holds six screens as pictures, 320, 640 and 960 px wide, drawn from the live phone in `components/live-phone`. **A page asks no other host for anything**: the live phone fetches fonts and map tiles from elsewhere, so a rebuilt page uses the pictures. Draw them again when the app's screens change.
+`public/screens/` holds six screens as pictures, 320, 640 and 960 px wide, drawn from the live phone in `components/live-phone`. **A page asks no other host for anything**: the live phone fetches fonts and map tiles from elsewhere, so a rebuilt page uses the pictures. Draw them again when the app's screens change. The faces are the app's own drawing, copied by `scripts/sync-live-phone.mjs` (`ONLY=faces`), and the jazz event's cover has its author and licence beside it in `public/live-phone/`; `npm run check:phone` holds both.
 
 ## Motion
 
