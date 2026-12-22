@@ -191,6 +191,35 @@ if (part === "sections") {
   await bare.goto(`${SITE}/`, { waitUntil: "load" });
   await bare.waitForTimeout(1500);
   await bare.screenshot({ path: `${out}/no-script-1440.png` });
+  // Sent before the script is ready: the words must not end up in the address.
+  await bare.getByRole("textbox", { name: "Name" }).fill("Test Person");
+  await bare.getByRole("textbox", { name: "Email" }).fill("test@example.com");
+  await bare.getByRole("textbox", { name: "Message" }).fill("Ten letters or more.");
+  await bare.getByRole("button", { name: "Send" }).click();
+  await bare.waitForLoadState("load");
+  check(!/Test|example|letters/.test(bare.url()), `without a script the form leaves the address at ${bare.url()}`);
+
+  // Print shows every answer.
+  await page.evaluate(() => document.querySelectorAll("details").forEach((d, i) => (d.open = i === 0)));
+  const shown = () => page.evaluate(() => [...document.querySelectorAll("#faq details p")].filter((p) => p.checkVisibility()).length);
+  check((await shown()) === 1, "on screen one answer is open");
+  await page.emulateMedia({ media: "print" });
+  check((await shown()) === 6, `on paper ${await shown()} answers of 6 are there`);
+  await page.pdf({ path: `${out}/print.pdf`, format: "A4" });
+
+  // Wider than the board: no words squeezed into a few letters a line, nothing past the side.
+  for (const [width, height] of [[1024, 768], [1680, 1050], [1920, 1080], [2560, 1440], [3440, 1440]]) {
+    const wide = await open(`${SITE}/`, [width, height], still);
+    await walk(wide);
+    const { over, tight } = await wide.evaluate(() => ({
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      tight: [...document.querySelectorAll("#blendn li h3, #blendn li p")].map((el) => Math.round(el.getBoundingClientRect().width)),
+    }));
+    check(over <= 0, `home at ${width}: runs ${over} px past the side`);
+    check(Math.min(...tight) >= (width < 1200 ? 220 : 272), `home at ${width}: the words under the windows are ${tight.join(", ")} px wide`);
+    if (width > 1700) await wide.screenshot({ path: `${out}/home-${width}.jpg`, fullPage: true, type: "jpeg", quality: 80 });
+    await wide.close();
+  }
 }
 
 if (part === "pictures") {
