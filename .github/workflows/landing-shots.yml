@@ -154,11 +154,12 @@ jobs:
           npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 esbuild@0.28.2
           node shots/node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
+      # The cover and its record are this branch's own copy, so the stills can be drawn before the site's branch is pushed.
       - name: Take the phone from the branch being proven
         run: |
           git fetch --quiet --depth=1 origin feat/lit-windows
-          git rm -r --quiet components/live-phone public/live-phone
-          git checkout FETCH_HEAD -- components/live-phone public/live-phone
+          git rm -r --quiet components/live-phone
+          git checkout FETCH_HEAD -- components/live-phone
 
       - name: Draw the screens
         timeout-minutes: 8
@@ -279,12 +280,6 @@ jobs:
           for job in $one $two $three; do wait $job || { tail -n 40 *.log; exit 1; }; done
           for port in 3000 3001 8123; do curl -sS -o /dev/null -w "$port %{http_code}\n" --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:$port/; done
           git -C after log --oneline -1
-
-      - name: Fetch the screens drawn with the alternate covers
-        if: ${{ matrix.part == 'credit' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run download 51151290427 -R ${{ github.repository }} --name screens --dir drawn
 
       - name: Prove it
         shell: bash

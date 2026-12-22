@@ -345,21 +345,17 @@ if (part === "credit") {
     await pg.locator("footer").screenshot({ path: `${out}/footer-${width}.png` });
     await pg.close();
   }
-  // The first window with the cover that is in the branch, and with each alternate, drawn by the [screens] job.
+  // The first window, with the event's cover in it.
   for (const [width, height] of WIDTHS) {
-    for (const cover of ["pick", "alternate-a", "alternate-b"]) {
-      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: "reduce" });
-      const pg = await context.newPage();
-      let drawn = 0;
-      if (cover !== "pick") await pg.route(/\/screens\/check-in-/, (route) => { drawn += 1; return route.fulfill({ path: `drawn/cover-${cover}.png`, contentType: "image/png" }); });
-      await pg.goto(`${SITE}/`, { waitUntil: "load" });
-      await walk(pg);
-      const first = pg.locator("#blendn li").first();
-      await first.scrollIntoViewIfNeeded();
-      check(await first.locator("img").evaluateAll((all) => all.length > 0 && all.every((img) => img.complete && img.naturalWidth > 0)) && (cover === "pick" || drawn > 0), `window 1 at ${width} with the ${cover}`);
-      await first.screenshot({ path: `${out}/window-1-${cover}-${width}.png` });
-      await context.close();
-    }
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+    const pg = await context.newPage();
+    await pg.goto(`${SITE}/`, { waitUntil: "load" });
+    await walk(pg);
+    const first = pg.locator("#blendn li").first();
+    await first.scrollIntoViewIfNeeded();
+    check(await first.locator("img").evaluateAll((all) => all.length > 0 && all.every((img) => img.complete && img.naturalWidth > 0)), `window 1 at ${width}`);
+    await first.screenshot({ path: `${out}/window-1-${width}.png` });
+    await context.close();
   }
 }
 

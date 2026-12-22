@@ -1,7 +1,8 @@
 // Draws the phone screens the home page shows as pictures, from the site's own live
 // phone, so the page itself asks no other host for the app's fonts or its map.
 // Run through the [screens] job, by hand, when a screen changes.
-import { cp, mkdir, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { build, context } from "esbuild";
 import { chromium } from "playwright";
 import sharp from "sharp";
@@ -49,6 +50,7 @@ const faces = await page.evaluate(async () => {
 if (!faces.length || faces.some((face) => !face.endsWith("loaded"))) throw new Error(`Fonts: ${faces.join(", ") || "none"}\n${problems.join("\n")}`);
 await page.waitForTimeout(SETTLE_MS);
 
+report.push(`cover ${createHash("sha256").update(await readFile("public/live-phone/terrace-sessions.webp")).digest("hex")}`);
 report.push(`drawn ${new Date().toISOString()}; hosts: ${[...hosts].join(", ")}`);
 if ([...hosts].some((host) => host.includes("openfreemap"))) throw new Error("A tile was asked for");
 const sheet = [];
@@ -69,8 +71,7 @@ await sharp({ create: { width: 640 * sheet.length, height, channels: 3, backgrou
   .png()
   .toFile(`${OUT}/sheet.png`);
 
-// The words on the event's cover: each against the lightest pixel behind it. Then the
-// same screen with each alternate cover, fetched here so no copy of one is in the repo.
+// The words on the event's cover: each against the lightest pixel behind it.
 const COVERED = ".lp-eventcard-chips > *, .lp-eventcard-text > *, .lp-feature-card .lp-tag";
 const wordsOnCover = async (cover) => {
   const found = await page.evaluate((words) => [...document.querySelectorAll(words)].flatMap((el) => {
@@ -95,27 +96,8 @@ const wordsOnCover = async (cover) => {
     report.push(`${ratio >= 4.5 ? "ok" : "FAIL"}: ${cover}, ${screen}: "${words}" ${ratio.toFixed(1)}:1 on the lightest pixel behind it`);
   }
 };
-// The pick's lower half was darkened in the file; the alternates get the same here.
-const DUSK = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="742"><linearGradient id="g" x2="0" y2="1"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></linearGradient><rect width="960" height="742" fill="url(#g)"/></svg>');
-const ALTERNATES = {
-  a: ["https://images.unsplash.com/photo-1629907451365-6731862a0d32?w=2000&q=85&fm=jpg", { left: 0, top: 190, width: 2000, height: 1545 }],
-  b: ["https://images.unsplash.com/photo-1694726361295-6a188bc577b3?w=2000&q=85&fm=jpg", { left: 0, top: 0, width: 1941, height: 1500 }],
-};
-const checkIn = page.locator('[data-screen="check-in"]');
-await wordsOnCover("the pick");
-await checkIn.screenshot({ path: `${OUT}/cover-pick.png` });
-for (const [name, [address, cut]] of Object.entries(ALTERNATES)) {
-  const got = await fetch(address);
-  if (!got.ok) throw new Error(`Alternate ${name}: ${got.status}`);
-  const body = await sharp(Buffer.from(await got.arrayBuffer())).extract(cut).resize(960, 742).composite([{ input: DUSK }]).webp({ quality: 72, effort: 6 }).toBuffer();
-  await page.route("**/terrace-sessions.webp", (route) => route.fulfill({ body, contentType: "image/webp" }));
-  await page.reload({ waitUntil: "networkidle" });
-  await page.waitForTimeout(SETTLE_MS);
-  report.push(`alternate ${name}: ${body.length} bytes as served`);
-  await wordsOnCover(`alternate ${name}`);
-  await checkIn.screenshot({ path: `${OUT}/cover-alternate-${name}.png` });
-  await page.unroute("**/terrace-sessions.webp");
-}
+await wordsOnCover("the cover");
+await page.locator('[data-screen="check-in"]').screenshot({ path: `${OUT}/cover.png` });
 report.push(...problems.map((p) => `problem: ${p}`));
 await writeFile(`${OUT}/report.txt`, report.join("\n"));
 console.log(report.join("\n"));
