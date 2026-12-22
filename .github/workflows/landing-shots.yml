@@ -2,6 +2,8 @@ name: Landing shots
 
 # Lives only on landing-lane/shots, which is never merged. It reads public pages
 # and the HTML in boards/, and uploads PNGs. No secrets, no deploy.
+# A push takes the shots. A push whose last commit message has [lighthouse] in it
+# measures instead (git commit --allow-empty is enough).
 on:
   push:
     branches: [landing-lane/shots]
@@ -12,6 +14,7 @@ permissions:
 
 jobs:
   shots:
+    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -45,3 +48,54 @@ jobs:
           path: out
           if-no-files-found: error
           retention-days: 3
+
+  lighthouse:
+    if: ${{ contains(github.event.head_commit.message, '[lighthouse]') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Install Lighthouse
+        run: |
+          mkdir tools reports
+          npm install --prefix tools --no-save --no-package-lock --ignore-scripts lighthouse@13.9.1
+
+      - name: Measure, one run after another
+        # Lighthouse's defaults: mobile emulation, simulated throttling.
+        run: |
+          echo "image $ImageVersion, $(google-chrome --version), lighthouse $(tools/node_modules/.bin/lighthouse --version)"
+          columns='url run time performance lcp_ms cls tbt_ms accessibility seo best_practices cpu_benchmark'
+          tr ' ' '\t' <<< "$columns" | tee reports/runs.tsv
+          for url in \
+            https://www.matrixsociallabs.com/ \
+            https://www.blendn.app/ \
+            https://www.blendn.app/terms \
+            https://www.blendn.app/privacy \
+            https://organizers.blendn.app/ \
+            https://organizers.blendn.app/guides/compared-to-event-management-software \
+            https://organizers.blendn.app/venues
+          do
+            for run in 1 2 3; do
+              report="reports/$(tr -c 'a-z0-9\n' - <<< "${url#https://}")-$run.json"
+              tools/node_modules/.bin/lighthouse "$url" --quiet --chrome-flags=--headless=new --output=json --output-path="$report"
+              jq -r --arg run "$run" '
+                def score: .score * 100 | round;
+                [.requestedUrl, $run, .fetchTime, (.categories.performance | score),
+                 (.audits["largest-contentful-paint"].numericValue | round),
+                 (.audits["cumulative-layout-shift"].numericValue * 1000 | round / 1000),
+                 (.audits["total-blocking-time"].numericValue | round),
+                 (.categories.accessibility | score), (.categories.seo | score),
+                 (.categories["best-practices"] | score), .environment.benchmarkIndex] | @tsv' "$report" >> reports/runs.tsv
+              tail -n 1 reports/runs.tsv
+            done
+          done
+          echo 'Median of three'
+          tail -n +2 reports/runs.tsv | jq -rRs '
+            [split("\n")[] | select(. != "") | split("\t")] | group_by(.[0])[]
+            | [.[0][0], "median", ""] + (transpose[3:] | map(map(tonumber) | sort | .[1])) | @tsv' | tee reports/medians.tsv
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse
+          path: reports
+          retention-days: 90

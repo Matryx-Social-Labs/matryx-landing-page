@@ -2,7 +2,6 @@
 # Left out (they need a token or an id): www.blendn.app/f/:token, /e/:id, /event/:id,
 # /v/:id, /c/:token, /api/og/*; organizers.blendn.app/apply is a redirect to the dashboard.
 https://www.matrixsociallabs.com/
-https://www.matrixsociallabs.com/pitch
 https://www.blendn.app/
 https://www.blendn.app/privacy
 https://www.blendn.app/community-guidelines
