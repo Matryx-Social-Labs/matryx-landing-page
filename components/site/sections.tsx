@@ -113,20 +113,28 @@ const STATUS: StatusGroup[] = [
   {
     state: "built",
     title: "Built",
-    items: ["Events, places and the map", "GPS check-in and the room", "Pseudonyms and reveal", "Crews and Blends", "Go Live", "DMs, requests and the board", "Message moderation", "Organizer and venue dashboard"],
+    items: [
+      "Events, places and the map",
+      "Check-in and the event room",
+      "A nickname in every room",
+      "Waves, message requests and private chats",
+      "Crews and Mixes",
+      "Go Live",
+      "Message checks, and blocking",
+      "The organizer and venue dashboard",
+    ],
   },
-  { state: "testing", title: "In testing", items: ["The full night, end to end, with real hosts in Bengaluru"] },
-  { state: "next", title: "Next", items: ["Launch in India and Canada"] },
+  { state: "testing", title: "In testing", items: ["The iPhone beta, starting in Bengaluru"] },
+  { state: "next", title: "Next", items: ["Android", "Launch in Bengaluru", "Canada after that"] },
 ];
 
 export function WhereWeAre() {
   return (
     <section className="wrap pb-section">
-      <SectionHeader title="Where we are, honestly.">
+      <SectionHeader title="What works today, and what’s next.">
         <p>
-          Blend’n is in beta on iPhone through TestFlight, with Android coming soon, starting in Bengaluru. The check-in, the room, the roster, mutual
-          waves, crews and Go Live are built and running on real devices; the organizer dashboard is live for the first hosts. There are no user numbers
-          on this page because there aren’t any worth showing yet — when there are, they’ll be real.
+          Blend’n is in beta on iPhone, Bengaluru first, and Android is coming. The organizer dashboard is open to hosts who apply. There are no user
+          numbers on this page because there aren’t any worth showing yet. When there are, they’ll be real.
         </p>
       </SectionHeader>
       <div className="mt-12">
