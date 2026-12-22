@@ -95,6 +95,16 @@
   padding-inline: clamp(1.25rem, 5vw, 4rem);
 }
 
+/* A heading, then what it is about: 5 parts to 7 on a wide screen, one over the other on a narrow one. */
+@utility two-cols {
+  display: grid;
+  gap: 2rem;
+  @media (min-width: 64rem) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+  }
+}
+
 @layer base {
   /* Each ground carries its own strong colour (words that stand out, the focus ring), second
      text colour, edges and rules, so a part works wherever it is put and takes no "tone".

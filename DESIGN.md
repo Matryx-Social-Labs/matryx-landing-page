@@ -61,7 +61,7 @@ something is on are lit. The company speaks on paper, by day.
 
 - **One content width: 75rem**, by `wrap`, which adds the gutters (20 to 64 px). Nothing sets a page width of its own. A part that runs edge to edge lines its words up with `pl-side`.
 - **Sections** have `py-section` (72 to 128 px). Inside, steps of 4, 8, 12, 16, 24, 32, 48 and 72 px.
-- **Two columns** are 5 parts to 7: the heading, then what it is about.
+- **Two columns** (`two-cols`) are 5 parts to 7: the heading, then what it is about.
 - **Corners:** buttons are pills, fields are 12 px, windows and pictures are square and stand flush.
 - **Elevation:** none. Depth comes from light. The only shadow is under a phone.
 - **Lists of short things** are ruled rows (`border-t border-rule`), not cards. No card inside a card.
