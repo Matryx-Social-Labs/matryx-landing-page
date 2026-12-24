@@ -8,7 +8,7 @@ name: Landing shots
 # with [screens] in it draws the phone screens the page shows as pictures. One with
 # [prove] in it builds main and the branch in BRANCH and proves the branch on the
 # runner's own localhost; [speed] does the Lighthouse half of that alone. [live] looks
-# at the live home page once, now at its contact block: pictures and boxes, nothing sent.
+# at the live site once, now at the nickname on two pages: pictures and errors, nothing sent.
 # [drive] reads both live sites whole: every page pictured, the home page walked by keyboard,
 # its accessibility tree, reduced motion, links and the form. It reads only, and never ends red.
 on:
@@ -206,7 +206,7 @@ jobs:
     timeout-minutes: 10
     env:
       SITE: https://www.matrixsociallabs.com
-      VERSION: be83b8f21593ceb646b380247e080fcaae0eb9f2
+      VERSION: 4cdc836538cb42cd75639d7bc294269532d99fb5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -223,7 +223,7 @@ jobs:
         if: ${{ steps.before.outputs.same == 'yes' }}
         run: |
           npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 > tools.log 2>&1 || { tail -n 20 tools.log; echo "::warning title=live::NOT MEASURED, the browser was not installed"; }
-      - name: The contact block at 390 and 1440
+      - name: The nickname at 390 and 1440
         if: ${{ steps.before.outputs.same == 'yes' }}
         timeout-minutes: 3
         run: node shots/live-seen.mjs || echo "::warning title=live::The pictures did not finish"

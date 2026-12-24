@@ -1,65 +1,73 @@
-// The contact block of the live home page at 390 and 1440: one picture each, and where the address stands in its line.
+// The nickname on the live site at 390 and 1440: the home page's step beside its phone, /design's same step, and /design's sample field.
 // Only reads: every request that is not a GET is stopped, nothing is typed and no link is followed.
 import { appendFile, mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const SITE = "https://www.matrixsociallabs.com/";
+const SITE = "https://www.matrixsociallabs.com";
 const OUT = "out-live";
-const SETTLE_MS = 2000; // the block's own entrance is over
+const NAME = "Golden Lynx";
+const ANALYTICS = "/_vercel/insights/script.js"; // known: answers 404
+const SETTLE_MS = 2500; // the wall's windows have come on
+const FIND_MS = 10000;
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const lines = [];
+const first = (error) => String(error.message).split("\n")[0];
+const short = (url) => url.split(/[?#]/)[0].replace(SITE, "");
+const listed = (all) => (all.length ? `${all.length}: ${[...new Set(all)].join(" | ")}` : "none");
+
+const readStep = (li, name) => {
+  const said = li.querySelector("strong")?.textContent;
+  const img = li.querySelector("img");
+  const { width, height } = img.getBoundingClientRect();
+  return `${said === name ? "SAYS" : "DOES NOT SAY"} ${name}: "${li.querySelector("p").innerText}"; phone ${img.complete && img.naturalWidth > 0 && width > 0 && height > 0 ? "DRAWN" : "NOT DRAWN"}, ${img.currentSrc.split("/").pop()} ${img.naturalWidth}x${img.naturalHeight} in ${Math.round(width)}x${Math.round(height)}`;
+};
+const readField = (div, name) => {
+  const value = div.querySelector("input").value;
+  return `${value === name ? "SAYS" : "DOES NOT SAY"} ${name}: "${div.querySelector("label").textContent}" holds "${value}"`;
+};
+const step = (page) => page.locator("ol.wall > li").filter({ hasText: "The room knows you as" }).first();
+const field = (page) => page.locator('xpath=//label[normalize-space(.)="Name"]/following-sibling::input[@value]/..').first();
+const LOOKS = { "/": [["home-step", step, readStep]], "/design": [["design-step", step, readStep], ["design-field", field, readField]] };
 
 for (const [width, height, isMobile] of [[390, 844, true], [1440, 900, false]]) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile, hasTouch: isMobile });
-  const stopped = [];
-  try {
+  for (const [path, looks] of Object.entries(LOOKS)) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile, hasTouch: isMobile });
     const page = await context.newPage();
+    const [errors, missed, stopped] = [[], [], []];
+    page.on("pageerror", (error) => errors.push(first(error)));
+    page.on("console", (message) => message.type() === "error" && errors.push(`console: ${message.text().slice(0, 200)} (${short(message.location().url)})`));
+    page.on("response", (answer) => answer.status() >= 400 && missed.push(`${answer.status()} ${short(answer.url())}`));
+    page.on("requestfailed", (request) => request.method() === "GET" && missed.push(`${request.failure()?.errorText} ${short(request.url())}`));
     await page.route("**/*", (route) => {
       if (route.request().method() === "GET") return route.continue();
       stopped.push(route.request().method());
       return route.abort();
     });
-    const answer = await page.goto(SITE, { waitUntil: "load" });
-    const block = page.locator("#contact");
-    await block.scrollIntoViewIfNeeded();
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(SETTLE_MS);
-    await block.screenshot({ path: `${OUT}/contact-${width}.png` });
-    const seen = await page.evaluate(() => {
-      const root = document.documentElement;
-      const link = document.querySelector('#contact p a[href^="mailto:"]');
-      const line = link.closest("p");
-      const box = (el) => (({ left, right, width }) => ({ left, right, width }))(el.getBoundingClientRect());
-      const stop = document.createRange();
-      stop.selectNodeContents(link.nextSibling);
-      const words = document.createRange();
-      words.selectNodeContents(line);
-      return {
-        agent: navigator.userAgent,
-        text: line.innerText,
-        link: { ...box(link), rows: link.getClientRects().length },
-        line: { ...box(line), rows: [...words.getClientRects()].map((r) => r.bottom).sort((a, b) => a - b).filter((bottom, i, all) => !i || bottom - all[i - 1] > 8).length },
-        stopBesideAddress: Math.abs(stop.getBoundingClientRect().bottom - [...link.getClientRects()].at(-1).bottom) < 8,
-        screen: innerWidth,
-        scrollWidth: root.scrollWidth,
-        clientWidth: root.clientWidth,
-        // An ancestor may clip what runs over, so the page's own width is not enough.
-        over: [...document.querySelectorAll("#contact, #contact *")]
-          .filter((el) => el.checkVisibility() && (el.getBoundingClientRect().right > root.clientWidth + 0.5 || el.getBoundingClientRect().left < -0.5))
-          .map((el) => `${el.tagName.toLowerCase()}${el.name ? `[${el.name}]` : ""}`),
-        typed: [...document.querySelectorAll("#contact input, #contact textarea")].filter((el) => el.type !== "hidden" && el.value).length,
-      };
-    });
-    const n = (value) => Math.round(value * 10) / 10;
-    lines.push(
-      `${width}: address left ${n(seen.link.left)}, right ${n(seen.link.right)}, width ${n(seen.link.width)}, on ${seen.link.rows} row(s); paragraph left ${n(seen.line.left)}, right ${n(seen.line.right)}, width ${n(seen.line.width)}, on ${seen.line.rows} row(s); full stop beside the address: ${seen.stopBesideAddress ? "yes" : "NO"}; screen ${seen.screen}; page scroll width ${seen.scrollWidth}, client width ${seen.clientWidth}; in the block past the screen: ${seen.over.join(", ") || "nothing"}`,
-      `${width}: answer ${answer.status()}, line "${seen.text}", fields filled ${seen.typed}, sending requests stopped ${stopped.length}, browser "${seen.agent}"`,
-    );
-  } catch (error) {
-    lines.push(`${width}: NOT MEASURED, ${error.message.split("\n")[0]}`);
+    const at = `${path} at ${width}`;
+    try {
+      const answer = await page.goto(SITE + path, { waitUntil: "load" });
+      lines.push(`${at}: answer ${answer.status()}`);
+    } catch (error) {
+      lines.push(`${at}: NOT MEASURED, ${first(error)}`);
+    }
+    for (const [name, find, read] of looks) {
+      try {
+        const target = find(page);
+        await target.evaluate((el) => el.scrollIntoView({ block: "center" }), undefined, { timeout: FIND_MS });
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(SETTLE_MS);
+        await target.screenshot({ path: `${OUT}/${name}-${width}.png`, timeout: FIND_MS });
+        lines.push(`${at}: ${name} ${await target.evaluate(read, NAME)}`);
+      } catch (error) {
+        lines.push(`${at}: ${name} NOT MEASURED, ${first(error)}`);
+      }
+    }
+    const known = (entry) => entry.includes(ANALYTICS);
+    lines.push(`${at}: page errors ${listed(errors.filter((e) => !known(e)))}`, `${at}: failed requests ${listed(missed.filter((m) => !known(m)))}`);
+    lines.push(`${at}: apart, the analytics script: ${listed([...errors, ...missed].filter(known))}; sending requests stopped by this look: ${stopped.length}`);
+    await context.close();
   }
-  await context.close();
 }
 await browser.close();
 await appendFile(`${OUT}/report.txt`, `${lines.join("\n")}\n`);
