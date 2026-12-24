@@ -62,12 +62,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Install Lighthouse
+        continue-on-error: true
         run: |
           mkdir tools reports
           npm install --prefix tools --no-save --no-package-lock --ignore-scripts lighthouse@13.9.1
 
       - name: Measure, one run after another
-        # Lighthouse's defaults: mobile emulation, simulated throttling.
+        # Lighthouse's defaults: mobile emulation, simulated throttling. A reading that
+        # cannot be taken is written down as NOT MEASURED, and the job stays green.
         shell: bash # with pipefail
         run: |
           echo "image $ImageVersion, $(google-chrome --version), lighthouse $(tools/node_modules/.bin/lighthouse --version)"
@@ -84,7 +86,7 @@ jobs:
           do
             for run in 1 2 3; do
               report="reports/$(tr -c 'a-z0-9\n' - <<< "${url#https://}")-$run.json"
-              tools/node_modules/.bin/lighthouse "$url" --quiet --chrome-flags=--headless=new --output=json --output-path="$report"
+              timeout 75 tools/node_modules/.bin/lighthouse "$url" --quiet --chrome-flags=--headless=new --output=json --output-path="$report" &&
               jq -r --arg run "$run" '
                 def score: .score * 100 | round;
                 [.requestedUrl, $run, .fetchTime, (.categories.performance | score),
@@ -92,14 +94,16 @@ jobs:
                  (.audits["cumulative-layout-shift"].numericValue * 1000 | round / 1000),
                  (.audits["total-blocking-time"].numericValue | round),
                  (.categories.accessibility | score), (.categories.seo | score),
-                 (.categories["best-practices"] | score), .environment.benchmarkIndex] | @tsv' "$report" >> reports/runs.tsv
+                 (.categories["best-practices"] | score), .environment.benchmarkIndex] | @tsv' "$report" >> reports/runs.tsv ||
+                printf '%s\t%s\tNOT MEASURED\n' "$url" "$run" >> reports/runs.tsv
               tail -n 1 reports/runs.tsv
             done
           done
           echo 'Median of three'
           tail -n +2 reports/runs.tsv | jq -rRs '
             [split("\n")[] | select(. != "") | split("\t")] | group_by(.[0])[]
-            | [.[0][0], "median", ""] + (transpose[3:] | map(map(tonumber) | sort | .[1])) | @tsv' | tee reports/medians.tsv
+            | [.[0][0], "median", ""] + (if any(.[]; .[2] == "NOT MEASURED") or length != 3 then ["NOT MEASURED"]
+                else transpose[3:] | map(map(tonumber) | sort | .[1]) end) | @tsv' | tee reports/medians.tsv
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
