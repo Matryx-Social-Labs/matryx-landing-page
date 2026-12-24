@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "suppressions": {
+    "components/live-phone/HeldBack.tsx": {
+      "files": {
+        "components/live-phone/HeldBack.tsx": {"reason":"the picture of a held-back message; no page has drawn it since it came with the live phone (#3)"}
+      }
+    },
+    "components/live-phone/app-source/anonymousNames.ts": {
+      "files": {
+        "components/live-phone/app-source/anonymousNames.ts": {"reason":"written by scripts/sync-live-phone.mjs, so deleting it means changing that script too; nothing imports it"}
+      }
+    }
+  }
+}

@@ -61,6 +61,9 @@ jobs:
         # flow /claim/venue/[id]); venue owners go to organizers.blendn.app/venues.
         run: "test -f .next/server/app/index.html && ! grep -rlF 'dashboard.blendn.app/claim' .next/server/app"
 
+      - name: No unused file, no unused dependency
+        run: npm run check:dead-code
+
   deploy:
     # Vercel Hobby blocks the GitHub integration on private org repos, so we
     # deploy via the Vercel CLI from CI instead — the same flow as prism and
