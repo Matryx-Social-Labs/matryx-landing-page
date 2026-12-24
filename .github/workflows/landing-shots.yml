@@ -8,7 +8,7 @@ name: Landing shots
 # with [screens] in it draws the phone screens the page shows as pictures. One with
 # [prove] in it builds main and the branch in BRANCH and proves the branch on the
 # runner's own localhost; [speed] does the Lighthouse half of that alone. [live] looks
-# at the live home page once: pictures and one Lighthouse run, nothing sent.
+# at the live home page once, now at its contact block: pictures and boxes, nothing sent.
 on:
   push:
     branches: [landing-lane/shots]
@@ -200,7 +200,7 @@ jobs:
     timeout-minutes: 10
     env:
       SITE: https://www.matrixsociallabs.com
-      VERSION: 03c4cb6a75b09a46835444b397dc3d9eb7c87baf
+      VERSION: be83b8f21593ceb646b380247e080fcaae0eb9f2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -213,25 +213,14 @@ jobs:
           live=$(curl -sS --max-time 20 --retry 3 "$SITE/version.txt" | tr -d '[:space:]' || true)
           echo "version before: ${live:-no answer}" | tee -a out-live/report.txt
           if [ "$live" = "$VERSION" ]; then echo "same=yes" >> "$GITHUB_OUTPUT"; else echo "::warning title=live::Stopped: the live site is at ${live:-no answer}, not $VERSION"; fi
-      - name: Install Playwright and Lighthouse, for the runner's own Chrome
+      - name: Install Playwright, for the runner's own Chrome
         if: ${{ steps.before.outputs.same == 'yes' }}
         run: |
-          npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 lighthouse@13.9.1 > tools.log 2>&1 || { tail -n 20 tools.log; exit 1; }
-      - name: The first screen and the Blend’n section
+          npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 > tools.log 2>&1 || { tail -n 20 tools.log; echo "::warning title=live::NOT MEASURED, the browser was not installed"; }
+      - name: The contact block at 390 and 1440
         if: ${{ steps.before.outputs.same == 'yes' }}
         timeout-minutes: 3
         run: node shots/live-seen.mjs || echo "::warning title=live::The pictures did not finish"
-      - name: One Lighthouse run
-        if: ${{ steps.before.outputs.same == 'yes' }}
-        timeout-minutes: 3
-        shell: bash
-        run: |
-          echo "image $ImageVersion, $(google-chrome --version)" | tee -a out-live/report.txt
-          shots/node_modules/.bin/lighthouse "$SITE/" --quiet --chrome-flags="--headless=new" --output=json --output-path=out-live/lighthouse.json || echo "::warning title=live::Lighthouse did not finish"
-          jq -r 'def score: .score * 100 | round;
-            "performance \(.categories.performance | score), LCP \(.audits["largest-contentful-paint"].numericValue | round) ms, CLS \(.audits["cumulative-layout-shift"].numericValue * 1000 | round / 1000), TBT \(.audits["total-blocking-time"].numericValue | round) ms, accessibility \(.categories.accessibility | score), SEO \(.categories.seo | score), best practices \(.categories["best-practices"] | score), \(.audits["total-byte-weight"].numericValue / 1024 | round) KiB, cpu \(.environment.benchmarkIndex), server \(.audits["server-response-time"].numericValue // 0 | round) ms",
-            (.categories | to_entries[] | .key as $k | .value.auditRefs[] | select(.weight > 0) | [$k, .id]) as [$k, $id] | select(.audits[$id].score != null and .audits[$id].score < 0.9) | "did not pass: \($k) \($id)"' out-live/lighthouse.json | tee -a out-live/report.txt || true
-          jq -r '.audits["network-requests"].details.items[] | "\(.transferSize)\t\(.statusCode)\t\(.resourceType)\t\(.url)"' out-live/lighthouse.json > out-live/requests.tsv || true
       - name: The version after
         if: ${{ steps.before.outputs.same == 'yes' }}
         run: |

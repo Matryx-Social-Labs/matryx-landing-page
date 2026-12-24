@@ -1,64 +1,66 @@
-// The live home page as a visitor gets it: the first screen and the Blend’n section at 390 and 1440, and what is missing or broken in them.
+// The contact block of the live home page at 390 and 1440: one picture each, and where the address stands in its line.
 // Only reads: every request that is not a GET is stopped, nothing is typed and no link is followed.
 import { appendFile, mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const SITE = "https://www.matrixsociallabs.com/";
 const OUT = "out-live";
-const LIT_MS = 3000; // the light has spread and the windows are on
+const SETTLE_MS = 2000; // the block's own entrance is over
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const lines = [];
-const say = (ok, text) => lines.push(`${ok ? "ok" : "FAIL"}: ${text}`);
 
 for (const [width, height, isMobile] of [[390, 844, true], [1440, 900, false]]) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile, hasTouch: isMobile });
-  const page = await context.newPage();
-  const hosts = new Set();
-  const wrong = [];
   const stopped = [];
-  await page.route("**/*", (route) => {
-    if (route.request().method() === "GET") return route.continue();
-    stopped.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
-    return route.abort();
-  });
-  page.on("request", (r) => r.url().startsWith("http") && hosts.add(new URL(r.url()).host));
-  page.on("response", (r) => r.status() >= 400 && wrong.push(`${r.status()} ${r.url()}`));
-  page.on("requestfailed", (r) => r.method() === "GET" && wrong.push(`${r.failure()?.errorText} ${r.url()}`));
-  page.on("pageerror", (e) => wrong.push(`script: ${e.message}`));
-  page.on("console", (m) => m.type() === "error" && !m.text().includes("ERR_FAILED") && wrong.push(`console: ${m.text()}`));
-
-  const answer = await page.goto(SITE, { waitUntil: "load" });
-  await page.waitForTimeout(LIT_MS);
-  await page.screenshot({ path: `${OUT}/hero-${width}.png` });
-  const section = page.locator("#blendn");
-  const { y, height: tall } = await section.boundingBox();
-  for (let at = 0; at < y + tall; at += height / 2) {
-    await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), at);
-    await page.waitForTimeout(200);
+  try {
+    const page = await context.newPage();
+    await page.route("**/*", (route) => {
+      if (route.request().method() === "GET") return route.continue();
+      stopped.push(route.request().method());
+      return route.abort();
+    });
+    const answer = await page.goto(SITE, { waitUntil: "load" });
+    const block = page.locator("#contact");
+    await block.scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(SETTLE_MS);
+    await block.screenshot({ path: `${OUT}/contact-${width}.png` });
+    const seen = await page.evaluate(() => {
+      const root = document.documentElement;
+      const link = document.querySelector('#contact p a[href^="mailto:"]');
+      const line = link.closest("p");
+      const box = (el) => (({ left, right, width }) => ({ left, right, width }))(el.getBoundingClientRect());
+      const stop = document.createRange();
+      stop.selectNodeContents(link.nextSibling);
+      const words = document.createRange();
+      words.selectNodeContents(line);
+      return {
+        agent: navigator.userAgent,
+        text: line.innerText,
+        link: { ...box(link), rows: link.getClientRects().length },
+        line: { ...box(line), rows: [...words.getClientRects()].map((r) => r.bottom).sort((a, b) => a - b).filter((bottom, i, all) => !i || bottom - all[i - 1] > 8).length },
+        stopBesideAddress: Math.abs(stop.getBoundingClientRect().bottom - [...link.getClientRects()].at(-1).bottom) < 8,
+        screen: innerWidth,
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        // An ancestor may clip what runs over, so the page's own width is not enough.
+        over: [...document.querySelectorAll("#contact, #contact *")]
+          .filter((el) => el.checkVisibility() && (el.getBoundingClientRect().right > root.clientWidth + 0.5 || el.getBoundingClientRect().left < -0.5))
+          .map((el) => `${el.tagName.toLowerCase()}${el.name ? `[${el.name}]` : ""}`),
+        typed: [...document.querySelectorAll("#contact input, #contact textarea")].filter((el) => el.type !== "hidden" && el.value).length,
+      };
+    });
+    const n = (value) => Math.round(value * 10) / 10;
+    lines.push(
+      `${width}: address left ${n(seen.link.left)}, right ${n(seen.link.right)}, width ${n(seen.link.width)}, on ${seen.link.rows} row(s); paragraph left ${n(seen.line.left)}, right ${n(seen.line.right)}, width ${n(seen.line.width)}, on ${seen.line.rows} row(s); full stop beside the address: ${seen.stopBesideAddress ? "yes" : "NO"}; screen ${seen.screen}; page scroll width ${seen.scrollWidth}, client width ${seen.clientWidth}; in the block past the screen: ${seen.over.join(", ") || "nothing"}`,
+      `${width}: answer ${answer.status()}, line "${seen.text}", fields filled ${seen.typed}, sending requests stopped ${stopped.length}, browser "${seen.agent}"`,
+    );
+  } catch (error) {
+    lines.push(`${width}: NOT MEASURED, ${error.message.split("\n")[0]}`);
   }
-  await page.waitForTimeout(LIT_MS);
-  await section.screenshot({ path: `${OUT}/blendn-${width}.png` });
-
-  const seen = await page.evaluate(() => {
-    const pictures = [...document.querySelectorAll("main > :first-child img, #blendn img")].filter((el) => el.checkVisibility());
-    return {
-      title: document.querySelector("h1").innerText.replace(/\s+/g, " "),
-      pictures: pictures.map((el) => `${el.currentSrc.split("/").pop()} ${el.complete && el.naturalWidth}`),
-      empty: pictures.filter((el) => !el.complete || !el.naturalWidth).length,
-      past: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      typed: [...document.querySelectorAll("form input, form textarea")].filter((el) => el.type !== "hidden" && el.value).length,
-    };
-  });
-  say(answer.status() === 200, `${width}: the page answers ${answer.status()}, its heading "${seen.title}"`);
-  say(seen.pictures.length > 0 && !seen.empty, `${width}: ${seen.pictures.length} pictures in the two parts, ${seen.empty} empty: ${seen.pictures.join(", ")}`);
-  say(seen.past <= 0, `${width}: ${seen.past} px past the side`);
-  say([...hosts].every((host) => host === new URL(SITE).host), `${width}: hosts asked: ${[...hosts].join(", ")}`);
-  say(!wrong.length, `${width}: failed or in error: ${wrong.join("; ") || "nothing"}`);
-  say(!seen.typed, `${width}: fields filled: ${seen.typed}; requests that send something, stopped: ${stopped.join(", ") || "none"}`);
   await context.close();
 }
 await browser.close();
 await appendFile(`${OUT}/report.txt`, `${lines.join("\n")}\n`);
 console.log(lines.join("\n"));
-for (const line of lines.filter((text) => text.startsWith("FAIL"))) console.log(`::warning title=live::${line}`);
