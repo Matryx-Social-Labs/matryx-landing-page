@@ -10,7 +10,7 @@ const faqs: [string, string][] = [
   ],
   [
     "What is Blend’n?",
-    "Blend’n is an app for meeting people at events, starting in Bengaluru. It shows you events and places in your city, you check in when you get there, and you talk to the room under a nickname. A private chat opens only when both people want it. It’s for adults 18 and over.",
+    "Blend’n is a free app for meeting people at events, starting in Bengaluru. It shows you events and places in your city, you check in when you get there, and you talk to the room under a nickname. A private chat opens only when both people want it. It’s for adults 18 and over.",
   ],
   [
     "Where can I get Blend’n?",
@@ -22,7 +22,7 @@ const faqs: [string, string][] = [
   ],
   [
     "How do organizers and venues use Blend’n?",
-    "Apply at dashboard.blendn.app/apply; a person reads every application. Then you list your events, run the room and watch check-ins live. Running an event is free. Venue owners can claim their venue there too. The details for both are at organizers.blendn.app.",
+    "To run events on Blend’n, apply at dashboard.blendn.app/apply; a person reads every application. Then you list your events, run the room and watch check-ins live. Running an event on Blend’n is free. Venue owners can claim their venue there too. The details for both are at organizers.blendn.app.",
   ],
   [
     "Who founded Matrix Social Labs?",
