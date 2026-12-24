@@ -209,8 +209,16 @@ const bare = home.match(/<noscript>([\s\S]*?)<\/noscript><form\b/)?.[1] ?? "";
 check(bare.includes("noscript + form{display:none}"), `${HOME}: without a script the form still shows, and cannot send`);
 check(words(bare.replace(/<style\b[\s\S]*?<\/style>/, "")) === "This form needs JavaScript. Without it, write to contact@matrixsociallabs.com." && bare.includes('href="mailto:contact@matrixsociallabs.com"'), `${HOME}: without a script nothing says that the form needs one, with the address`);
 
+// A message is sent from the home page only: the design page shows the form's parts and sends nothing.
+const posts = (html) => html.includes('\\"ContactForm\\"'); // the one component that posts to /api/contact, as a built page names it
+check(form && posts(pages[HOME]), `${HOME}: the form that sends a message is not there`);
+check(!posts(pages[PARTS]), `${PARTS}: holds the form that sends a message`);
+const parts = pages[PARTS].replace(/<script\b[\s\S]*?<\/script>/g, "");
+for (const { 0: tag, index } of parts.matchAll(/<form\b[^>]*>/g))
+  check(!/\saction=/.test(tag) && around(parts, index).some((outer) => /\sinert(?==|\s|>)/.test(outer)), `${PARTS}: a form there can be sent`);
+
 if (problems.length) {
   console.error(`${problems.length} breaks of DESIGN.md:\n${problems.map((p) => `- ${p}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`ok: ’ everywhere, Manrope only and from our domain, one page width, ${PAIRS.length} colour pairs at AA, nothing moves under reduced motion, the component page is out of search, the map is ours and credited in the footer`);
+console.log(`ok: ’ everywhere, Manrope only and from our domain, one page width, ${PAIRS.length} colour pairs at AA, nothing moves under reduced motion, the component page is out of search, the map is ours and credited in the footer, a message is sent from the home page only`);
