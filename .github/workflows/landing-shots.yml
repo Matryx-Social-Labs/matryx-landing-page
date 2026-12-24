@@ -9,6 +9,8 @@ name: Landing shots
 # [prove] in it builds main and the branch in BRANCH and proves the branch on the
 # runner's own localhost; [speed] does the Lighthouse half of that alone. [live] looks
 # at the live home page once, now at its contact block: pictures and boxes, nothing sent.
+# [drive] reads both live sites whole: every page pictured, the home page walked by keyboard,
+# its accessibility tree, reduced motion, links and the form. It reads only, and never ends red.
 on:
   push:
     branches: [landing-lane/shots]
@@ -19,7 +21,7 @@ permissions:
 
 jobs:
   shots:
-    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') && !contains(github.event.head_commit.message, '[prove') && !contains(github.event.head_commit.message, '[phone-map]') && !contains(github.event.head_commit.message, '[speed]') && !contains(github.event.head_commit.message, '[card]') && !contains(github.event.head_commit.message, '[live]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[lighthouse]') && !contains(github.event.head_commit.message, '[map]') && !contains(github.event.head_commit.message, '[screens]') && !contains(github.event.head_commit.message, '[prove') && !contains(github.event.head_commit.message, '[phone-map]') && !contains(github.event.head_commit.message, '[speed]') && !contains(github.event.head_commit.message, '[card]') && !contains(github.event.head_commit.message, '[live]') && !contains(github.event.head_commit.message, '[drive]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -232,6 +234,56 @@ jobs:
         with:
           name: live
           path: out-live
+          if-no-files-found: ignore
+          retention-days: 7
+
+  drive:
+    if: ${{ contains(github.event.head_commit.message, '[drive]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { site: matryx, url: "https://www.matrixsociallabs.com/version.txt" }
+          - { site: organizers, url: "https://organizers.blendn.app/" }
+    name: drive (${{ matrix.site }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      LIST: shots/drive-${{ matrix.site }}.txt
+      URL: ${{ matrix.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: shots
+      - name: The version before
+        run: |
+          mkdir -p boards out out-drive
+          echo "before: $(curl -sS --max-time 20 --retry 3 "$URL" | sha256sum | cut -c1-64)" | tee out-drive/version.txt
+      - name: Install Playwright and Chromium
+        run: |
+          {
+            npm install --prefix shots --no-save --no-package-lock --ignore-scripts playwright@1.66.1 @axe-core/playwright@4.14.1 pngjs@7.0.0
+            for try in 1 2 3; do sudo timeout 90 node shots/node_modules/playwright/cli.js install-deps chromium && break; done
+            for try in 1 2 3; do timeout 60 node shots/node_modules/playwright/cli.js install --only-shell chromium && break; done
+          } > tools.log 2>&1 || { tail -n 20 tools.log; echo "::warning title=drive::the browser was not installed"; }
+      - name: Picture every page, and read the site
+        run: |
+          WORKERS=3 timeout 600 node shots/shoot.mjs "$LIST" > out-drive/pictures.txt 2>&1 || echo "::warning title=drive::some pictures failed" &
+          timeout 660 node shots/drive.mjs "$LIST" || echo "::warning title=drive::the reading did not finish"
+          wait
+          cat out-drive/pictures.txt
+      - name: The version after
+        if: ${{ !cancelled() }}
+        run: |
+          echo "after: $(curl -sS --max-time 20 --retry 3 "$URL" | sha256sum | cut -c1-64)" | tee -a out-drive/version.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: drive-${{ matrix.site }}
+          path: |
+            out
+            out-drive
           if-no-files-found: ignore
           retention-days: 7
 

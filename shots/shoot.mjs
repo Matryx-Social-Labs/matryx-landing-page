@@ -148,7 +148,7 @@ async function shootPage(browser, url, { width, height, dpr }) {
   }
 }
 
-const listed = (await readFile("shots/urls.txt", "utf8")).split("\n").map((line) => line.trim());
+const listed = (await readFile(process.argv[2] ?? "shots/urls.txt", "utf8")).split("\n").map((line) => line.trim());
 const boards = (await readdir("boards")).filter((name) => name.endsWith(".html")).sort();
 const urls = [...listed.filter((line) => line && !line.startsWith("#")), ...boards.map((name) => BOARDS + encodeURIComponent(name))];
 if (!urls.length) throw new Error("Nothing to shoot: shots/urls.txt has no URL and boards/ has no .html");
