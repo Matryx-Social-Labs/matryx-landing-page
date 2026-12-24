@@ -55,5 +55,6 @@ const ids = [...new Set(nodes.map((n) => n["@id"]).filter(Boolean))].sort();
 assert.deepEqual(ids, [APP, COMPANY, "https://www.matrixsociallabs.com/#website"], "JSON-LD @ids");
 assert.deepEqual(nodes.filter((n) => "legalName" in n).map((n) => n["@id"]), [COMPANY], "legalName only on the company node");
 assert.deepEqual(nodes.filter((n) => "operatingSystem" in n).map((n) => [n["@id"], n.operatingSystem]), [[APP, "iOS"]], "operatingSystem");
+assert.deepEqual(nodes.find((n) => n["@id"] === APP && n["@type"])?.offers, { "@type": "Offer", price: "0", priceCurrency: "INR" }, "the app is free");
 assert.equal(nodes.filter((n) => n["@type"] === "Organization").length, 1, "one Organization: the company");
-console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page; the home JSON-LD uses the agreed @ids, one legalName, iOS");
+console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page; the home JSON-LD uses the agreed @ids, one legalName, iOS, price 0");

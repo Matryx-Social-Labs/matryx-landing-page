@@ -36,7 +36,6 @@ export const metadata: Metadata = {
     description,
   },
   twitter: { card: "summary_large_image", title, description },
-  robots: { index: true, follow: true },
 };
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -63,7 +62,7 @@ const structuredData = {
       foundingDate: "2025",
       foundingLocation: { "@type": "Place", name: "Bengaluru, India" },
       areaServed: { "@type": "Country", name: "India" },
-      knowsAbout: ["Social discovery", "Real-world connection", "Event-based social apps"],
+      knowsAbout: ["Social discovery", "Real-world connection"],
       address: {
         "@type": "PostalAddress",
         streetAddress: "No 12, 11th Cross, near Kittur Rani Chennamma Road, Bendre Nagar, Banashankari 2nd Stage, Bangalore South",
@@ -94,6 +93,7 @@ const structuredData = {
         "Blend’n shows you what’s on in your city and lets you meet the people at the event you’re at. You check in, the room sees a nickname, and a private chat opens only when you both want it. Free, for adults 18 and over.",
       applicationCategory: "SocialNetworkingApplication",
       operatingSystem: "iOS",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
       publisher: { "@id": ORG_ID },
       creator: { "@id": ORG_ID },
       sameAs: ["https://www.instagram.com/blendn.social/"],
