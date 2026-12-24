@@ -58,7 +58,7 @@ const structuredData = {
       logo: `${SITE_URL}/icon.png`,
       email: "contact@matrixsociallabs.com",
       description:
-        "Matrix Social Labs is a Bengaluru company building social discovery for the real world. It makes Blend’n, an app for meeting the people at the event you’re at.",
+        "Matrix Social Labs is a Bengaluru company building social discovery for the real world. It makes Blend’n, a free app for meeting people at events, starting in Bengaluru.",
       foundingDate: "2025",
       foundingLocation: { "@type": "Place", name: "Bengaluru, India" },
       areaServed: { "@type": "Country", name: "India" },
@@ -90,7 +90,7 @@ const structuredData = {
       alternateName: "Blendn",
       url: BLENDN_URL,
       description:
-        "Blend’n shows you what’s on in your city and lets you meet the people at the event you’re at. You check in, the room sees a nickname, and a private chat opens only when you both want it. Free, for adults 18 and over.",
+        "A free app for meeting people at events, for adults 18 and over, starting in Bengaluru. Find what’s on, check in when you get there, and meet the people in the room under a nickname.",
       applicationCategory: "SocialNetworkingApplication",
       operatingSystem: "iOS",
       offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },

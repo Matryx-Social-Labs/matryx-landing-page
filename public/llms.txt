@@ -1,13 +1,13 @@
 # Matrix Social Labs
 
-> Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find what’s on and meet the people who are there. Its flagship product is Blend’n (www.blendn.app), an app for meeting people at events, starting in Bengaluru. The legal name is Matryx Social Labs Private Limited; it is one company, and Matrix Social Labs is its brand.
+> Matrix Social Labs is a company in Bengaluru, India, that builds social discovery for the real world: products that help people find what’s on and meet the people who are there. Its flagship product is Blend’n (www.blendn.app), a free app for meeting people at events, starting in Bengaluru. The legal name is Matryx Social Labs Private Limited; it is one company, and Matrix Social Labs is its brand.
 
 ## The company
 
 - Founded in 2025 in Bengaluru, Karnataka, India. CIN U62099KA2025PTC211108.
 - Founders: Sagar Kishore (Founder & CEO), Hemanth Ramesh (Co-founder & CTO), Likhith Gowda (Co-founder & COO).
 - Contact: contact@matrixsociallabs.com
-- [Company website](https://www.matrixsociallabs.com/)
+- [Company website](https://www.matrixsociallabs.com/): one page on the company, its founders, Blend’n, and how to reach us.
 - [LinkedIn](https://www.linkedin.com/company/matrix-social-labs/)
 
 ## Blend’n, the flagship
@@ -23,9 +23,10 @@ Blend’n (also written Blendn) is a mobile app for adults 18 and over; we ask f
 
 Blend’n is in beta on iPhone through TestFlight, and Android is coming; see www.blendn.app. Bengaluru first, and Canada comes next. It is free. Running an event on Blend’n is free for organizers. Blend’n does not sell tickets.
 
-- [Blend’n website](https://www.blendn.app/)
-- [For organizers and venues](https://organizers.blendn.app/)
-- [Organizer dashboard](https://dashboard.blendn.app/)
+- [Blend’n website](https://www.blendn.app/): what the app does, how to stay safe, and how to get it.
+- [For organizers and venues](https://organizers.blendn.app/): what a host or venue owner gets, and how to apply. For organizers and venues in India. Hosting somewhere else? Write to contact@matrixsociallabs.com.
+- [Organizer dashboard](https://dashboard.blendn.app/): where hosts run their events; apply at https://dashboard.blendn.app/apply.
+- [Help center](https://www.blendn.app/help): checking in, rooms, waves, friends, crews and your account. Help with the app: support@blendn.app.
 - [Privacy policy](https://www.blendn.app/privacy)
 - [Terms](https://www.blendn.app/terms)
 

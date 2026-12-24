@@ -57,4 +57,33 @@ assert.deepEqual(nodes.filter((n) => "legalName" in n).map((n) => n["@id"]), [CO
 assert.deepEqual(nodes.filter((n) => "operatingSystem" in n).map((n) => [n["@id"], n.operatingSystem]), [[APP, "iOS"]], "operatingSystem");
 assert.deepEqual(nodes.find((n) => n["@id"] === APP && n["@type"])?.offers, { "@type": "Offer", price: "0", priceCurrency: "INR" }, "the app is free");
 assert.equal(nodes.filter((n) => n["@type"] === "Organization").length, 1, "one Organization: the company");
+
+// One description of Blend’n (SCRUM-1736), the same on www.blendn.app: the long form where
+// it stands alone, the short form inside a longer sentence. Lists every break at once.
+const SHORT = "a free app for meeting people at events";
+const LONG = `Blend’n is ${SHORT}, starting in Bengaluru.`;
+const llms = readFileSync("public/llms.txt", "utf8");
+const decode = (text) => text.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+const shown = decode(home.replace(/<(script|style)\b[\s\S]*?<\/\1>|<[^>]*>/g, "")).replace(/\s+/g, " ");
+const described = {
+  "FAQ 2": [LONG, nodes.find((n) => n["@type"] === "Question" && n.name === "What is Blend’n?")?.acceptedAnswer.text],
+  "the company’s data": [SHORT, nodes.find((n) => n["@id"] === COMPANY && n["@type"])?.description],
+  "the app’s data": [SHORT, nodes.find((n) => n["@id"] === APP && n["@type"])?.description],
+  "llms.txt, the summary": [SHORT, llms.match(/^> .*/m)?.[0]],
+};
+for (const name of ["description", "og:description", "twitter:description"]) {
+  described[`the page’s ${name}`] = [SHORT, decode(home.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1] ?? "")];
+}
+const wrong = Object.entries(described).flatMap(([where, [form, text = ""]]) => [
+  ...(text.toLowerCase().includes(form.toLowerCase()) ? [] : [`${where} does not say "${form}"`]),
+  ...(text.includes("the people at the event you’re at") ? [`${where} describes Blend’n in other words`] : []),
+]);
+for (const other of new Set((home + llms).match(/\ban app (?:for|to) [^.,"\\<]*|\bfree (?:mobile )?app (?:for|to) (?!meeting people at events)[^.,"\\<]*/gi))) wrong.push(`another wording: "${other}"`);
+// Answers that stand without their question name who they are about.
+const sentences = [LONG, "To run events on Blend’n, apply at dashboard.blendn.app/apply;", "Running an event on Blend’n is free.", "Write to Matrix Social Labs at contact@matrixsociallabs.com."];
+for (const said of sentences) if (!shown.includes(said)) wrong.push(`the home page does not show "${said}"`);
+for (const link of ["www.matrixsociallabs.com/", "www.blendn.app/", "organizers.blendn.app/", "dashboard.blendn.app/", "www.blendn.app/help"]) {
+  if (!llms.includes(`](https://${link}): `)) wrong.push(`llms.txt does not say what https://${link} holds`);
+}
+assert.deepEqual(wrong, [], `one description, whole answers:\n${wrong.join("\n")}`);
 console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page; the home JSON-LD uses the agreed @ids, one legalName, iOS, price 0");

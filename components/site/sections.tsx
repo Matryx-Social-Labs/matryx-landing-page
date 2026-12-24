@@ -230,9 +230,13 @@ export function ContactSection() {
           <p className="mt-6 mb-4 max-w-[38rem] text-lede text-quiet">
             If you run events, own a venue, want to partner, or write about how people meet, we’d like to hear from you.
           </p>
-          <a href="mailto:contact@matrixsociallabs.com" className="link link-alone font-bold">
-            contact@matrixsociallabs.com
-          </a>
+          <p className="text-quiet">
+            Write to Matrix Social Labs at{" "}
+            <a href="mailto:contact@matrixsociallabs.com" className="link font-bold wrap-anywhere text-ink">
+              contact@matrixsociallabs.com
+            </a>
+            .
+          </p>
         </div>
         <ContactForm />
       </div>
