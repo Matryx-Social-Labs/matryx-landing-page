@@ -86,4 +86,11 @@ for (const link of ["www.matrixsociallabs.com/", "www.blendn.app/", "organizers.
   if (!llms.includes(`](https://${link}): `)) wrong.push(`llms.txt does not say what https://${link} holds`);
 }
 assert.deepEqual(wrong, [], `one description, whole answers:\n${wrong.join("\n")}`);
-console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page; the home JSON-LD uses the agreed @ids, one legalName, iOS, price 0");
+// The words name "you" as the phone beside them does, not somebody else in its room.
+const you = readFileSync("components/live-phone/MatchScreen.tsx", "utf8").match(/const YOU = \{ pseudonym: '([^']+)'/)?.[1];
+assert.ok(you, "MatchScreen.tsx no longer names the phone's own guest");
+const design = readFileSync(".next/server/app/design.html", "utf8");
+const KNOWN_AS = /The room knows you as <strong[^>]*>([^<]*)</;
+const named = [home.match(KNOWN_AS)?.[1], design.match(KNOWN_AS)?.[1], design.match(/>Name<\/label><input\b[^>]*\bvalue="([^"]*)"/)?.[1]];
+assert.deepEqual(named, [you, you, you], "the nickname on the home page, on /design, and in the sample field on /design");
+console.log("ok: no waitlist, Blend'n+, before-delivery, like or licensed-capacity copy in app, components, lib, public or the built home page; the home JSON-LD uses the agreed @ids, one legalName, iOS, price 0; the nickname in the words is the phone's own");

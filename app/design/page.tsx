@@ -249,7 +249,7 @@ export default function DesignPage() {
                 title: "Check in. You get a nickname.",
                 body: (
                   <>
-                    Check in at the event and its room opens to you. The room knows you as <strong className="text-strong">Cosmic Panda</strong> until you choose to show more.
+                    Check in at the event and its room opens to you. The room knows you as <strong className="text-strong">Golden Lynx</strong> until you choose to show more.
                   </>
                 ),
               },
@@ -296,7 +296,7 @@ export default function DesignPage() {
               </FormState>
               <FormState name="Fields filled, and with long text">
                 <div className="grid gap-6">
-                  <Field label="Name" readOnly value="Cosmic Panda" />
+                  <Field label="Name" readOnly value="Golden Lynx" />
                   <Field label="A label that runs on for longer than any we would write, to show that it wraps" readOnly value={LONG} error="An error that runs on too, so that it is clear where the second line goes" />
                 </div>
               </FormState>
