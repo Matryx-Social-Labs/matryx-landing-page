@@ -3,7 +3,8 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteNav } from "@/components/site/nav";
 
-export const metadata: Metadata = { title: "Page not found · Matrix Social Labs" };
+// Next adds the noindex; without the null this page would give the home page as its canonical address.
+export const metadata: Metadata = { title: "Page not found · Matrix Social Labs", alternates: { canonical: null } };
 
 export default function NotFound() {
   return (

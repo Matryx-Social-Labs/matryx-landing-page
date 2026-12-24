@@ -127,6 +127,12 @@ for (const [path, html] of Object.entries(pages)) {
 check(/<meta name="robots" content="[^"]*noindex/.test(pages[PARTS]), `${PARTS}: can be indexed`);
 check(!/href="\/design/.test(pages[HOME]), `${HOME}: links to the component page`);
 check(/<title>Page not found · Matrix Social Labs<\/title>/.test(pages[LOST]), `${LOST}: does not say in its title that the page was not found`);
+const robots = (html) => [...html.matchAll(/<meta name="robots" content="([^"]*)"/g)].map((m) => m[1]);
+const canonical = (html) => [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+check(robots(pages[LOST]).join(" + ") === "noindex", `${LOST}: its robots rules are "${robots(pages[LOST]).join(" + ")}", not one noindex`);
+check(canonical(pages[LOST]).length === 0, `${LOST}: gives ${canonical(pages[LOST]).join(" + ")} as its canonical address`);
+check(!robots(pages[HOME]).some((rule) => /noindex|none/.test(rule)), `${HOME}: is kept out of search`);
+check(canonical(pages[HOME]).join(" + ") === "https://www.matrixsociallabs.com", `${HOME}: its canonical address is "${canonical(pages[HOME]).join(" + ")}", not itself`);
 const sitemap = read(".next/server/app/sitemap.xml.body");
 check(sitemap.includes("<urlset") && !sitemap.includes("/design"), "the sitemap is not built, or lists the component page");
 
@@ -221,4 +227,4 @@ if (problems.length) {
   console.error(`${problems.length} breaks of DESIGN.md:\n${problems.map((p) => `- ${p}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`ok: ’ everywhere, Manrope only and from our domain, one page width, ${PAIRS.length} colour pairs at AA, nothing moves under reduced motion, the component page is out of search, the map is ours and credited in the footer, a message is sent from the home page only`);
+console.log(`ok: ’ everywhere, Manrope only and from our domain, one page width, ${PAIRS.length} colour pairs at AA, nothing moves under reduced motion, the component page and the 404 are out of search, the map is ours and credited in the footer, a message is sent from the home page only`);
