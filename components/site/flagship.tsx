@@ -10,7 +10,7 @@ const STEPS: [Pane, Pane, Pane] = [
     title: "Check in. You get a nickname.",
     body: (
       <>
-        Check in at the event and its room opens to you. The room knows you as <strong className="text-strong">Cosmic Panda</strong> until you choose to
+        Check in at the event and its room opens to you. The room knows you as <strong className="text-strong">Golden Lynx</strong> until you choose to
         show more.
       </>
     ),
