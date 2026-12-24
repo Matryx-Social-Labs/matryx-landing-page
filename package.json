@@ -16,7 +16,8 @@
     "check:design": "node scripts/check-design.mjs",
     "check:phone": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-phone.mjs",
     "check:gates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-gates.mjs",
-    "check:contact": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contact.mjs"
+    "check:contact": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contact.mjs",
+    "check:dead-code": "knip --production --check-suppressions && node scripts/check-dead-code.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -37,6 +38,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.3.5",
+    "knip": "6.56.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
   }

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Mind the spelling: knip only warns about a name it does not know, and then does not check it.
+  "include": ["files", "dependencies"],
+  // Next's own files (pages, routes, layouts, proxy.ts) are the entries, found by knip's Next plugin.
+  // scripts/ is not judged: package.json runs those files by name.
+  "project": ["{app,components,lib}/**/*.{js,jsx,mjs,ts,tsx,css}!"]
+}
