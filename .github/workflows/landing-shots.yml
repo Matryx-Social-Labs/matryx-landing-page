@@ -76,11 +76,11 @@ jobs:
           columns='url run time performance lcp_ms cls tbt_ms accessibility seo best_practices cpu_benchmark'
           tr ' ' '\t' <<< "$columns" | tee reports/runs.tsv
           for url in \
-            https://www.matrixsociallabs.com/ \
-            https://www.blendn.app/ \
             https://www.blendn.app/terms \
+            https://www.blendn.app/ \
             https://www.blendn.app/privacy \
             https://organizers.blendn.app/ \
+            https://www.matrixsociallabs.com/ \
             https://organizers.blendn.app/guides/compared-to-event-management-software \
             https://organizers.blendn.app/venues
           do
